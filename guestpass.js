@@ -113,7 +113,7 @@ window.rngcClubHome=()=>{const T=window.RNGCTHEME&&RNGCTHEME.cur();if(!T)return 
    :over?'':`<div class="card clubev"><i class="ph-fill ph-qr-code"></i><div><b>Scan your event QR code</b><span>It puts you on your team and opens your scorecard.</span></div></div>`}
    ${p&&(open||over)?moreCard(p):''}
    ${typeof isStandalone==='function'&&isStandalone()?'':'<button class="btn ghost full" data-getapp><i class="ph-bold ph-device-mobile"></i> Put the app on your phone</button>'}
-   <p class="clubfoot">${esc(T.name)} · played with Raider Nation Golf Club</p></div>`};
+   <p class="clubfoot">${esc(T.name)} · played with Raider Nation Golf Club · Powered by ATG</p></div>`};
 
 /* Interested in more? (David, Nov 26 2026: "an interested in more page on the invites to other clubs as they use this;
    remember it's only a 72 hour access"). Guests from a partner club say what they want next; it goes to the club
