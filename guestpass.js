@@ -276,7 +276,7 @@ async function redeem(ev,code,name,clubName){
 function normName(t){return String(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()}
 function rosterOf(f){const out=[];for(const t of (f&&f.teams)||[])for(const p of t.players||[])out.push({id:p.id,name:p.name,team:t.id,start:t.start,mates:(t.players||[]).filter(x=>x.id!==p.id).map(x=>x.name)});return out}
 function findName(list,q){const qt=normName(q).split(' ').filter(Boolean);if(!qt.length||normName(q).length<2)return [];
-  return list.filter(p=>{const nt=normName(p.name).split(' ');return qt.every(w=>nt.some(n=>n.startsWith(w)))}).slice(0,6)}
+  return list.filter(p=>{const nt=normName(p.name).split(' ');return qt.every(w=>nt.some(n=>n.startsWith(w)||(n.length>=3&&w.startsWith(n))))}).slice(0,6)}   /* "Arturo" finds Art, "Robert" finds Rob (Fat Friday names, Dec 1 2026) */
 const grpName=id=>'Group '+String(id||'').slice(1);
 function openRedeem(pp){nameSheet(pp.ev,pp.code)}
 function nameSheet(evId,code,picked){

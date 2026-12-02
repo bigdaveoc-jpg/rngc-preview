@@ -725,7 +725,7 @@ function route(){const h=location.hash.replace(/^#\/?/,'');window.__cur=/^(me|ev
   if(h.startsWith('team')&&S.team)return teamPage();
   if(h.startsWith('bets')&&S.team)return betsPage();
   if(h.startsWith('hole')&&S.team){const n=+h.split('/')[1]||order(myTeam().start)[0];return hole(n)}
-  if(!CASUAL&&!(/^event(\/|$)/.test(h)||h.startsWith('pick')))return hub(h);
+  if(!CASUAL&&!(/^event(\/|$)/.test(h)||h.startsWith('pick')))return typeof hub==='function'?hub(h):void 0;   /* golf home lives in tracker.js; until it loads, its own route() call draws the screen */
   start()}
 
 const contestLine=()=>{const c=CFG(),a=[];if(c.ctp&&c.ctp.length)a.push('Closest to the pin '+c.ctp.join(', '));if(c.ld)a.push('Long drive '+c.ld);if(c.skins!=='off')a.push((c.skins==='net'?'Net':'Gross')+' skins '+money(c.buyin));return a.join(' · ')};
@@ -902,7 +902,8 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null}const t=myTea
   const cf=$('#ctpFt');if(cf)cf.onchange=()=>{S.ctp[n].ft=Math.max(0,parseFloat(cf.value)||0);save()};
   const ly=$('#ldYd');if(ly)ly.onchange=()=>{S.ld[n].yd=Math.max(0,parseInt(ly.value)||0);save()};
   $('#prev').onclick=()=>prev&&(location.hash='#/hole/'+prev);
-  $('#next').onclick=()=>{if(!ro&&f.entry!=='team')for(const p of players(t))if(mySc(p.id,n)==null){setSc(p.id,n,dfl(p.id,n));(S.au||(S.au={}))[p.id+':'+n]=1;save()}location.hash=last?'#/card':'#/hole/'+next};
+  $('#next').onclick=()=>{if(!ro)for(const w of entryWhos())if(mySc(w,n)==null){setSc(w,n,dfl(w,n));(S.au||(S.au={}))[w+':'+n]=1;save()}   /* scrambles too: a par left untouched used to vanish (Fat Friday, Nov 27 2026) */
+  location.hash=last?'#/card':'#/hole/'+next};
   const hi=$('#hinfo');if(hi)hi.onclick=()=>openHole(n);holeYardsWire(n);
   wireSun();wireStat(n);{const lb=$('#liveBtn'),lc=$('#liveCard');if(lb)lb.onclick=trShareLive;if(lc)lc.onclick=trShareLive}
   swipe($('#holeSwipe'),()=>next&&(location.hash='#/hole/'+next),()=>prev&&(location.hash='#/hole/'+prev))}

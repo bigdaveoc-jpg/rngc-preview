@@ -2768,7 +2768,7 @@ function renderGolf(){const fr=$('#golfFrame'),want=new URL('scorecard/#/'+(S.go
   const home=()=>{if(mq.matches&&(window.scrollY||window.scrollX)&&!typing())window.scrollTo(0,0)};
   window.addEventListener('scroll',home,{passive:true});document.addEventListener('focusout',()=>setTimeout(home,250));
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(home,250))})();
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&'golfFull' in e.data)document.body.classList.toggle('golffull',!!e.data.golfFull&&S.tab==='golf')});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&typeof e.data==='object'&&'golfFull' in e.data)document.body.classList.toggle('golffull',!!e.data.golfFull&&S.tab==='golf')});
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.golfCourses)goSub('golf','c-list')});   /* the golf screen's Courses button */
 /* Start event on the event card (David, Nov 26 2026: "for event organizers let's have a start event button") */
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-evgo]');if(!b||!window.RNGCCHAPTER)return;const e=EVENTS.find(x=>x.id===b.dataset.evgo);if(!e)return;
@@ -3338,7 +3338,7 @@ syncTop();
 <script src="feed.js?v=3"></script>
 <script src="photos.js?v=3"></script>
 <script src="fantasy.js?v=2"></script>
-<script src="guestpass.js?v=club14"></script>
+<script src="guestpass.js?v=club15"></script>
 <script src="bright.js?v=5"></script>
 <script src="shop.js?v=club2"></script>
 <script>
