@@ -13,7 +13,7 @@ const MAX=3000,SESSION_MS=45*60e3,FW_HALF=15;
 const CLUBS=[['dr','Driver'],['w','Wood'],['hy','Hybrid'],['li','4-5 iron'],['mi','6-7 iron'],['si','8-9 iron'],['wg','Wedge']];
 const LIES={fairway:'Fairway',rough:'Rough',bunker:'Bunker',green:'Green',water:'Water',tee:'Tee box'};
 const LIE_C={fairway:'#62c184',rough:'#c9a27a',bunker:'#e4d6ac',green:'#9be3a6',water:'#5aa0e6',tee:'#9aa2ae'};
-const clubName=k=>(CLUBS.find(c=>c[0]===k)||[,''])[1];
+const clubName=(k,s)=>(window.RNGCBAG&&RNGCBAG.name(k,s))||(CLUBS.find(c=>c[0]===k)||[,''])[1];   /* bag clubs (bag.js) or the old 7 groups */
 const list=()=>G.balls||(G.balls=[]);
 const courseId=()=>{try{return EV().course||''}catch(e){return''}};
 const mapOf=n=>{try{const c=CO();return c&&c.maps&&c.maps[n]||null}catch(e){return null}};
@@ -66,10 +66,11 @@ function sheet(b){const s=$('#sheet');
    <div class="bknums"><div><b>${b.d}</b><span>Yards</span></div><div><b>${side(b.off)}</b><span>${b.shot===1&&b.par>=4?'Off the line':'Left / right'}</span></div><div><b>${b.tg}</b><span>To the middle</span></div></div>
    <p class="muted bksrc">${b.shot===1?'From the tee':'From your last ball'}${b.acc>=4?' · GPS give or take '+b.acc+' yds':''}</p>
    <div class="lbl" style="margin-top:12px">Lie</div><div class="bkchips">${Object.keys(LIES).filter(k=>k!=='tee').map(k=>`<button class="chip2" data-bklie="${k}" aria-pressed="${b.lie===k}">${LIES[k]}</button>`).join('')}</div>
-   <div class="lbl">Club <span style="text-transform:none;letter-spacing:0;font-weight:500">optional</span></div><div class="bkchips">${CLUBS.map(([k,l])=>`<button class="chip2" data-bkclub="${k}" aria-pressed="${b.club===k}">${l}</button>`).join('')}</div>
+   <div class="lbl">Club <span style="text-transform:none;letter-spacing:0;font-weight:500">optional</span></div>${(window.RNGCBAG&&RNGCBAG.chips(b))||`<div class="bkchips">${CLUBS.map(([k,l])=>`<button class="chip2" data-bkclub="${k}" aria-pressed="${b.club===k}">${l}</button>`).join('')}</div><a class="bklink" href="#/bag" onclick="closeSheet()"><i class="ph-bold ph-golf"></i> Set up my bag for your own clubs</a>`}
    <div class="bkacts"><button class="btn ghost" id="bkUndo"><i class="ph-bold ph-arrow-counter-clockwise"></i> Undo</button><button class="btn" id="bkDone">Done</button></div>`;
     s.querySelectorAll('[data-bklie]').forEach(x=>x.onclick=()=>{b.lie=x.dataset.bklie;gsave();draw()});
     s.querySelectorAll('[data-bkclub]').forEach(x=>x.onclick=()=>{b.club=b.club===x.dataset.bkclub?null:x.dataset.bkclub;gsave();draw()});
+    s.querySelectorAll('[data-bagpick],[data-bagshot]').forEach(x=>x.onclick=()=>{if(RNGCBAG.pick(b,x)){gsave();draw()}});
     $('#bkUndo').onclick=()=>{G.balls=list().filter(x=>x!==b);gsave();closeSheet();refreshCard(b.h)};
     $('#bkDone').onclick=()=>{closeSheet();refreshCard(b.h)}};
   draw();trOpen()}
@@ -77,7 +78,7 @@ function sheet(b){const s=$('#sheet');
 /* ---------- on the hole screen ---------- */
 window.ballCard=function(n){const m=mapOf(n);if(!m||!m.tc)return'';const ss=session(n);
   return `<section class="card ballc" id="ballc"><button class="btn block bkgo" data-ballmark="${n}">${btnLabel()}</button>
-   ${ss.length?`<div class="bkrow">${ss.map(b=>`<span><b>${b.shot}</b> ${b.d} yds · ${side(b.off)} · ${H(LIES[b.lie]||'')}${b.club?' · '+H(clubName(b.club)):''}</span>`).join('')}</div>`
+   ${ss.length?`<div class="bkrow">${ss.map(b=>`<span><b>${b.shot}</b> ${b.d} yds · ${side(b.off)} · ${H(LIES[b.lie]||'')}${b.club?' · '+H(clubName(b.club,b.bshot)):''}</span>`).join('')}</div>`
      :`<p class="muted bkhint">At your ball, tap it. Distance, left or right and the lie get saved.</p>`}
    <a class="bklink" href="#/balls"><i class="ph-bold ph-chart-scatter"></i> Where my ball goes</a></section>`};
 function refreshCard(n){const c=$('#ballc');if(c){const w=document.createElement('div');w.innerHTML=window.ballCard(n);if(w.firstElementChild)c.replaceWith(w.firstElementChild)}}
@@ -108,7 +109,7 @@ window.trBalls=function(){const b=list(),c=courseId();
   const fw=tee.filter(x=>x.lie==='fairway').length,gr=app.concat(p3).filter(x=>x.lie==='green').length,apn=app.length+p3.length;
   const shortN=app.concat(p3).filter(x=>x.long<-5).length,longN=app.concat(p3).filter(x=>x.long>5).length;
   const tile=(v,l,s)=>`<div class="card"><b>${v}</b><span>${l}</span><small>${s}</small></div>`;
-  const byClub=CLUBS.map(([k,l])=>{const s=b.filter(x=>x.club===k);return s.length?{l,n:s.length,d:avg(s.map(x=>x.d)),off:avg(s.map(x=>x.off)),sp:s.length>1?Math.sqrt(avg(s.map(x=>(x.off-avg(s.map(y=>y.off)))**2))):0}:null}).filter(Boolean);
+  const byClub=CLUBS.map(([k,l])=>{const s=b.filter(x=>x.club===k);return s.length?{l,n:s.length,d:avg(s.map(x=>x.d)),off:avg(s.map(x=>x.off)),sp:s.length>1?Math.sqrt(avg(s.map(x=>(x.off-avg(s.map(y=>y.off)))**2))):0}:null}).filter(Boolean).concat(window.RNGCBAG?RNGCBAG.rows():[]);
   const holes={};for(const x of b)if(x.c===c)(holes[x.h]=holes[x.h]||[]).push(x);
   $('#app').className='wrap';
   $('#app').innerHTML=trBar('Where my ball goes',b.length?b.length+' ball'+(b.length===1?'':'s')+' marked':'Ball marks from GPS',trBack('#/me'))+`
@@ -129,7 +130,7 @@ window.trBalls=function(){const b=list(),c=courseId();
      :`<p class="note"><i class="ph-bold ph-golf"></i><span>Tap the club after you mark a ball and your real yards for each club show up here.</span></p>`}
    ${Object.keys(holes).length?`<div class="lbl">Your balls on each hole</div><div class="bkholes">${Object.keys(holes).sort((a,z)=>a-z).map(h=>{const m=mapOf(+h),xs=holes[h];if(!m)return'';
      return `<div class="card bkhole"><svg viewBox="${m.vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hole ${h} with your balls">${holeSvg(+h,false).replace(/^<svg[^>]*>|<\/svg>$/g,'')}${ballDots(+h,true)}</svg><b>Hole ${h}</b><small>${xs.length} ball${xs.length===1?'':'s'}${xs.some(x=>x.shot===1&&x.par>=4)?' · '+xs.filter(x=>x.shot===1&&x.par>=4&&x.lie==='fairway').length+' of '+xs.filter(x=>x.shot===1&&x.par>=4).length+' fairways':''}</small></div>`}).join('')}</div>`:''}
-   <div class="lbl">Recent</div><section class="card tcard">${b.slice(-15).reverse().map(x=>`<div class="trow"><span>Hole ${x.h} · shot ${x.shot}<br><span class="muted" style="font-size:13px">${dayOf(x.t)} · ${H(LIES[x.lie]||'')}${x.club?' · '+H(clubName(x.club)):''}</span></span><b>${x.d} <span class="muted" style="font-size:13px;font-weight:500">${side(x.off)}</span></b><button class="ib" data-bkdel="${x.id}" aria-label="Delete this ball"><i class="ph-bold ph-x"></i></button></div>`).join('')}</section>
+   <div class="lbl">Recent</div><section class="card tcard">${b.slice(-15).reverse().map(x=>`<div class="trow"><span>Hole ${x.h} · shot ${x.shot}<br><span class="muted" style="font-size:13px">${dayOf(x.t)} · ${H(LIES[x.lie]||'')}${x.club?' · '+H(clubName(x.club,x.bshot)):''}</span></span><b>${x.d} <span class="muted" style="font-size:13px;font-weight:500">${side(x.off)}</span></b><button class="ib" data-bkdel="${x.id}" aria-label="Delete this ball"><i class="ph-bold ph-x"></i></button></div>`).join('')}</section>
    <p class="note"><i class="ph-bold ph-info"></i><span>Yards come from your phone's GPS and the course map, so give or take a few. Marks are saved on this phone.</span></p>`}`;
   document.querySelectorAll('[data-bkdel]').forEach(x=>x.onclick=()=>{if(!confirm('Delete this ball mark?'))return;G.balls=list().filter(y=>y.id!==x.dataset.bkdel);gsave();window.trBalls()});
   scrollTo(0,0)};

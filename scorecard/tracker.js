@@ -251,6 +251,7 @@ function hub(h){$('#app').className='wrap';
   if(a==='log')return trLog(b||'all');
   if(a==='welcome')return trWelcome();
   if(a==='balls'&&typeof trBalls==='function')return trBalls();
+  if(a==='bag'&&typeof trBag==='function')return trBag();
   return trMe()}
 
 /* Courses page "Play here": load that course's card, put it first, open Play solo on it */
@@ -301,7 +302,7 @@ function trMe(){const my=trMine(),full=my.filter(x=>x.p.holes===18&&x.p.par>=66)
    <section class="card tcard">${my.length?my.slice(0,3).map(({r,p})=>trRow(r,p)).join('')
      :'<div class="trow"><span class="muted">No rounds yet. Start one and it lands here.</span></div>'}</section>
    ${G.rounds.some(r=>r.demo)?`<p class="note"><i class="ph-bold ph-flask"></i><span>These are sample rounds so you can see how it works. <button class="linkbtn" id="clearDemo" style="margin:0;min-height:0">Clear samples</button></span></p>`:''}
-   ${typeof ballLink==='function'?ballLink():''}${my.length?`<details class="whyd more" id="moreStats"${(G.pref||{}).more?' open':''} style="margin-top:14px"><summary><i class="ph-bold ph-caret-right"></i> More stats: goal, handicap, putts, trends</summary>
+   ${typeof ballLink==='function'?ballLink():''}${window.RNGCBAG?RNGCBAG.link():''}${my.length?`<details class="whyd more" id="moreStats"${(G.pref||{}).more?' open':''} style="margin-top:14px"><summary><i class="ph-bold ph-caret-right"></i> More stats: goal, handicap, putts, trends</summary>
    ${trCoach(my,full)}
    ${mixR.length?`<div class="lbl">Scoring</div><div class="tiles">${tile(trOne((mix.b+mix.e)/n),'Birdies','per round')}<div class="card"><b>${my.length}</b><span>Rounds</span><small>${full.length} full 18${full.length===1?'':'s'}${nines?' · '+nines+' nine'+(nines===1?'':'s'):''}</small></div></div>`:''}
    <div class="lbl">Handicap ${hlp('index')}</div>
@@ -915,14 +916,14 @@ function trGpsStop(){if(trGpsId!=null){try{navigator.geolocation.clearWatch(trGp
 window.addEventListener('hashchange',()=>{if(!/^#\/hole\//.test(location.hash))trGpsStop()});
 function holeTop(n){const m=CO().maps&&CO().maps[n];if(!m)return holeInfoBtn(n);const c=TEE().y[n-1]||m.yd,h=Math.round(m.depth/2),nt=holeNotes(n);
   return `<section class="card htop" aria-live="polite"><button class="hmapb" id="hinfo" aria-label="Hole ${n} map and details"><span class="mini">${holeSvg(n,false)}</span><span>${nt?esc(nt.sum):'Hole map'}<em>Map <i class="ph-bold ph-caret-right"></i></em></span></button><div class="yn"><div><b id="yF">${c-h}</b><span>Front</span></div><div><b id="yC">${c}</b><span>Center</span></div><div><b id="yB">${c+h}</b><span>Back</span></div></div>
-   <div class="ysub"><span id="ySrc">${G.gps!==false?'Finding you...':'Yards to the green, from the tee'}</span>${G.gps!==false?'':'<button class="linkbtn" id="yGo" style="margin:0;min-height:36px"><i class="ph-bold ph-crosshair"></i> Live yards</button>'}</div></section>`}
+   ${window.RNGCBAG&&RNGCBAG.ready()?`<div class="ytip" id="yTip">${RNGCBAG.tipHTML(c)}</div>`:''}<div class="ysub"><span id="ySrc">${G.gps!==false?'Finding you...':'Yards to the green, from the tee'}</span>${G.gps!==false?'':'<button class="linkbtn" id="yGo" style="margin:0;min-height:36px"><i class="ph-bold ph-crosshair"></i> Live yards</button>'}</div></section>`}
 function holeYardsWire(n){trGpsStop();const m=CO().maps&&CO().maps[n];if(!m)return;
   const go=$('#yGo');if(go)go.onclick=()=>{G.gps=true;gsave();hole(n)};
   if(G.gps===false||!('geolocation'in navigator))return;
   trGpsId=navigator.geolocation.watchPosition(p=>{window.RNGC_FIX={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};const g=greenYards(n,p.coords.latitude,p.coords.longitude),src=$('#ySrc');if(!src)return;
     if(g.far){src.textContent=`Yards from the tee · you're ${g.mi} mi from the course`;return}
     if(g.center>(TEE().y[n-1]||m.yd)+20){src.textContent=`Yards from the tee · GPS shows you're not on this hole yet`;return}
-    $('#yF').textContent=g.front;$('#yC').textContent=g.center;$('#yB').textContent=g.back;{const ty=TEE().y[n-1]||m.yd,dn=ty-g.center;if(dn>25)src.innerHTML=`<b class="ylive"><i class="ph-fill ph-map-pin"></i> From where you stand</b> · the hole is ${ty} from the tee`;else src.textContent=`Yards from the tee box · ${ty} tee to green`}},
+    $('#yF').textContent=g.front;$('#yC').textContent=g.center;$('#yB').textContent=g.back;{const tp=$('#yTip');if(tp&&window.RNGCBAG)tp.innerHTML=RNGCBAG.tipHTML(g.center)}{const ty=TEE().y[n-1]||m.yd,dn=ty-g.center;if(dn>25)src.innerHTML=`<b class="ylive"><i class="ph-fill ph-map-pin"></i> From where you stand</b> · the hole is ${ty} from the tee`;else src.textContent=`Yards from the tee box · ${ty} tee to green`}},
    e=>{const src=$('#ySrc');if(src)src.textContent=e.code===1?'Location is off for this page, showing yards from the tee':'No GPS yet, showing yards from the tee';if(e.code===1){G.gps=false;gsave()}},{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
 function betLine(){if(!CASUAL)return'';const bs=myBets();if(!bs.length)return'';const list=field(),led={};
   for(const b of bs){const r=settleBet(b,list);for(const[k,v]of Object.entries(r.led))led[k]=(led[k]||0)+v}
