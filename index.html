@@ -8,11 +8,11 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0a0b0d">
 <title>Raider Nation Golf Club | Raiders, Travel and Golf</title>
-<meta name="description" content="Raider Nation Golf Club: Raiders fans who golf. Chapters in SoCal, NorCal and Nevada, club events, the Raider Cup and a free golf scorecard app.">
+<meta name="description" content="Raider Nation Golf Club: Raiders fans who golf. Chapters in SoCal, NorCal and Nevada, club events, the Raider Cup and a members golf scorecard app.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Raider Nation Golf Club">
 <meta property="og:title" content="Raider Nation Golf Club">
-<meta property="og:description" content="Raider Nation Golf Club: Raiders fans who golf. Chapters in SoCal, NorCal and Nevada, club events, the Raider Cup and a free golf scorecard app.">
+<meta property="og:description" content="Raider Nation Golf Club: Raiders fans who golf. Chapters in SoCal, NorCal and Nevada, club events, the Raider Cup and a members golf scorecard app.">
 <meta property="og:image" content="https://raidernationgolfclub.com/assets/old-site/2026/06/YT-BANNER-1024x576.jpg">
 <meta property="og:url" content="https://raidernationgolfclub.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -2719,11 +2719,11 @@ document.addEventListener('click',e=>{
   const sc=e.target.closest('[data-scroll]');if(sc){e.preventDefault();const t=document.getElementById(sc.dataset.scroll);t&&t.scrollIntoView({behavior:'smooth'})}
 });
 /* the club website is Home only; every other page is for signed-in members */
-const PUBLIC_TABS=['home','golf','courses'];   /* golf is open, name only (David, Nov 14 2026) */
+const PUBLIC_TABS=['home'];   /* golf and courses are members only (David, Dec 3 2026; was open, name only, from Nov 14) */
 /* a guest who scanned a club QR code (event pass or a member's guest link) gets golf, the events and the Raiders games while the
    pass is open (David, Nov 26 2026: "any qr code that is scanned tomorrow need to have full access"). The forum, members and
    settings stay members only: they hold members' names, messages and accounts. */
-const GUEST_TABS=['golf','events','games'];
+const GUEST_TABS=['golf','courses','events','games'];
 const locked=t=>!PUBLIC_TABS.includes(t)&&!authTok()&&!(GUEST_TABS.includes(t)&&window.RNGCPASS&&RNGCPASS.active()&&!(t==='games'&&RNGCPASS.guestClub&&RNGCPASS.guestClub()));   /* a partner club's guests (Legends, Fat Friday) get golf and events, no Raiders football */
 const GATE_N={events:'Club events',golf:'Golf',games:'Raiders games',courses:'Courses',forum:'The forum',members:'The member area',settings:'Settings'};
 let gateOn=false;
@@ -3341,7 +3341,7 @@ syncTop();
 <script src="feed.js?v=3"></script>
 <script src="photos.js?v=3"></script>
 <script src="fantasy.js?v=2"></script>
-<script src="guestpass.js?v=club16"></script>
+<script src="guestpass.js?v=club17"></script>
 <script src="bright.js?v=5"></script>
 <script src="shop.js?v=club2"></script>
 <script>
