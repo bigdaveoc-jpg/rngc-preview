@@ -1528,7 +1528,7 @@ function joinHTML(){
      <div class="two"><div><label for="jp">Phone (optional)</label><input class="field" id="jp" type="tel" maxlength="20" autocomplete="tel"></div>
      <div><label for="jcity">City</label><input class="field" id="jcity" required maxlength="40" autocomplete="address-level2"></div></div>
      <div class="two"><div><label for="jh">Handicap (optional)</label><input class="field" id="jh" maxlength="6" placeholder="12 or none"></div>
-     <div><label for="jhear">How did you hear about us?</label><select class="field" id="jhear"><option ${S.invite?'selected':''}>A member</option><option>Instagram</option><option>YouTube</option><option>Facebook</option><option>At an event</option><option>Other</option></select></div></div>
+     <div><label for="jhear">How did you hear about us?</label><select class="field" id="jhear"><option ${S.invite?'selected':''}>A member</option><option>Instagram</option><option>YouTube</option><option ${!S.invite&&srcNote()?'selected':''}>Facebook</option><option>At an event</option><option>Other</option></select></div></div>
      <input id="jweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
      <label for="jm">Anything the president should know?</label><textarea class="field" id="jm" maxlength="500" placeholder="Where you play, who you golf with, events you want in on">${S.invite?'Invited by '+esc(S.invite.by)+'. ':''}</textarea>
      <p class="si-msg" id="joinMsg" role="status"></p>
@@ -1536,6 +1536,8 @@ function joinHTML(){
      <p class="help">Your details go only to the club leaders. Paying dues happens after, on the club store.</p>
     </div></form>`;
 }
+/* short Facebook group links (/g1 to /g33): the join request says which group sent the person (David, Dec 3) */
+function srcNote(){let g='';try{g=sessionStorage.getItem('rngcSrc')||''}catch(e){}return /^g\d{1,2}$/.test(g)?'[Facebook group '+g.slice(1)+'] ':''}
 document.addEventListener('change',e=>{if(e.target.name==='jc'){S.joinCh=e.target.value}});
 document.addEventListener('submit',e=>{
   if(e.target.id==='joinForm'){e.preventDefault();
@@ -1545,7 +1547,7 @@ document.addEventListener('submit',e=>{
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('je'))){msg.textContent='Check the email address.';return}
     if(!ch){msg.textContent='Pick a chapter.';return}
     const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;msg.textContent='Sending...';
-    fetch(AUTH+'/club/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({first:v('jf'),last:v('jl'),email:v('je'),phone:v('jp'),city:v('jcity'),hcp:v('jh'),heard:v('jhear'),note:v('jm'),chapter:ch,by:S.invite?S.invite.by:'',website:v('jweb')})})
+    fetch(AUTH+'/club/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({first:v('jf'),last:v('jl'),email:v('je'),phone:v('jp'),city:v('jcity'),hcp:v('jh'),heard:v('jhear'),note:(srcNote()+v('jm')).slice(0,500),chapter:ch,by:S.invite?S.invite.by:'',website:v('jweb')})})
      .then(r=>r.json().then(d=>({ok:r.ok,d})))
      .then(({ok,d})=>{if(!ok||!d.ok)throw new Error(d.error||'');
        S.joinSent={first:v('jf'),chapter:ch,at:Date.now(),by:S.invite?S.invite.by:''};S.joinCh=ch;save();renderHome();$('#v-home').scrollTop=0;toast('Sent to '+LEAD_X[PRES[ch]].name)})
@@ -3323,6 +3325,7 @@ $('#siJoin').addEventListener('click',()=>{try{sessionStorage.setItem('rngcGuest
     const fresh={code:q.get('invite').slice(0,24),by:(q.get('by')||'A member').slice(0,30),ch};
     if(S.cfg.club.invites){openInvite(fresh);return}}
   if(inv)S.invite=inv;
+  if(q.get('join')==='1'){try{sessionStorage.setItem('rngcGuest','1')}catch(e){}closeSignIn();S.joinSent=null;S.hpage='join';setTab('home')}
   })();
 syncTop();
 </script>
