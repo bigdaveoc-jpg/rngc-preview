@@ -4,7 +4,7 @@
    scores, store and maps calls go straight to the network and are never saved here. */
 const CACHE = 'rngc-v2';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/assets/app/icon-192.png']).catch(() => {}))); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'rngc-photos').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 /* live event alerts (Nov 13 2026): the club server sends big shots, trash talk and "we're live" */
 self.addEventListener('push', e => {
   let d = {};
