@@ -1228,10 +1228,10 @@ const SHOP='/pay/?i=product/';   /* store moving off the club domain (2026-11-12
 /* ---------- real club content (from raidernationgolfclub.com) ---------- */
 const CHAPTERS=['All','SoCal','NorCal','Nevada'];
 const PLANS=[
- {id:'national',name:'National',price:99,chapter:'National',url:SHOP+'membership-national-annual/',blurb:'For fans anywhere. Join the club, follow the events and play when we come to your area.'},
- {id:'socal',name:'Southern California',price:225,chapter:'SoCal',url:SHOP+'membership-so-cal-chapter-annual/',blurb:'Official GHIN handicap, custom laser bag tag, exclusive events and team play in sanctioned SCGA events.'},
- {id:'norcal',name:'Northern California',price:225,chapter:'NorCal',url:SHOP+'northern-california-chapter-membership-annual/',blurb:'Official GHIN handicap, custom laser bag tag, exclusive events and team play in sanctioned NCGA events.'},
- {id:'nevada',name:'Nevada',price:225,chapter:'Nevada',url:SHOP+'membership-nevada-chapter-annual/',blurb:'Official GHIN handicap, custom laser bag tag, exclusive events and team play in sanctioned NGA events.'}
+ {id:'national',name:'National',price:75,chapter:'National',url:SHOP+'membership-national-annual/',blurb:'For fans anywhere. Join the club, follow the events and play when we come to your area.'},
+ {id:'socal',name:'Southern California',price:125,chapter:'SoCal',url:SHOP+'membership-so-cal-chapter-annual/',blurb:'Official GHIN handicap, custom laser bag tag, exclusive events and team play in sanctioned SCGA events.'},
+ {id:'norcal',name:'Northern California',price:125,chapter:'NorCal',url:SHOP+'northern-california-chapter-membership-annual/',blurb:'Official GHIN handicap, custom laser bag tag, exclusive events and team play in sanctioned NCGA events.'},
+ {id:'nevada',name:'Nevada',price:125,chapter:'Nevada',url:SHOP+'membership-nevada-chapter-annual/',blurb:'Official GHIN handicap, custom laser bag tag, exclusive events and team play in sanctioned NGA events.'}
 ];
 const EVENTS=[
  {id:'nov14',name:'RNGC vs The 12th Man Golf Club',date:'2026-11-14',where:'Chimera Golf Club, Henderson NV',chapter:'Nevada',price:'$175 per player',course:'chimera',
@@ -1254,7 +1254,7 @@ const ptToday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_A
 const NEWS=[
  {id:'n0',tag:'Raider Cup 2027',title:'Raider Cup 2027 heads to Monterey Bay',meta:'May 28-30 - only 2 of 24 spots left',img:'assets/flyers/raider-cup-2027.jpg',th:'assets/flyers/raider-cup-2027-th.webp',body:'Carmel Valley Ranch, Poppy Hills in Pebble Beach and Bayonet Black Horse. $975 per hacker includes 4 rounds, 3 polos, a hat and prizes. Only 2 of 24 spots left.'},
  {id:'n1',tag:'Next event',title:'Chimera showdown vs the 12th Man',meta:'Nov 14 - Henderson NV',img:UP+'2026/09/CHIMERA-11.14.26-1-819x1024.jpg',th:UP+'2026/09/CHIMERA-11.14.26-1-819x1024-th.webp',body:'Raiders fans and Seahawks fans meet in a 4-man scramble with playoffs. 8:00 am shotgun start at Chimera Golf Club. $175 per player, $700 per foursome. Includes golf, cart, giveaways, prizes for the top 2 teams and a taco bar after party.'},
- {id:'n2',tag:'Membership',title:'Official handicap, laser bag tag',meta:'Every chapter',img:UP+'2026/06/ROSS-SC-BT-953x1024.webp',th:UP+'2026/06/ROSS-SC-BT-953x1024-th.webp',body:'Chapter members get an official GHIN handicap, a custom laser bag tag, and exclusive access to events and tournaments. Chapter dues are $225 per year. National membership is $99.'},
+ {id:'n2',tag:'Membership',title:'Official handicap, laser bag tag',meta:'Every chapter',img:UP+'2026/06/ROSS-SC-BT-953x1024.webp',th:UP+'2026/06/ROSS-SC-BT-953x1024-th.webp',body:'Chapter members get an official GHIN handicap, a custom laser bag tag, and exclusive access to events and tournaments. Chapter dues are $125 per year. National membership is $75.'},
  {id:'n3',tag:'Media',title:'Interviews with Raiders alumni',meta:'On YouTube',img:UP+'2026/06/YT-BANNER-1024x576.jpg',th:UP+'2026/06/YT-BANNER-1024x576-th.webp',body:'Interviews with Raiders alumni, celebrities and fans, plus golf tips and breaking news. Find the channel from the links at the bottom of the home page.'}
 ];
 /* Club courses. Phone, site and address checked on each course's own website, Nov 13 2026. lib = the golf tab's course card. */
@@ -3097,7 +3097,7 @@ function syncTop(){const b=document.querySelector('.topjoin');if(!b)return;
 const PERKS=[['map-trifold','Member map','See members near you and who is going to each game'],['ticket','Ticket exchange','Buy, sell and trade seats for every Raiders game'],['chats-circle','Chat with members','Start a talk or reply. Guests can read only'],['golf','Scorecards and handicap','Club leaderboard, chapter cup, official handicap'],['paper-plane-tilt','Your own invite link','Bring friends into your chapter']];
 const perksHTML=()=>`<ul class="perks">${PERKS.map(([i,t,d])=>`<li><i class="ph-bold ph-${i}"></i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>`;
 function guestCard(){return `<div class="card guestcard"><h3>What members get</h3>${perksHTML()}
-  <div class="acts" style="margin-top:14px"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join from $99 a year</button><button class="btn ghost" data-signin><i class="ph-bold ph-sign-in"></i> Member sign in</button></div></div>`}
+  <div class="acts" style="margin-top:14px"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join from $75 a year</button><button class="btn ghost" data-signin><i class="ph-bold ph-sign-in"></i> Member sign in</button></div></div>`}
 function inviteCard(){if(!canInvite())return '';const n=(S.invLog||{}).shared||0;
   return `<div class="card invcard"><h3>Invite a friend</h3>${n?`<p class="meta">Shared ${n} time${n===1?'':'s'}</p>`:''}
   <div class="invlink"><input class="field" readonly value="${esc(invLink())}" aria-label="Your invite link" data-invsel><button class="btn small" data-inv="copy"><i class="ph-bold ph-copy"></i> Copy link</button></div>
@@ -3338,7 +3338,7 @@ syncTop();
 <script src="feed.js?v=3"></script>
 <script src="photos.js?v=3"></script>
 <script src="fantasy.js?v=2"></script>
-<script src="guestpass.js?v=club15"></script>
+<script src="guestpass.js?v=club16"></script>
 <script src="bright.js?v=5"></script>
 <script src="shop.js?v=club2"></script>
 <script>
