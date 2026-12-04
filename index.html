@@ -605,6 +605,11 @@ h2.pagehead{margin-top:18px}
 .joinform .jcol{display:grid;gap:0}
 .jstep{font-family:var(--display);font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--silver-2);margin:4px 0 2px}
 .jsq{border-radius:6px}
+.jstart{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;margin-top:22px;padding:16px;border-radius:6px}
+.jstart>i{font-size:30px;color:var(--silver)}
+.jstart b{display:block;font-family:var(--display);font-size:20px;text-transform:uppercase}
+.jstart span{color:var(--muted);font-size:14px}
+.jstart .btn{grid-column:1/-1;width:100%}
 .jmore{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .jmore summary{cursor:pointer;color:var(--silver-2);font-size:14px;font-weight:600;min-height:32px}
 .jask{display:block;width:100%;margin-top:14px;background:none;border:0;color:var(--silver-2);font:600 14px/1.4 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
@@ -1520,6 +1525,11 @@ const JOIN_API='https://rngc-club.137.184.188.41.sslip.io';
 const MEM_ID={National:'mem-national',SoCal:'mem-socal',NorCal:'mem-norcal',Nevada:'mem-nevada'};
 const leadFirst=ch=>{const L=LEAD_X[PRES[ch]]||{};return L.first||(L.name||'the president').split(' ')[0]};
 function joinHTML(){
+  if(S.joinSent&&S.joinSent.start){const j=S.joinSent;
+    return pageHead('Start a chapter')+`<div class="card sent rise"><i class="ph-fill ph-flag-banner"></i><h3>Thanks, ${esc(j.first)}</h3>
+     <p>Your chapter idea for <b>${esc(j.area)}</b> went to <b>Ross Ricks</b>, club president. He'll reach out by email to talk it through.</p>
+     <div class="acts"><button class="btn jsq" id="joinAgain">Back to join the club</button></div></div>`}
+  if(S.joinStart)return startHTML();
   if(S.joinSent){const j=S.joinSent,L=LEAD_X[PRES[j.chapter]];
     return pageHead('Join a chapter')+`<div class="card sent rise"><i class="ph-fill ph-check-circle"></i><h3>Thanks, ${esc(j.first)}</h3>
      <p>Your note went to <b>${esc(L.name)}</b>, ${esc(L.chapters)}${L.id!=='ross'?', with Ross Ricks copied as club president':''}. Expect a reply by email.</p>
@@ -1548,8 +1558,42 @@ function joinHTML(){
      <button class="btn full jsq" type="submit" id="joinPay" style="width:100%;margin-top:6px"><i class="ph-bold ph-lock-simple"></i> Join and pay $${plan.price}</button>
      <p class="help">You type your card on our card company's secure page; we never see it. Your chapter president hears the minute you join.</p>
      <button type="button" class="jask" id="joinAsk">Questions first? Send ${esc(leadFirst(ch))} a note instead</button>
-    </div></form>`;
+    </div></form>
+   <div class="card jstart rise"><i class="ph-bold ph-flag-banner"></i><div><b>No chapter near you?</b><span>Start one. Bring your crew, we bring the club, events and app.</span></div>
+    <button type="button" class="btn ghost jsq" id="startCh">Start a chapter in my area</button></div>`;
 }
+/* start your own chapter (David, Dec 4 2026): a request to Ross and the admins, no payment */
+function startHTML(){
+  return pageHead('Start a chapter','Tell us where. Ross Ricks, club president, gets it and reaches out.')+`
+   <form id="startForm" class="joinform rise" novalidate><div class="jcol">
+     <div class="two"><div><label for="sf">First name</label><input class="field" id="sf" required maxlength="30" autocomplete="given-name"></div>
+     <div><label for="sl">Last name</label><input class="field" id="sl" required maxlength="30" autocomplete="family-name"></div></div>
+     <label for="se">Email</label><input class="field" id="se" type="email" required maxlength="80" autocomplete="email" inputmode="email">
+     <label for="sp">Mobile phone</label><input class="field" id="sp" type="tel" maxlength="20" autocomplete="tel" inputmode="tel">
+     <label for="sa">City or area for the chapter</label><input class="field" id="sa" required maxlength="40" placeholder="Phoenix, Portland, Dallas...">
+     <label for="sc">Golfers you could bring</label><select class="field" id="sc"><option>Just me for now</option><option>2 to 7</option><option>8 to 15</option><option>16 or more</option></select>
+     <label for="sm">Tell us about your crew</label><textarea class="field" id="sm" maxlength="500" placeholder="Where you play, how often, who's in"></textarea>
+     <input id="sweb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+     <p class="si-msg" id="startMsg" role="status"></p>
+     <button class="btn full jsq" type="submit" style="width:100%;margin-top:10px"><i class="ph-bold ph-paper-plane-tilt"></i> Send my chapter idea</button>
+     <button type="button" class="jask" id="startBack">Back to join an existing chapter</button>
+   </div></form>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#startCh')){S.joinStart=true;renderHome();$('#v-home').scrollTop=0}
+  if(e.target.closest('#startBack')){S.joinStart=false;renderHome();$('#v-home').scrollTop=0}});
+document.addEventListener('submit',e=>{if(e.target.id!=='startForm')return;e.preventDefault();
+  const v=id=>(($('#'+id)||{}).value||'').trim(),msg=$('#startMsg');if(v('sweb'))return;
+  if(!v('sf')||!v('sl')){msg.textContent='Add your first and last name.';return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('se'))){msg.textContent='Check the email address.';return}
+  if(!v('sa')){msg.textContent='Add the city or area for the chapter.';return}
+  const b=e.target.querySelector('button[type=submit]');b.disabled=true;msg.textContent='Sending...';
+  fetch(AUTH+'/club/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start:1,chapter:'National',first:v('sf'),last:v('sl'),email:v('se'),phone:v('sp'),
+    city:v('sa'),crew:v('sc'),heard:'',note:(srcNote()+v('sm')).slice(0,500),by:S.invite?S.invite.by:'',website:''})})
+   .then(r=>r.json().then(j=>({ok:r.ok,j})))
+   .then(({ok,j})=>{if(!ok||!j.ok)throw new Error(j.error||'');
+     S.joinSent={start:1,first:v('sf'),area:v('sa'),chapter:'National',at:Date.now()};S.joinStart=false;save();renderHome();$('#v-home').scrollTop=0;toast('Sent to Ross Ricks')})
+   .catch(err=>{b.disabled=false;msg.textContent=err.message||'That did not go through. Check your connection and try again.'})});
 function joinVals(){const v=id=>(($('#'+id)||{}).value||'').trim();
   return {first:v('jf'),last:v('jl'),email:v('je'),phone:v('jp'),city:v('jcity'),hcp:v('jh'),heard:v('jhear'),note:(srcNote()+v('jm')).slice(0,500),
     chapter:(document.querySelector('input[name=jc]:checked')||{}).value,by:S.invite?S.invite.by:'',website:v('jweb')}}
@@ -1586,7 +1630,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#joinAsk');if(!b
    .then(({ok,j})=>{if(!ok||!j.ok)throw new Error(j.error||'');
      S.joinSent={first:d.first,chapter:d.chapter,at:Date.now(),by:d.by};S.joinCh=d.chapter;save();renderHome();$('#v-home').scrollTop=0;toast('Sent to '+LEAD_X[PRES[d.chapter]].name)})
    .catch(err=>{b.disabled=false;msg.textContent=err.message||'That did not go through. Check your connection and try again.'})});
-document.addEventListener('click',e=>{if(e.target.closest('#joinAgain')){S.joinSent=null;save();renderHome()}});
+document.addEventListener('click',e=>{if(e.target.closest('#joinAgain')){S.joinSent=null;S.joinStart=false;save();renderHome()}});
 /* club leaders: tap for bio and contact */
 function leadersHTML(){
   return pageHead('Club leaders')+`<div class="leadgrid rise">${Object.values(LEAD_X).map(L=>`<button class="card leadcard" data-leader="${L.id}"><img src="${L.img}" alt="" loading="lazy"><div><b>${esc(L.name)}</b><span>${esc(L.role)}</span><small>${esc(L.chapters)}</small></div><i class="ph-bold ph-caret-right"></i></button>`).join('')}</div>`;
@@ -2842,7 +2886,7 @@ function renderSubnav(){
 }
 function goSub(t,k){
   SUB[t]=k;
-  if(t==='home'){S.hpage=k;if(k==='join')S.joinSent=null}
+  if(t==='home'){S.hpage=k;if(k==='join'){S.joinSent=null;S.joinStart=false}}
   if(t==='events'){S.eview=k;save()}
   if(t==='courses')S.cview=k;
   if(t==='golf'&&k.startsWith('c-')){S.cview='list';closeSheet();setTab('courses');return}
