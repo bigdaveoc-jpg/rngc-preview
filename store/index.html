@@ -44,7 +44,10 @@ input:focus,select:focus{outline:2px solid var(--silver);outline-offset:1px}
 .sizes button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1.4fr .7fr .9fr;gap:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:16px;border:0;border-radius:999px;background:var(--silver);color:#0a0b0d;font:700 17px Barlow,sans-serif;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:16px;border:0;border-radius:6px;background:var(--silver);color:#0a0b0d;font:700 17px Barlow,sans-serif;cursor:pointer;text-decoration:none}
+.welcome{margin-top:16px;padding:16px;border:1px solid var(--silver);border-radius:6px;text-align:left}
+.welcome b{font-size:19px}
+.welcome p{margin:6px 0 0}
 .btn.ghost{background:transparent;color:var(--silver);border:1px solid var(--line)}
 .btn.bad{background:transparent;color:#ffb3b5;border:1px solid #5a2a2c}
 .btn:disabled{opacity:.6;cursor:wait}
@@ -52,7 +55,7 @@ input:focus,select:focus{outline:2px solid var(--silver);outline-offset:1px}
 .sum{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .sum div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
 .sum .tot{font-weight:700;font-size:18px}
-.status{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:14px}
+.status{display:inline-block;padding:4px 10px;border-radius:4px;font-weight:700;font-size:14px}
 .st-paid{background:#173322;color:var(--ok)}.st-waiting{background:#332b10;color:var(--warn)}.st-declined{background:#3a1718;color:#ffb3b5}
 .center{max-width:520px;margin:20px auto 0}
 .back{display:inline-block;margin:4px 0 12px;font-size:15px}
@@ -138,8 +141,15 @@ function testpay(id,k){api('/store/order',{order:id,k}).then(j=>{const o=j.order
 function done(id,k,tries){let txn='';try{txn=sessionStorage.getItem('rngc-txn-'+id)||''}catch(e){}
   api('/store/order',txn?{order:id,k,txn}:{order:id,k}).then(j=>{const o=j.order;
   if(o.status==='waiting'&&(tries||0)<5){$('#app').innerHTML=orderView(o,k,'<p class="muted" style="margin-top:12px">Checking with the card company.</p>');setTimeout(()=>done(id,k,(tries||0)+1),2000);return}
-  $('#app').innerHTML=orderView(o,k,o.status==='paid'?`<p class="muted" style="margin-top:12px">Save this page or take a screenshot of it as your receipt. ${o.items.some(i=>/^mem-/.test(i.id))?'Your chapter president will be in touch about your membership.':''}${o.items.some(i=>/^ev-/.test(i.id))?' Your spot is held.':''}</p><a class="btn ghost" href="/">Back to the club app</a>`
+  $('#app').innerHTML=orderView(o,k,o.status==='paid'?memberBox(j.member)+`<p class="muted" style="margin-top:12px">Save this page or take a screenshot of it as your receipt.${o.items.some(i=>/^ev-/.test(i.id))?' Your spot is held.':''}</p><a class="btn ghost" href="/">Back to the club app</a>`
     :o.status==='declined'?`<a class="btn" href="#/">Try again</a>`:`<p class="muted" style="margin-top:12px">We haven't seen the payment yet. If you paid, refresh this page in a minute.</p><a class="btn ghost" href="#/">Back to the store</a>`)}).catch(x=>{$('#app').innerHTML='<p>'+esc(x.message)+' <a href="#/">Back to the store</a></p>'})}
+/* paid sign-up (Dec 4 2026): a paid membership comes back with the new member's own sign-in link */
+function memberBox(m){if(!m)return'';
+  if(m.link)return`<div class="welcome"><b>You're in the club.</b><p class="muted">Last step: pick a password for the club app. Takes 10 seconds. We emailed this link too.</p><a class="btn" href="${esc(m.link)}">Set up my app sign-in</a>${m.duesTo?`<p class="muted" style="margin:10px 0 0;font-size:14px">Membership good through ${esc(fmtDay(m.duesTo))}.</p>`:''}</div>`;
+  if(m.test)return`<div class="welcome"><b>Test order</b><p class="muted">Test checkouts don't add anyone to the club list.</p></div>`;
+  if(m.pending)return`<div class="welcome"><b>You're in the club.</b><p class="muted">Your app sign-in link is on its way by email. Your chapter president has your details.</p></div>`;
+  return`<div class="welcome"><b>Dues paid, thanks.</b><p class="muted">${m.duesTo?'Membership good through '+esc(fmtDay(m.duesTo))+'. ':''}Sign in to the club app like always.</p></div>`}
+function fmtDay(d){const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
 function cancel(id,k){$('#app').innerHTML=`<div class="card pane center"><h1>Checkout canceled</h1><p class="muted">Nothing was charged.</p><a class="btn" href="#/">Back to the store</a></div>`}
 
 // back from Elavon's payment page: /store/?o=ORDER&k=KEY&ssl_txn_id=... (the server checks the payment with Elavon itself)

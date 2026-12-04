@@ -603,6 +603,11 @@ h2.pagehead{margin-top:18px}
 .tile small{color:var(--muted);font-size:13px}
 .joinform{display:grid;gap:4px}
 .joinform .jcol{display:grid;gap:0}
+.jstep{font-family:var(--display);font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--silver-2);margin:4px 0 2px}
+.jsq{border-radius:6px}
+.jmore{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.jmore summary{cursor:pointer;color:var(--silver-2);font-size:14px;font-weight:600;min-height:32px}
+.jask{display:block;width:100%;margin-top:14px;background:none;border:0;color:var(--silver-2);font:600 14px/1.4 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
 .plan2 b{font-family:var(--display);font-size:20px;text-transform:uppercase;color:var(--text);display:flex;justify-content:space-between;gap:10px}
 .plan2 b em{font-style:normal;color:var(--silver)}
 .plan2 small{display:block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--silver-2)}
@@ -1508,53 +1513,79 @@ function overviewHTML(){
     <a href="https://www.facebook.com/profile.php?id=100079969166727" ${ext}><i class="ph-bold ph-facebook-logo"></i> Facebook</a>
     <span style="margin-left:auto">&copy; Raider Nation Golf Club 2026 &middot; Powered by ATG</span></div>`;
 }
-/* join a chapter: the form goes to that chapter's president (preview: nothing is sent yet) */
+/* join a chapter (David, Dec 4 2026: "make it super easy for people to sign up and pay"): one form, pick a chapter,
+   name + email, pay on the card company's page, and the receipt hands back their own app sign-in link. The old
+   "send the president a note" request is still one tap away for people with questions first. */
+const JOIN_API='https://rngc-club.137.184.188.41.sslip.io';
+const MEM_ID={National:'mem-national',SoCal:'mem-socal',NorCal:'mem-norcal',Nevada:'mem-nevada'};
+const leadFirst=ch=>{const L=LEAD_X[PRES[ch]]||{};return L.first||(L.name||'the president').split(' ')[0]};
 function joinHTML(){
-  if(S.joinSent){const j=S.joinSent,L=LEAD_X[PRES[j.chapter]],p=PLANS.find(x=>x.chapter===j.chapter);
+  if(S.joinSent){const j=S.joinSent,L=LEAD_X[PRES[j.chapter]];
     return pageHead('Join a chapter')+`<div class="card sent rise"><i class="ph-fill ph-check-circle"></i><h3>Thanks, ${esc(j.first)}</h3>
-     <p>Your request went to <b>${esc(L.name)}</b>, ${esc(L.chapters)}${L.id!=='ross'?', with Ross Ricks copied as club president':''}. Expect a reply by email.${j.by?` We'll let ${esc(j.by)} know you joined.`:''}</p>
-     <div class="acts">${p?`<a class="btn" href="${safeUrl(p.url)}" ${ext}><i class="ph-bold ph-credit-card"></i> Pay ${esc(p.name)} dues, $${p.price}</a>`:''}<button class="btn ghost" id="joinAgain">Send another</button></div></div>`}
-  const ch=S.joinCh||(S.chapter!=='All'?S.chapter:'SoCal');
-  const opt=p=>`<label class="radio plan2"><input type="radio" name="jc" value="${p.chapter}" ${ch===p.chapter?'checked':''}><span><b>${p.name} <em>$${p.price}/yr</em></b>${p.blurb}<small>Goes to ${LEAD_X[PRES[p.chapter]].name}</small></span></label>`;
+     <p>Your note went to <b>${esc(L.name)}</b>, ${esc(L.chapters)}${L.id!=='ross'?', with Ross Ricks copied as club president':''}. Expect a reply by email.</p>
+     <div class="acts"><button class="btn jsq" id="joinAgain">Back to join and pay</button></div></div>`}
+  const ch=S.joinCh||(S.chapter!=='All'?S.chapter:'SoCal'),plan=PLANS.find(x=>x.chapter===ch)||PLANS[0];
+  const opt=p=>`<label class="radio plan2"><input type="radio" name="jc" value="${p.chapter}" ${ch===p.chapter?'checked':''}><span><b>${p.name} <em>$${p.price}/yr</em></b>${p.blurb}</span></label>`;
   const inv=S.invite;
-  return pageHead('Join a chapter','Goes straight to the chapter president.')+`
+  return pageHead('Join the club','Pick a chapter, add your name, pay. Your app sign-in comes right after.')+`
    ${inv?`<span class="pill invpill"><i class="ph-bold ph-paper-plane-tilt"></i> Invited by ${esc(inv.by)}</span>`:''}
    <form id="joinForm" class="joinform rise" novalidate>
-    <div class="jcol">${PLANS.map(opt).join('')}</div>
-    <div class="jcol">
+    <div class="jcol"><div class="jstep">1. Pick your chapter</div>${PLANS.map(opt).join('')}</div>
+    <div class="jcol"><div class="jstep">2. Your details</div>
      <div class="two"><div><label for="jf">First name</label><input class="field" id="jf" required maxlength="30" autocomplete="given-name"></div>
      <div><label for="jl">Last name</label><input class="field" id="jl" required maxlength="30" autocomplete="family-name"></div></div>
-     <label for="je">Email</label><input class="field" id="je" type="email" required maxlength="80" autocomplete="email">
-     <div class="two"><div><label for="jp">Phone (optional)</label><input class="field" id="jp" type="tel" maxlength="20" autocomplete="tel"></div>
-     <div><label for="jcity">City</label><input class="field" id="jcity" required maxlength="40" autocomplete="address-level2"></div></div>
-     <div class="two"><div><label for="jh">Handicap (optional)</label><input class="field" id="jh" maxlength="6" placeholder="12 or none"></div>
-     <div><label for="jhear">How did you hear about us?</label><select class="field" id="jhear"><option ${S.invite?'selected':''}>A member</option><option>Instagram</option><option>YouTube</option><option ${!S.invite&&srcNote()?'selected':''}>Facebook</option><option>At an event</option><option>Other</option></select></div></div>
+     <label for="je">Email</label><input class="field" id="je" type="email" required maxlength="80" autocomplete="email" inputmode="email">
+     <div class="two"><div><label for="jp">Mobile phone</label><input class="field" id="jp" type="tel" maxlength="20" autocomplete="tel" inputmode="tel"></div>
+     <div><label for="jcity">City</label><input class="field" id="jcity" maxlength="40" autocomplete="address-level2"></div></div>
+     <details class="jmore"><summary>Add handicap or a note (optional)</summary>
+      <div class="two"><div><label for="jh">Handicap</label><input class="field" id="jh" maxlength="6" placeholder="12 or none"></div>
+      <div><label for="jhear">How did you hear about us?</label><select class="field" id="jhear"><option ${S.invite?'selected':''}>A member</option><option>Instagram</option><option>YouTube</option><option ${!S.invite&&srcNote()?'selected':''}>Facebook</option><option>At an event</option><option>Other</option></select></div></div>
+      <label for="jm">Anything the president should know?</label><textarea class="field" id="jm" maxlength="500" placeholder="Where you play, who you golf with, events you want in on">${S.invite?'Invited by '+esc(S.invite.by)+'. ':''}</textarea>
+     </details>
      <input id="jweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-     <label for="jm">Anything the president should know?</label><textarea class="field" id="jm" maxlength="500" placeholder="Where you play, who you golf with, events you want in on">${S.invite?'Invited by '+esc(S.invite.by)+'. ':''}</textarea>
+     <div class="jstep" style="margin-top:16px">3. Pay</div>
      <p class="si-msg" id="joinMsg" role="status"></p>
-     <button class="btn full" type="submit" style="width:100%;margin-top:14px"><i class="ph-bold ph-paper-plane-tilt"></i> Send to the chapter president</button>
-     <p class="help">Your details go only to the club leaders. Paying dues happens after, on the club store.</p>
+     <button class="btn full jsq" type="submit" id="joinPay" style="width:100%;margin-top:6px"><i class="ph-bold ph-lock-simple"></i> Join and pay $${plan.price}</button>
+     <p class="help">You type your card on our card company's secure page; we never see it. Your chapter president hears the minute you join.</p>
+     <button type="button" class="jask" id="joinAsk">Questions first? Send ${esc(leadFirst(ch))} a note instead</button>
     </div></form>`;
 }
+function joinVals(){const v=id=>(($('#'+id)||{}).value||'').trim();
+  return {first:v('jf'),last:v('jl'),email:v('je'),phone:v('jp'),city:v('jcity'),hcp:v('jh'),heard:v('jhear'),note:(srcNote()+v('jm')).slice(0,500),
+    chapter:(document.querySelector('input[name=jc]:checked')||{}).value,by:S.invite?S.invite.by:'',website:v('jweb')}}
+function joinCheck(d,msg,needCity){
+  if(!d.first||!d.last){msg.textContent='Add your first and last name.';return false}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){msg.textContent='Check the email address.';return false}
+  if(!d.chapter){msg.textContent='Pick a chapter.';return false}
+  if(needCity&&!d.city){msg.textContent='Add your city so the president knows where you play.';return false}
+  return true}
 /* short Facebook group links (/g1 to /g33): the join request says which group sent the person (David, Dec 3) */
 function srcNote(){let g='';try{g=sessionStorage.getItem('rngcSrc')||''}catch(e){}return /^g\d{1,2}$/.test(g)?'[Facebook group '+g.slice(1)+'] ':''}
-document.addEventListener('change',e=>{if(e.target.name==='jc'){S.joinCh=e.target.value}});
+document.addEventListener('change',e=>{if(e.target.name!=='jc')return;S.joinCh=e.target.value;
+  const p=PLANS.find(x=>x.chapter===e.target.value),b=$('#joinPay'),a=$('#joinAsk');
+  if(p&&b)b.innerHTML='<i class="ph-bold ph-lock-simple"></i> Join and pay $'+p.price;if(a)a.textContent='Questions first? Send '+leadFirst(e.target.value)+' a note instead'});
 document.addEventListener('submit',e=>{
   if(e.target.id==='joinForm'){e.preventDefault();
-    const v=id=>($('#'+id).value||'').trim(),msg=$('#joinMsg');
-    const ch=(document.querySelector('input[name=jc]:checked')||{}).value;
-    if(!v('jf')||!v('jl')||!v('jcity')){msg.textContent='Add your name and city.';return}
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('je'))){msg.textContent='Check the email address.';return}
-    if(!ch){msg.textContent='Pick a chapter.';return}
-    const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;msg.textContent='Sending...';
-    fetch(AUTH+'/club/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({first:v('jf'),last:v('jl'),email:v('je'),phone:v('jp'),city:v('jcity'),hcp:v('jh'),heard:v('jhear'),note:(srcNote()+v('jm')).slice(0,500),chapter:ch,by:S.invite?S.invite.by:'',website:v('jweb')})})
-     .then(r=>r.json().then(d=>({ok:r.ok,d})))
-     .then(({ok,d})=>{if(!ok||!d.ok)throw new Error(d.error||'');
-       S.joinSent={first:v('jf'),chapter:ch,at:Date.now(),by:S.invite?S.invite.by:''};S.joinCh=ch;save();renderHome();$('#v-home').scrollTop=0;toast('Sent to '+LEAD_X[PRES[ch]].name)})
+    const d=joinVals(),msg=$('#joinMsg');if(d.website)return;if(!joinCheck(d,msg))return;
+    const btn=$('#joinPay');btn.disabled=true;msg.textContent='Opening secure checkout...';
+    fetch(JOIN_API+'/store/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:[{id:MEM_ID[d.chapter],qty:1}],
+      buyer:{name:d.first+' '+d.last,email:d.email,phone:d.phone,chapter:d.chapter},join:{city:d.city,hcp:d.hcp,heard:d.heard,by:d.by,note:d.note}})})
+     .then(r=>r.json().then(j=>({ok:r.ok,j})))
+     .then(({ok,j})=>{if(!ok||!j.url)throw new Error(j.error||'');S.joinCh=d.chapter;save();location.href=j.url})
      .catch(err=>{btn.disabled=false;msg.textContent=err.message||'That did not go through. Check your connection and try again.'})}
   if(e.target.id==='leadMsgForm'){e.preventDefault();const L=LEAD_X[e.target.dataset.lead];if(!$('#lmText').value.trim())return;closeSheet();toast('Message sent to '+L.first+'. Preview only, nothing sent yet.')}
   if(e.target.id==='sponForm'){e.preventDefault();if(!$('#spName').value.trim()||!$('#spEmail').value.trim()){toast('Add a business name and email');return}closeSheet();toast('Sent to Ross. Preview only, nothing sent yet.')}
 });
+/* questions first: the old free request to the chapter president, no payment */
+document.addEventListener('click',e=>{const b=e.target.closest('#joinAsk');if(!b)return;
+  const d=joinVals(),msg=$('#joinMsg');if(d.website)return;if(!joinCheck(d,msg,true))return;
+  const det=document.querySelector('.jmore');if(det&&!det.open&&!$('#jm').value.trim()){det.open=true;$('#jm').focus();msg.textContent='Type your question, then tap the note button again.';return}
+  b.disabled=true;msg.textContent='Sending...';
+  fetch(AUTH+'/club/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+   .then(r=>r.json().then(j=>({ok:r.ok,j})))
+   .then(({ok,j})=>{if(!ok||!j.ok)throw new Error(j.error||'');
+     S.joinSent={first:d.first,chapter:d.chapter,at:Date.now(),by:d.by};S.joinCh=d.chapter;save();renderHome();$('#v-home').scrollTop=0;toast('Sent to '+LEAD_X[PRES[d.chapter]].name)})
+   .catch(err=>{b.disabled=false;msg.textContent=err.message||'That did not go through. Check your connection and try again.'})});
 document.addEventListener('click',e=>{if(e.target.closest('#joinAgain')){S.joinSent=null;save();renderHome()}});
 /* club leaders: tap for bio and contact */
 function leadersHTML(){
