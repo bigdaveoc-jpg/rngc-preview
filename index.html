@@ -1612,8 +1612,9 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='joinForm'){e.preventDefault();
     const d=joinVals(),msg=$('#joinMsg');if(d.website)return;if(!joinCheck(d,msg))return;
     const btn=$('#joinPay');btn.disabled=true;msg.textContent='Opening secure checkout...';
-    fetch(JOIN_API+'/store/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:[{id:MEM_ID[d.chapter],qty:1}],
-      buyer:{name:d.first+' '+d.last,email:d.email,phone:d.phone,chapter:d.chapter},join:{city:d.city,hcp:d.hcp,heard:d.heard,by:d.by,note:d.note}})})
+    const tryFetch=(u,o,n)=>fetch(u,o).catch(e=>{if(n>0)return new Promise(r=>setTimeout(r,1500)).then(()=>tryFetch(u,o,n-1));throw new Error('We could not reach the club server. Check your connection and tap the button again.')});
+    tryFetch(JOIN_API+'/store/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:[{id:MEM_ID[d.chapter],qty:1}],
+      buyer:{name:d.first+' '+d.last,email:d.email,phone:d.phone,chapter:d.chapter},join:{city:d.city,hcp:d.hcp,heard:d.heard,by:d.by,note:d.note}})},2)
      .then(r=>r.json().then(j=>({ok:r.ok,j})))
      .then(({ok,j})=>{if(!ok||!j.url)throw new Error(j.error||'');S.joinCh=d.chapter;save();location.href=j.url})
      .catch(err=>{btn.disabled=false;msg.textContent=err.message||'That did not go through. Check your connection and try again.'})}
