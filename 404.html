@@ -1,10 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Page not found | Raider Nation Golf Club</title>
+<meta name="robots" content="noindex"><link rel="icon" type="image/png" href="/assets/app/favicon-48.png"><title>Page not found | Raider Nation Golf Club</title>
 <script>
 /* Old store addresses (bookmarks, Google, flyers) forward to the pay page while the store moves. */
 var p=location.pathname.replace(/^\/+/,'');
 if(/^(product|shop|raider-cup|cart|checkout|my-account|product-category)(\/|$)/i.test(p))location.replace('/pay/?i='+encodeURIComponent(p));
+/* Old site pages (Dec 5 2026, David: flashes of old dead pages): join pages go to Join, every other old page goes to the app,
+   with nothing shown on the way. Only addresses without a file type; a missing picture or file still gets this page. */
+else if(/^(membership|memberships|join|so-?cal|nor-?cal|nevada|national|chapters?)(\/|$)/i.test(p))location.replace('/?join=1');
+else if(p&&!/\.[a-z0-9]{2,5}$/i.test(p))location.replace('/');
+document.documentElement.style.visibility=/\.[a-z0-9]{2,5}$/i.test(p)?'':'hidden';
 </script>
 <style>body{margin:0;background:#0a0b0d;color:#eef0f3;font:16px/1.55 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px 16px;text-align:center}
 a{color:#d5dae1}</style></head>
