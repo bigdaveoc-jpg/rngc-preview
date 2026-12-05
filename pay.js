@@ -75,17 +75,21 @@
     '#rngcPayWrap .rp-note{font-size:13px;color:#555;margin:14px 0 0}' +
     '#rngcPayWrap .rp-foot{font-size:12px;color:#888;margin:10px 0 0;letter-spacing:.04em}';
 
+  // Elavon's white box starts ~100px down its frame and is ~338px tall (measured Dec 4 2026).
+  // David: "make it the same height as the invoice to the left" -> scale the box to the invoice's height, tops lined up.
+  var BOXTOP = 100, BOXH = 338;
   function layout() {
     if (!wrap || !frame) return;
-    var W = innerWidth, H = innerHeight, s = scale(), card = wrap.firstChild;
-    var total = CARD + GAP + FW * s, x0 = Math.max(24, (W - total) / 2), vis = (FH - CLIP) * s;
+    var W = innerWidth, H = innerHeight, card = wrap.firstChild, ch = card.offsetHeight;
+    var s = Math.max(1, Math.min(ch / BOXH, (W - CARD - GAP - 48) / FW, (H - 40) / BOXH));
+    var total = CARD + GAP + FW * s, x0 = Math.max(24, (W - total) / 2), top = Math.max(20, (H - Math.max(ch, BOXH * s)) / 2);
     card.style.left = x0 + 'px';
-    card.style.top = Math.max(20, (H - card.offsetHeight) / 2) + 'px';
+    card.style.top = top + 'px';
     var set = function (k, v) { frame.style.setProperty(k, v, 'important'); };
     set('width', FW + 'px'); set('height', FH + 'px');
-    set('left', (x0 + CARD + GAP) + 'px'); set('top', ((H - vis) / 2 - CLIP * s) + 'px');
+    set('left', (x0 + CARD + GAP) + 'px'); set('top', (top - BOXTOP * s) + 'px');
     set('transform-origin', '0 0'); set('transform', 'scale(' + s.toFixed(3) + ')');
-    set('clip-path', 'inset(' + CLIP + 'px 0 0 0)'); set('background', 'transparent');
+    set('clip-path', 'inset(' + (BOXTOP - 2) + 'px 0 0 0)'); set('background', 'transparent');
   }
   function big(j, opt) {
     if (scale() < 1 || !opt || !opt.api) return;            // phone or small window: Elavon's normal box
