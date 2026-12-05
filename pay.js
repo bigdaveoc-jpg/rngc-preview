@@ -73,11 +73,11 @@
     '#rngcPayWrap .rp-line{display:flex;justify-content:space-between;padding:5px 0}' +
     '#rngcPayWrap .rp-total{border-top:2px solid #000;margin-top:4px;padding-top:9px;font-weight:800;font-size:19px}' +
     '#rngcPayWrap .rp-note{font-size:13px;color:#555;margin:14px 0 0}' +
-    '#rngcPayWrap .rp-foot{font-size:12px;color:#888;margin:10px 0 0;letter-spacing:.04em}';
+    '#rngcPayWrap .rp-rc{position:absolute;font:12px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:#ddd;text-align:center}#rngcPayWrap .rp-rc a{color:#fff}#rngcPayWrap .rp-foot{font-size:12px;color:#888;margin:10px 0 0;letter-spacing:.04em}';
 
   // Elavon's white box starts ~100px down its frame and is ~338px tall (measured Dec 4 2026).
   // David: "make it the same height as the invoice to the left" -> scale the box to the invoice's height, tops lined up.
-  var BOXTOP = 100, BOXH = 338;
+  var BOXTOP = 100, BOXH = 338, SIDE = 10;   // David: no black edge around the card box, clip to the white box only
   function layout() {
     if (!wrap || !frame) return;
     var W = innerWidth, H = innerHeight, card = wrap.firstChild, ch = card.offsetHeight;
@@ -89,7 +89,10 @@
     set('width', FW + 'px'); set('height', FH + 'px');
     set('left', (x0 + CARD + GAP) + 'px'); set('top', (top - BOXTOP * s) + 'px');
     set('transform-origin', '0 0'); set('transform', 'scale(' + s.toFixed(3) + ')');
-    set('clip-path', 'inset(' + (BOXTOP - 2) + 'px 0 0 0)'); set('background', 'transparent');
+    set('clip-path', 'inset(' + BOXTOP + 'px ' + SIDE + 'px ' + (FH - BOXTOP - BOXH - 1) + 'px ' + SIDE + 'px)'); set('background', 'transparent');
+    // the clip hides Elavon's reCAPTCHA badge, so Google's required notice goes under the box instead
+    var rc = wrap.querySelector('.rp-rc');
+    rc.style.left = (x0 + CARD + GAP + SIDE * s) + 'px'; rc.style.top = (top + BOXH * s + 10) + 'px'; rc.style.width = ((FW - 2 * SIDE) * s) + 'px';
   }
   function big(j, opt) {
     if (scale() < 1 || !opt || !opt.api) return;            // phone or small window: Elavon's normal box
@@ -104,7 +107,8 @@
           var st = document.createElement('style'); st.id = 'rngcPayCss'; st.textContent = CSS; document.head.appendChild(st);
         }
         wrap = document.createElement('div'); wrap.id = 'rngcPayWrap';
-        wrap.innerHTML = '<div class="rp-card" role="region" aria-label="Invoice">' + invoice(o, opt) + '</div>';
+        wrap.innerHTML = '<div class="rp-card" role="region" aria-label="Invoice">' + invoice(o, opt) + '</div>' +
+          '<div class="rp-rc">Protected by reCAPTCHA. Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a> apply.</div>';
         document.body.appendChild(wrap);
         frame = f; layout();
         onResize = function () { if (scale() < 1) { close(); location.reload(); } else layout(); };
