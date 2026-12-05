@@ -10,7 +10,7 @@ const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
 function bearing([a1,o1],[a2,o2]){const y=Math.sin(rad(o2-o1))*Math.cos(rad(a2)),x=Math.cos(rad(a1))*Math.sin(rad(a2))-Math.sin(rad(a1))*Math.cos(rad(a2))*Math.cos(rad(o2-o1));return (deg(Math.atan2(y,x))+360)%360}
 function meters([a1,o1],[a2,o2]){const R=6371000,dl=rad(a2-a1),dn=rad(o2-o1),h=Math.sin(dl/2)**2+Math.cos(rad(a1))*Math.cos(rad(a2))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 
-function loadKey(){return window.RNGC_MAPS_KEY?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../maps-key.js';s.onload=ok;s.onerror=()=>no(new Error('3D needs signal. Try again in a moment.'));document.head.appendChild(s)})}
+function loadKey(){return window.RNGC_MAPS_KEY?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../maps-key.js?v=1';s.onload=ok;s.onerror=()=>no(new Error('3D needs signal. Try again in a moment.'));document.head.appendChild(s)})}
 function loadG(){return gm||(gm=loadKey().then(()=>new Promise((ok,no)=>{if(!window.RNGC_MAPS_KEY)return no(new Error('3D is not set up yet.'));
   if(window.google&&window.google.maps&&window.google.maps.importLibrary)return ok();
   window.__gm3=ok;window.gm_authFailure=()=>no(new Error('Google turned the 3D map down.'));

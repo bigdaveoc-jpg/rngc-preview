@@ -131,7 +131,7 @@ function picBox(k,label,src,help){return `<div class="evpic"><b>${label}</b>
 function wirePic(id,k,kind){const g=x=>document.getElementById('ei'+k+x),msg=document.getElementById('eiPicMsg'),inp=g('In');if(!inp)return;
   const name=kind==='flyer'?'Flyer':'Zelle code';
   const show=()=>{const e=evs().find(x=>x.id===id)||{},src=e[kind];
-    g('Box').innerHTML=src?`<img src="${esc(src)}" alt="${name}">`:`<span>No ${kind==='flyer'?'flyer':'Zelle QR code'} yet</span>`;g('Add').textContent=src?'Change':'Add';g('X').hidden=!src};
+    g('Box').innerHTML=src?`<img src="${esc(src)}" alt="${esc(name)}">`:`<span>No ${kind==='flyer'?'flyer':'Zelle QR code'} yet</span>`;g('Add').textContent=src?'Change':'Add';g('X').hidden=!src};
   const send=img=>call('/admin/event-img',{ev:id,kind,img}).then(j=>{INFO.items[id]=j.info;keep(INFO);applyInfo({[id]:j.info});rerender();show();return j});
   inp.onchange=()=>{const file=inp.files&&inp.files[0];inp.value='';if(!file)return;msg.textContent='Getting the picture ready...';
     (kind==='zelle'?shrinkTo(file,1000,.9,'#fff'):shrink(file)).then(d=>{msg.textContent='Saving...';return send(d)})
