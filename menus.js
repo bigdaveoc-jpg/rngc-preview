@@ -100,14 +100,14 @@ function undo(r){r.classList.remove('pm-hide','pm-wrap','pm-even');delete r.data
 function recheck(){document.querySelectorAll('[data-pm]').forEach(r=>{const was=r.dataset.pm;r.classList.remove('pm-hide','pm-wrap','pm-even');
   const keep=r.offsetParent&&r.scrollWidth>r.clientWidth+2;
   if(keep)r.classList.add(was==='switch'?'pm-hide':was==='wrap'?'pm-wrap':'pm-even');else undo(r)})}
-function run(){t=null;if(innerWidth>=1000){document.querySelectorAll('[data-pm]').forEach(undo);mo.takeRecords();return}   /* computers keep the side menu look as is */
-  recheck();document.querySelectorAll('.view.on '+ROWS.split(', ').join(', .view.on ')).forEach(fix);mo.takeRecords()}   /* our own changes don't re-trigger */
+function run(){t=null;if(innerWidth>=1000){document.querySelectorAll('[data-pm]').forEach(undo);document.documentElement.classList.add('pm-on');mo.takeRecords();return}   /* computers keep the side menu look as is */
+  recheck();document.querySelectorAll('.view.on '+ROWS.split(', ').join(', .view.on ')).forEach(fix);document.documentElement.classList.add('pm-on');mo.takeRecords()}   /* our own changes don't re-trigger */
 function soon(){if(!t)t=setTimeout(run,30)}
 function reset(){document.querySelectorAll('[data-pm]').forEach(undo);soon()}
 const views=document.querySelector('.views')||document.body;
-const mo=new MutationObserver(ms=>{if(ms.some(m=>m.type==='attributes'||[...m.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains('pm-dd')&&!n.closest('.pm-dd'))))soon()});
+const mo=new MutationObserver(ms=>{if(ms.some(m=>m.type==='attributes'||[...m.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains('pm-dd')&&!n.closest('.pm-dd')))){clearTimeout(t);run()}});   /* same tick, before paint: no flash of the old button row (Dec 5 2026) */
 mo.observe(views,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;reset()}});
-soon();
+run();   /* first pass right away, before the first paint (Dec 5 2026) */
 window.RNGCMENUS={run,reset};
 })();

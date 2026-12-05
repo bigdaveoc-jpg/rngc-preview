@@ -21,12 +21,16 @@ var CLUBS={
   }
 };
 var KEY='rngc-theme',cur=null;
+/* Parked clubs (David, Dec 5 2026: "make sure the legends site is parked and not live"): their theme can't be opened
+   by link or a saved choice, and any phone still holding it goes back to Raider Nation. Un-park = remove the key here. */
+var PARKED={legends:1};
 var root=/\/scorecard\//.test(location.pathname)?'../':'';
 function pick(){
+  try{var sk=localStorage.getItem(KEY);if(sk&&PARKED[sk])localStorage.removeItem(KEY)}catch(e){}
   var q=null;try{q=new URLSearchParams(location.search).get('club')}catch(e){}
-  if(q){q=q.toLowerCase();try{CLUBS[q]?localStorage.setItem(KEY,q):localStorage.removeItem(KEY)}catch(e){}return CLUBS[q]||null}
+  if(q){q=q.toLowerCase();try{CLUBS[q]&&!PARKED[q]?localStorage.setItem(KEY,q):localStorage.removeItem(KEY)}catch(e){}return CLUBS[q]&&!PARKED[q]?CLUBS[q]:null}
   var k=null;try{k=localStorage.getItem(KEY)}catch(e){}
-  return k&&CLUBS[k]||null;
+  return k&&!PARKED[k]&&CLUBS[k]||null;
 }
 function vs(o){var v='',k;for(k in o)v+='--'+k+':'+o[k]+';';return v}
 function css(t){
@@ -74,7 +78,7 @@ window.RNGCTHEME={
   cur:function(){return cur},
   logo:function(){return cur?root+cur.logo:null},
   /* set('legends') or set(null) for Raider Nation; reloads only when going back to Raider Nation */
-  set:function(k){var t=k&&CLUBS[k]||null;if((t&&t.key)===(cur&&cur.key))return;
+  set:function(k){var t=k&&!PARKED[k]&&CLUBS[k]||null;if((t&&t.key)===(cur&&cur.key))return;
     try{t?localStorage.setItem(KEY,t.key):localStorage.removeItem(KEY)}catch(e){}
     if(!t&&cur){location.reload();return}
     apply(t);if(window.RNGCBRIGHT)RNGCBRIGHT.init();var f=document.getElementById('golfFrame');if(f&&f.contentWindow&&f.contentWindow.RNGCTHEME)try{f.contentWindow.RNGCTHEME.set(k)}catch(e){}}

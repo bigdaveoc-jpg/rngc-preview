@@ -59,7 +59,9 @@ const savePass=p=>{try{localStorage.setItem(PASS_KEY,JSON.stringify(p))}catch(e)
    with both logos, then the name finder seats them on their group. A partner club's guests get their own club view:
    their logo on Profile, golf and events, no Raiders football games tab. Logos are cut from the event flyer. */
 const HOME_CLUB={key:'rngc',name:'Raider Nation Golf Club',logo:'assets/clubs/rngc-fatfriday.png'};
-const PARTNERS=[{key:'legends',name:'Legends Golf Club',logo:'assets/clubs/legends-gc.png',re:/\blegends\b/i}];
+/* Legends parked Dec 5 2026 (David): no partner-club pick or Legends look. Un-park = move the entry back into PARTNERS. */
+const PARKED_PARTNERS=[{key:'legends',name:'Legends Golf Club',logo:'assets/clubs/legends-gc.png',re:/\blegends\b/i}];
+const PARTNERS=[];
 const partnerOf=e=>e?PARTNERS.find(x=>x.re.test(e.name||''))||null:null;
 function guestClub(){if(authTok())return null;const p=P.get();if(!p||!isOpen(status(p,Date.now())))return null;return PARTNERS.find(x=>x.name===p.club)||null}
 P.guestClub=guestClub;

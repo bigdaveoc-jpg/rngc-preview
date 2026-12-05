@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <script src="errlog.js?v=1"></script>
-<script src="clubtheme.js?v=6"></script>
+<script src="clubtheme.js?v=7"></script>
+<!-- page menus stay invisible on phones until the menu helper has turned long rows into one button: no flash of the old button row on open (Dec 5 2026); shown anyway after 3 s if the helper never loads -->
+<style>@media(max-width:999px){html:not(.pm-on) .views .subchips,html:not(.pm-on) .views .seg[role=tablist]{visibility:hidden}}</style>
+<script>setTimeout(function(){document.documentElement.classList.add('pm-on')},3000)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0a0b0d">
@@ -3408,7 +3411,7 @@ syncTop();
 <script src="bucks.js?v=club3"></script>
 <script src="terms.js?v=ross2"></script>
 <script src="suggest.js?v=1"></script>
-<script src="menus.js?v=6"></script>
+<script src="menus.js?v=8"></script>
 <script src="live.js?v=5"></script>
 <script src="scorecard/upload.js?v=2"></script>
 <script src="evsetup.js?v=3"></script>
@@ -3418,7 +3421,7 @@ syncTop();
 <script src="feed.js?v=3"></script>
 <script src="photos.js?v=3"></script>
 <script src="fantasy.js?v=2"></script>
-<script src="guestpass.js?v=club17"></script>
+<script src="guestpass.js?v=club18"></script>
 <script src="bright.js?v=5"></script>
 <script src="shop.js?v=club2"></script>
 <script>
