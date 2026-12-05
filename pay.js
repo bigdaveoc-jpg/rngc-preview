@@ -12,7 +12,8 @@
   var FW = 520, FH = 572, CLIP = 88, CARD = 400, GAP = 40;
   var wrap = null, frame = null, onResize = null;
 
-  function full(j) { location.href = j.url; }
+  // Converge's one Redirect URL brings buyers back to /store/back/ with the invoice number; the key stays in this browser.
+  function full(j) { try { if (j.order && j.k) localStorage.setItem('rngc-k-' + j.order, j.k); } catch (e) {} location.href = j.url; }
   function receipt(j, r) {
     var txn = r && r.ssl_txn_id;
     try {   // Elavon's own answer rides along; the server trusts it only when order, amount and txn all match (Dec 5 2026)

@@ -7,13 +7,18 @@ var p=location.pathname.replace(/^\/+/,'');
 /* Back from Elavon's card page (Dec 5 2026): /store/back/ORDER/KEY plus Elavon's answer goes to the store receipt. */
 var eb=/^store\/back\/([A-Za-z0-9-]{4,30})\/([A-Za-z0-9_-]{8,60})\/?$/.exec(p);
 if(eb){location.replace('/store/?o='+eb[1]+'&k='+eb[2]+(location.search?'&'+location.search.slice(1):''));document.documentElement.style.visibility='hidden';}
+else if(/^store\/back\/?$/.test(p)){var bq=new URLSearchParams(location.search),bo=bq.get('ssl_invoice_number')||'',bk='';
+  try{bk=localStorage.getItem('rngc-k-'+bo)||''}catch(e){}
+  if(/^[A-Za-z0-9-]{4,30}$/.test(bo)&&bk)location.replace('/store/?o='+bo+'&k='+encodeURIComponent(bk)+'&'+location.search.slice(1));
+  else{window.RNGC_BACK=/^APPROV/i.test(bq.get('ssl_result_message')||'')?'ok':'no';}}
 else if(/^(product|shop|raider-cup|cart|checkout|my-account|product-category)(\/|$)/i.test(p))location.replace('/pay/?i='+encodeURIComponent(p));
 /* Old site pages (Dec 5 2026, David: flashes of old dead pages): join pages go to Join, every other old page goes to the app,
    with nothing shown on the way. Only addresses without a file type; a missing picture or file still gets this page. */
 else if(/^(membership|memberships|join|so-?cal|nor-?cal|nevada|national|chapters?)(\/|$)/i.test(p))location.replace('/?join=1');
 else if(p&&!/\.[a-z0-9]{2,5}$/i.test(p))location.replace('/');
-document.documentElement.style.visibility=/\.[a-z0-9]{2,5}$/i.test(p)?'':'hidden';
+document.documentElement.style.visibility=(window.RNGC_BACK||/\.[a-z0-9]{2,5}$/i.test(p))?'':'hidden';
 </script>
 <style>body{margin:0;background:#0a0b0d;color:#eef0f3;font:16px/1.55 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px 16px;text-align:center}
 a{color:#d5dae1}</style></head>
-<body><main><h1 style="font-size:26px">That page moved</h1><p><a href="/">Go to the Raider Nation Golf Club app</a></p></main></body></html>
+<body><main><h1 style="font-size:26px">That page moved</h1><p><a href="/">Go to the Raider Nation Golf Club app</a></p></main>
+<script>if(window.RNGC_BACK){document.title='Payment | Raider Nation Golf Club';document.querySelector('main').innerHTML=RNGC_BACK==='ok'?'<h1 style="font-size:26px">Payment received. Thank you!</h1><p>Your receipt is on its way by email. Ross will confirm your membership shortly.</p><p><a href="/">Go to the club app</a></p>':'<h1 style="font-size:26px">Payment didn&#39;t go through</h1><p>Your card wasn&#39;t charged. <a href="/store/">Try again</a> or email ross@raidernationgolfclub.com.</p>'}</script></body></html>
