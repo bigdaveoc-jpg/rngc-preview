@@ -1142,10 +1142,10 @@ var rngcLogoP=null;function rngcLogo(){return rngcLogoP||(rngcLogoP=fetch('asset
      logo the phone already loaded (earlier visit, or behind the launch splash of the home-screen app) can show up
      already finished. So: download the logo, wait until the page is on screen, then show it from a brand-new copy
      (same trick as the header logo replay). The 9 s clock starts when it shows. */
-  var started=false,start=function(){if(started)return;started=true};
-  /* 3 s cap (David, Dec 5 2026: "Yes, cut to 3s", was 9 s): the intro is gone 3 s after the page is on screen, logo or not */
-  var cap=function(){if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',cap);setTimeout(done,3000)};
-  document.addEventListener('visibilitychange',cap);cap();   /* the tee shot + logo story ends at 7.2 s; 9 s lets it finish and settle on a slow phone (David, Nov 13 + Nov 27 tee shot) */
+  var started=false,start=function(){if(started)return;started=true;setTimeout(done,5800)};
+  /* Full tee shot, no dead time (David, Dec 5 2026: "bring the full tee-shot animation back ... as quick as you can around it").
+     The logo's story ends at 5.65 s: tee shot and fly-ins by 4.24 s, first shine pass 4.44 to 5.65 s. The intro fades at 5.8 s
+     from when the logo shows (was 9 s, then a 3 s cap that cut the tee shot short). Tap or Skip still ends it at once. */   /* the tee shot + logo story ends at 7.2 s; 9 s lets it finish and settle on a slow phone (David, Nov 13 + Nov 27 tee shot) */
   /* Wait until the app has finished building the page (it's heavy on a phone): while the phone is busy the logo's
      animation skips ahead, so it looked cut off (David, Nov 13). The dark intro screen covers the page meanwhile. */
   var svg,got=false,ready=false;
