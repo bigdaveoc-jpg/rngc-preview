@@ -232,6 +232,13 @@ a.card.course{color:inherit;text-decoration:none}
 .msgrow.unread{border-color:var(--silver)}
 .msgrow.unread b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--silver);margin-right:8px;vertical-align:middle}
 .msgbody{white-space:pre-wrap;line-height:1.5;margin:12px 0}
+.msgtabs{display:flex;gap:18px;margin-top:14px;border-bottom:1px solid var(--line)}
+.msgtabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 15px/1 inherit;padding:10px 0;margin-bottom:-1px;cursor:pointer}
+.msgtabs button[aria-pressed=true]{color:var(--text,#fff);border-bottom-color:var(--silver)}
+.msgtag{display:inline-block;margin-top:6px;padding:2px 8px;border:1px solid var(--line);border-radius:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.msgwho{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px;line-height:1.6}
+.msgwho a{color:inherit}
+.msgacts{display:grid;gap:8px;margin-top:10px}
 .pickbox{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 10px;margin-top:6px}
 .pickbox label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin:3px 5px 0 0;border:1px solid var(--silver-2);color:var(--silver);background:var(--panel-2)}
@@ -3285,18 +3292,53 @@ function inboxView(v,seg){
     v.innerHTML=seg+`<div class="card gate rise"><i class="ph-fill ph-envelope-simple"></i><h3>Messages</h3><p>The club inbox is for signed-in members. Sign in with the email on your membership to read messages from your chapter and the club.</p><div class="acts"><button class="btn" id="realIn"><i class="ph-bold ph-sign-in"></i> Sign in</button></div></div>`;return}
   if(!MSG.items){v.innerHTML=seg+'<p class="meta" style="margin-top:14px">Loading your messages...</p>';loadInbox(true);return}
   const lead=MSG.perm&&(MSG.perm.role!=='member'||(MSG.perm.leads||[]).length);
-  v.innerHTML=seg+`<h2 class="sec" style="margin-bottom:0">Messages</h2><p class="sub">${lead?'Message the club, a chapter or a member. Members can write to their club leaders.':'Messages from your chapter and the club. You can write to your club leaders.'}</p>
-   <div class="acts" style="margin-top:12px"><button class="btn" id="msgNew"><i class="ph-bold ph-pencil-simple-line"></i> New message</button></div>
-   <div class="stack" style="margin-top:12px">${MSG.items.length?MSG.items.map(m=>`<button class="card msgrow ${m.read?'':'unread'}" data-msg="${esc(m.id)}"><b>${esc(m.subject)}</b><small>${esc(m.from)} - ${esc(m.label)} - ${fmtWhen(m.ts)}</small><p>${esc(m.body)}</p></button>`).join(''):'<div class="empty"><i class="ph-bold ph-envelope-simple"></i>No messages yet.</div>'}</div>
-   ${lead&&MSG.sent&&MSG.sent.length?`<h3 class="shophead" style="margin-top:22px">Sent</h3><div class="stack">${MSG.sent.slice(0,15).map(m=>`<div class="card"><b>${esc(m.subject)}</b><small class="meta">${esc(m.label)} - ${m.n} member${m.n===1?'':'s'}${m.emailed?', '+m.emailed+' emailed':''} - ${fmtWhen(m.ts)}</small></div>`).join('')}</div>`:''}`;
+  const gone=MSG.items.filter(m=>m.dismissed),showGone=MSG.view==='gone'&&gone.length,L=MSG.items.filter(m=>!!m.dismissed===!!showGone);
+  v.innerHTML=seg+`<h2 class="sec" style="margin-bottom:0">Messages</h2><p class="sub">${lead?'Reply, dismiss, add new members and send sign-up links, all from here.':'Messages from your chapter and the club. You can write to your club leaders.'}</p>
+   <div class="acts" style="margin-top:12px"><button class="btn" id="msgNew"><i class="ph-bold ph-pencil-simple-line"></i> New message</button>${lead?`<button class="btn ghost" data-connadd="1"><i class="ph-bold ph-user-plus"></i> Add a member</button><button class="btn ghost" id="msgLink"><i class="ph-bold ph-link"></i> Send a sign-up link</button>`:''}</div>
+   ${gone.length?`<div class="msgtabs" role="tablist"><button data-mvw="in" aria-pressed="${!showGone}">Inbox</button><button data-mvw="gone" aria-pressed="${!!showGone}">Dismissed (${gone.length})</button></div>`:''}
+   <div class="stack" style="margin-top:12px">${L.length?L.map(m=>`<button class="card msgrow ${m.read?'':'unread'}" data-msg="${esc(m.id)}"><b>${esc(m.subject)}</b><small>${esc(m.from)} - ${esc(m.label)} - ${fmtWhen(m.ts)}</small><p>${esc(m.body)}</p>${m.replied?`<span class="msgtag">Replied by ${esc(m.replied.by)}</span>`:''}${m.contact&&!m.contact.onList&&m.join?'<span class="msgtag">Not on the list yet</span>':''}</button>`).join(''):`<div class="empty"><i class="ph-bold ph-envelope-simple"></i>${showGone?'Nothing dismissed.':'No messages yet.'}</div>`}</div>
+   ${lead&&MSG.sent&&MSG.sent.length?`<h3 class="shophead" style="margin-top:22px">Sent</h3><div class="stack">${MSG.sent.slice(0,15).map(m=>`<div class="card"><b>${esc(m.subject)}</b><small class="meta">${esc(m.label)} - ${m.n?m.n+' member'+(m.n===1?'':'s'):''}${m.emailed?(m.n?', ':'')+m.emailed+' emailed':''} - ${fmtWhen(m.ts)}</small></div>`).join('')}</div>`:''}`;
 }
 function openMsg(id){
-  const m=(MSG.items||[]).find(x=>x.id===id);if(!m)return;
-  openSheet(`<h3 style="margin:0">${esc(m.subject)}</h3><p class="meta" style="margin:4px 0 0">${esc(m.from)} - ${esc(m.label)} - ${fmtWhen(m.ts)}</p><div class="msgbody">${esc(m.body)}</div>
-   ${m.join?(m.join.onList?`<button class="btn full" data-joinopen="${esc(m.join.id)}"><i class="ph-bold ph-user"></i> ${esc(m.join.name.split(' ')[0])} is on the list. Open their card</button>`:`<button class="btn full" data-joinadd="${esc(m.id)}"><i class="ph-bold ph-user-plus"></i> Add ${esc(m.join.name.split(' ')[0])} and get their link</button>`):''}
-   ${m.canReply?'<button class="btn full" id="msgReply"><i class="ph-bold ph-arrow-bend-up-left"></i> Reply</button>':''}`);
+  const m=(MSG.items||[]).find(x=>x.id===id);if(!m)return;const c=m.contact,first=c?esc(c.name.split(' ')[0]):'';
+  const tel=c&&c.phone?c.phone.replace(/[^0-9+]/g,''):'';
+  openSheet(`<h3 style="margin:0">${esc(m.subject)}</h3><p class="meta" style="margin:4px 0 0">${esc(m.from)} - ${esc(m.label)} - ${fmtWhen(m.ts)}</p>
+   ${m.replied?`<p class="meta" style="margin:4px 0 0">Replied by ${esc(m.replied.by)}, ${fmtWhen(m.replied.ts)}</p>`:''}<div class="msgbody">${esc(m.body)}</div>
+   ${c?`<div class="msgwho"><b>${esc(c.name)}</b>${c.chapter?' · '+esc(c.chapter):''}<br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${tel?` · <a href="tel:${esc(tel)}">${esc(c.phone)}</a> · <a href="sms:${esc(tel)}">Text</a>`:''}<br><span class="meta">${c.onList?(c.setUp?'On the club list and on the app.':'On the club list, not on the app yet.'):'Not on the club list yet.'}</span></div>`:''}
+   <div class="msgacts">
+   ${m.canReply?`<button class="btn full" id="msgReply"><i class="ph-bold ph-arrow-bend-up-left"></i> Reply${m.outside?' by email':''}</button>`:''}
+   ${c&&!c.onList?`<button class="btn full ghost" data-msgadd="${esc(m.id)}"><i class="ph-bold ph-user-plus"></i> Add ${first} as a member</button>`:''}
+   ${c&&c.onList&&!c.setUp?`<button class="btn full ghost" data-msglink="${esc(c.id)}"><i class="ph-bold ph-envelope-simple"></i> Email ${first} a sign-up link</button>`:''}
+   ${c&&c.onList?`<button class="btn full ghost" data-joinopen="${esc(c.id)}"><i class="ph-bold ph-user"></i> Open ${first}'s card</button>`:''}
+   <button class="btn full ghost" data-msgdis="${esc(m.id)}"><i class="ph-bold ph-${m.dismissed?'arrow-counter-clockwise':'archive'}"></i> ${m.dismissed?'Back to inbox':'Dismiss'}</button></div>`);
   if(!m.read){m.read=true;MSG.unread=Math.max(0,MSG.unread-1);authCall('/msg/read',{id},authTok()).catch(()=>{});renderSubnav()}
   const rb=$('#msgReply');if(rb)rb.addEventListener('click',()=>openCompose({reply:m}))}
+async function dismissMsg(id,undo){const m=(MSG.items||[]).find(x=>x.id===id);if(!m)return;
+  try{await authCall('/msg/dismiss',undo?{id,undo:1}:{id},authTok())}catch(err){toast(err.message);return}
+  if(!m.read){m.read=true;MSG.unread=Math.max(0,MSG.unread-1)}
+  m.dismissed=!undo;closeSheet();renderSubnav();if(S.tab==='members'&&S.mview==='inbox')renderMembers();
+  if(!undo)toastUndo('Dismissed',()=>dismissMsg(id,true));else toast('Back in your inbox')}
+function toastUndo(t,fn){toast(t);const el=$('#toast');if(!el)return;clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),5000);
+  const b=document.createElement('button');b.type='button';b.textContent='Undo';b.style.cssText='margin-left:12px;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;pointer-events:auto';
+  b.addEventListener('click',()=>{b.remove();el.classList.remove('on');fn()});el.appendChild(b)}
+async function openLinkPicker(){const t=authTok();if(!t)return;
+  if(!MSG.perm){try{MSG.perm=await authCall('/msg/people',null,t)}catch(e){toast('Could not load. Try again.');return}}
+  if(!DIR.items){try{await loadDir()}catch(e){}}
+  const ids=new Set((DIR.items||[]).filter(x=>!x.signedUp).map(x=>x.id));
+  const P=(MSG.perm.people||[]).slice().sort((a,b)=>(ids.has(b.id)-ids.has(a.id))||a.name.localeCompare(b.name));
+  openSheet(`<h3 style="margin:0">Send a sign-up link</h3><p class="meta" style="margin:4px 0 0">Pick the member. Their card opens with Text, Email and Show a code. Not on the list? Tap Add a member instead.</p>
+   <input class="field" id="lpFind" placeholder="Search names" style="margin-top:10px" autocomplete="off">
+   <div class="stack" id="lpList" style="margin-top:10px;max-height:52vh;overflow:auto">${P.map(x=>`<button class="card mem" data-n="${esc(x.name.toLowerCase())}" data-joinopen="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${esc(x.chapter)}${ids.has(x.id)?' - not on the app yet':''}</small></span></button>`).join('')||'<p class="meta">Nobody to pick.</p>'}</div>`);
+  $('#lpFind').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#lpList [data-n]').forEach(l=>l.style.display=l.dataset.n.includes(q)?'':'none')})}
+document.addEventListener('click',async e=>{
+  const tb=e.target.closest('[data-mvw]');if(tb){MSG.view=tb.dataset.mvw;renderMembers();return}
+  const ds=e.target.closest('[data-msgdis]');if(ds){const m=(MSG.items||[]).find(x=>x.id===ds.dataset.msgdis);dismissMsg(ds.dataset.msgdis,!!(m&&m.dismissed));return}
+  if(e.target.closest('#msgLink')){openLinkPicker();return}
+  const ad=e.target.closest('[data-msgadd]');if(ad){const m=(MSG.items||[]).find(x=>x.id===ad.dataset.msgadd);if(!m||!m.contact)return;closeSheet();
+    if(!DIR.items)await loadDir();setTimeout(()=>openAddMember(m.contact),330);return}
+  const ml=e.target.closest('[data-msglink]');if(ml){ml.disabled=true;
+    try{const r=await authCall('/admin/mail-links',{ids:[ml.dataset.msglink]},authTok());toast(r.sent?'Sign-up link emailed':r.held?'Email is on hold until launch. Use Text or Show a code on their card.':'Nothing sent. They may already be on the app.');
+      Object.keys(SETLINK).forEach(k=>delete SETLINK[k]);DIR.items=null}catch(err){toast(err.message);ml.disabled=false}}});
 async function openCompose(o){
   o=o||{};const t=authTok();if(!t)return;
   if(!MSG.perm){try{MSG.perm=await authCall('/msg/people',null,t)}catch(e){toast('Could not load. Try again.');return}}
@@ -3313,9 +3355,9 @@ async function openCompose(o){
     <p class="help" id="cpCount" style="margin:6px 0 0"></p>
     <label for="cpSub">Subject</label><input class="field" id="cpSub" maxlength="90" value="${o.reply?esc(/^re:/i.test(o.reply.subject)?o.reply.subject:'Re: '+o.reply.subject):esc(o.subject||'')}" required>
     <label for="cpBody">Message</label><textarea class="field" id="cpBody" maxlength="3000" rows="6" required>${esc(o.body||'')}</textarea>
-    <label class="check"><input type="checkbox" id="cpMail" checked> Also email it</label>
+    ${o.reply&&o.reply.outside?`<input type="checkbox" id="cpMail" checked hidden><p class="help" style="margin:8px 0 0">${esc(o.reply.contact.name.split(' ')[0])} isn't on the app, so this goes to ${esc(o.reply.contact.email)} by email. Their reply comes to your email.</p>`:'<label class="check"><input type="checkbox" id="cpMail" checked> Also email it</label>'}
     ${P.emailHold?'<p class="help" style="margin:4px 0 0">Email is in test mode until launch. Messages reach inboxes now.</p>':''}
-    ${lead||admin?`<label class="check"><input type="checkbox" id="cpText"> Also text it</label>
+    ${(lead||admin)&&!(o.reply&&o.reply.outside)?`<label class="check"><input type="checkbox" id="cpText"> Also text it</label>
     <p class="help" style="margin:4px 0 0">${P.textReady?'Only members who turned on texts get one'+(P.textOn!=null?' ('+P.textOn+' so far)':'')+'.':'Texting is being set up. Texts are held for now.'}</p>`:''}
     <button class="btn full" type="submit" style="margin-top:12px"><i class="ph-bold ph-paper-plane-tilt"></i> Send</button>
     <p class="si-msg" id="cpMsg" role="status"></p></form>`);
@@ -3324,7 +3366,7 @@ async function openCompose(o){
     if(v==='people')return{type:'people',ids:[...document.querySelectorAll('#cpList input:checked')].map(i=>i.value)};
     if(v.startsWith('chapter:'))return{type:'chapter',chapter:v.slice(8)};return{type:v}};
   let ct;const recount=()=>{pick.hidden=sel.value!=='people';clearTimeout(ct);ct=setTimeout(async()=>{
-    const tg=target();if(tg.type==='people'&&!tg.ids.length){cnt.textContent='Pick at least one member.';return}
+    const tg=target();if(o.reply&&o.reply.outside){cnt.textContent='';return}if(tg.type==='people'&&!tg.ids.length){cnt.textContent='Pick at least one member.';return}
     try{const r=await authCall('/msg/count',{to:tg},t);cnt.textContent='Goes to '+r.n+' member'+(r.n===1?'':'s')+' ('+r.label+').'}catch(e){cnt.textContent=e.message}},150)};
   sel.addEventListener('change',recount);$('#cpList')&&$('#cpList').addEventListener('change',recount);
   $('#cpFind').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#cpList label').forEach(l=>l.hidden=!l.dataset.n.includes(q))});
@@ -3335,7 +3377,7 @@ async function openCompose(o){
     const subject=$('#cpSub').value.trim(),body=$('#cpBody').value.trim();if(!subject||!body){m.textContent='Add a subject and a message.';return}
     b.disabled=true;m.textContent='Sending...';
     try{const r=await authCall('/msg/send',{to:target(),subject,body,email:$('#cpMail').checked,text:!!($('#cpText')&&$('#cpText').checked)},t);closeSheet();
-      toast('Sent to '+r.delivered+' member'+(r.delivered===1?'':'s')+(r.emailed?', '+r.emailed+' emailed':'')+(r.texted?', '+r.texted+' texted':''));
+      toast(o.reply&&o.reply.outside?'Emailed '+o.reply.contact.name.split(' ')[0]:'Sent to '+r.delivered+' member'+(r.delivered===1?'':'s')+(r.emailed?', '+r.emailed+' emailed':'')+(r.texted?', '+r.texted+' texted':''));
       if(r.note)setTimeout(()=>toast(r.note),2400);MSG.items=null;MSG.sent=null;loadInbox()}catch(err){m.textContent=err.message;b.disabled=false}})}
 document.addEventListener('click',e=>{
   const mr=e.target.closest('[data-msg]');if(mr){openMsg(mr.dataset.msg);return}
