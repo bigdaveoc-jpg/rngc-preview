@@ -68,6 +68,7 @@ footer.pol{display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--l
 <main id="app"><p class="muted">Loading the store.</p></main>
 <footer class="pol"><a href="/store-policy/">Store policy</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
 </div>
+<script src="/pay.js?v=1"></script>
 <script>
 const API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o}catch(e){}return 'https://rngc-club.137.184.188.41.sslip.io'})();
 const $=s=>document.querySelector(s);
@@ -124,7 +125,7 @@ function product(id){const p=CAT.find(x=>x.id===id);if(!p){$('#app').innerHTML='
     if(shipForm)body.ship={name:buyer.name,address1:$('#a1').value,address2:$('#a2').value,city:$('#ci').value,state_code:$('#stt').value,zip:$('#zp').value,phone:buyer.phone};
     try{localStorage.setItem('rngc-store-buyer',JSON.stringify({name:buyer.name,email:buyer.email,phone:buyer.phone}))}catch(e){}
     const go=$('#go');go.disabled=true;go.textContent='Opening checkout';
-    api('/store/checkout',body).then(j=>{location.href=j.url}).catch(x=>{err.textContent=x.message;go.disabled=false;sum()})}}
+    api('/store/checkout',body).then(j=>{rngcPay(j,()=>{go.disabled=false;sum()})}).catch(x=>{err.textContent=x.message;go.disabled=false;sum()})}}
 
 function orderView(o,k,extra){const st={paid:'Paid',waiting:'Waiting for payment',declined:'Not paid'}[o.status]||o.status;
   return `<div class="card pane center"><div class="muted" style="font-size:14px">Order ${esc(o.id)}</div>
