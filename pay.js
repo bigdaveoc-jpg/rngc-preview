@@ -124,19 +124,34 @@
     }).catch(function () {});
   }
 
+  // What Elavon said when the box declines or errors goes to our error log (no card numbers), so we can see why.
+  function tell(opt, what, r) {
+    try {
+      var keep = [];
+      if (r && typeof r === 'object') { for (var k in r) if (!/card|token|cvv|exp/i.test(k)) keep.push(k + ':' + String(r[k]).slice(0, 60)); }
+      else if (r) keep.push(String(r).slice(0, 200));
+      fetch(((opt && opt.api) || '') + '/log/error', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ msg: 'Elavon pop-up ' + what + ': ' + keep.join(' | ').slice(0, 280), src: 'pay.js', page: location.pathname, ua: navigator.userAgent }) });
+    } catch (e) {}
+  }
+
   window.rngcPay = function (j, onBack, opt) {
     var m = /^(https:\/\/api(?:\.demo)?\.convergepay\.com)\/hosted-payments\?ssl_txn_auth_token=([^&]+)$/.exec(j.url || '');
     if (!m || !j.order || !j.k) return full(j);   // test mode or anything else: same as before
+    // Dec 5 2026 stopgap (David: "Full page + Ross"): Elavon's pop-up never reaches Elavon, so every payment goes to
+    // Elavon's full card page and Ross marks it paid from the "check Converge" email. Delete this line once Elavon fixes the pop-up.
+    if (window.RNGC_POPUP !== true) return full(j);
     var tok = decodeURIComponent(m[2]);
     load(m[1] + '/hosted-payments/PayWithConverge.js').then(function () {
       try {
         window.PayWithConverge.open({ ssl_txn_auth_token: tok }, {
           onApproval: function (r) { receipt(j, r); },
-          onDeclined: function (r) { receipt(j, r); },
+          onDeclined: function (r) { tell(opt, 'declined', r); receipt(j, r); },
           onCancelled: function () { close(); if (onBack) onBack(); },
-          onError: function () { close(); full(j); }
+          onError: function (e) { tell(opt, 'error', e); close(); full(j); }
         });
-        big(j, opt);
+        // Dec 5 2026 (Elavon help study): Elavon's box stays stock size. Our scale + clip (big) hid its reCAPTCHA and
+        // is the top suspect for declines that never reach Elavon. big() is kept but no longer called.
       } catch (e) { close(); full(j); }
     }, function () { full(j); });
   };
