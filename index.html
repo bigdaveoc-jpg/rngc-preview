@@ -89,6 +89,8 @@ select option{background:#16191e;color:#eef0f3}
 .views{flex:1;position:relative;min-height:0}
 .view{position:absolute;inset:0;overflow-y:auto;padding:0 16px 28px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .28s var(--ease),transform .28s var(--ease),visibility 0s .28s;overscroll-behavior:contain}
 .view.on{opacity:1;visibility:visible;transform:none;transition:opacity .28s var(--ease),transform .28s var(--ease)}
+/* screens you're not on skip drawing, so their pictures don't download until opened (Dec 5 2026: Events flyers, ~1 MB, loaded on every open). Golf keeps running. */
+.view:not(.on):not(#v-golf){content-visibility:hidden}
 h2.sec{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin:26px 0 10px}
 .sub{color:var(--muted);font-size:14px;margin:-4px 0 12px}
 
