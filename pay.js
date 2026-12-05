@@ -2,8 +2,8 @@
    rngcPay(j, onBack, opt): j is the club server's /store/checkout answer {order, k, url}.
    opt = {api: club server address, email: buyer email for the invoice}.
    Elavon's url carries a one-time token; we open their pop-up with it. The card is typed into Elavon's box, never ours.
-   On a big screen we show our own invoice on the left and Elavon's box about 2x bigger on the right (David: "make the box
-   2 times bigger along with more of a formal pay break down and invoice"). We only move and scale Elavon's frame; we never
+   On a big screen we show our own invoice on the left and Elavon's box a bit bigger on the right (David: "make the box
+   2 times bigger along with more of a formal pay break down and invoice", then "make the credit card area smaller": 1.2x). We only move and scale Elavon's frame; we never
    touch what's inside it. Phones keep Elavon's normal box.
    Paid or declined: we go to /store/?o=..&k=..&ssl_txn_id=.. and the club server checks the payment with Elavon itself.
    Closed: onBack() puts the button back. Pop-up can't load: fall back to Elavon's full payment page, the old way. */
@@ -32,7 +32,7 @@
 
   function scale() {
     var W = innerWidth, H = innerHeight;
-    return Math.min(2, (H - 40) / (FH - CLIP), (W - CARD - GAP - 48) / FW);
+    return Math.min(1.2, (H - 40) / (FH - CLIP), (W - CARD - GAP - 48) / FW);
   }
   function close() {
     if (onResize) removeEventListener('resize', onResize);
@@ -88,7 +88,7 @@
     set('clip-path', 'inset(' + CLIP + 'px 0 0 0)'); set('background', 'transparent');
   }
   function big(j, opt) {
-    if (scale() < 1.15 || !opt || !opt.api) return;            // phone or small window: Elavon's normal box
+    if (scale() < 1 || !opt || !opt.api) return;            // phone or small window: Elavon's normal box
     fetch(opt.api + '/store/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ order: j.order, k: j.k }) }).then(function (r) { return r.json(); }).then(function (x) {
       var o = x && x.order; if (!o) return;
@@ -103,7 +103,7 @@
         wrap.innerHTML = '<div class="rp-card" role="region" aria-label="Invoice">' + invoice(o, opt) + '</div>';
         document.body.appendChild(wrap);
         frame = f; layout();
-        onResize = function () { if (scale() < 1.15) { close(); location.reload(); } else layout(); };
+        onResize = function () { if (scale() < 1) { close(); location.reload(); } else layout(); };
         addEventListener('resize', onResize);
       })();
     }).catch(function () {});
