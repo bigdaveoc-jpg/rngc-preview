@@ -68,7 +68,7 @@ footer.pol{display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--l
 <main id="app"><p class="muted">Loading the store.</p></main>
 <footer class="pol"><a href="/store-policy/">Store policy</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
 </div>
-<script src="/pay.js?v=8"></script>
+<script src="/pay.js?v=9"></script>
 <script>
 const API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o}catch(e){}return 'https://rngc-club.137.184.188.41.sslip.io'})();
 const $=s=>document.querySelector(s);
@@ -151,16 +151,25 @@ function memberBox(m){if(!m)return'';
   if(m.pending)return`<div class="welcome"><b>You're in the club.</b><p class="muted">Your app sign-in link is on its way by email. Your chapter president has your details.</p></div>`;
   return`<div class="welcome"><b>Dues paid, thanks.</b><p class="muted">${m.duesTo?'Membership good through '+esc(fmtDay(m.duesTo))+'. ':''}Sign in to the club app like always.</p></div>`}
 function fmtDay(d){const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
+// Ross's "check Converge" email link: /store/?mp=ORDER&t=TOKEN. Shows the order, one tap marks it paid (Dec 5 2026 stopgap)
+function mark(id,t,confirm){api('/store/mark-paid',confirm?{order:id,t,confirm:1}:{order:id,t}).then(j=>{const o=j.order;
+  const who=`<p class="muted" style="margin-top:12px">${esc(o.name||'')} · ${esc(j.email||'')}</p>`;
+  $('#app').innerHTML=orderView(o,'',o.status==='paid'?who+`<p style="margin-top:12px"><b>Marked paid.</b> ${j.member&&j.member.new?"They're on the club list and got the welcome email.":o.items.some(i=>/^mem-/.test(i.id))?'They were already on the club list.':''}</p>`
+    :o.status==='waiting'?who+`<p class="muted" style="margin-top:12px">Only tap this once you see invoice ${esc(o.id)} for ${money(o.total)}, approved, in Converge.</p><button class="btn" id="mp">I see it in Converge: mark paid</button><div class="err" id="err" role="alert"></div>`
+    :who);
+  const b=$('#mp');if(b)b.onclick=()=>{b.disabled=true;mark(id,t,true)}}).catch(x=>{$('#app').innerHTML='<p>'+esc(x.message)+'</p>'})}
 function cancel(id,k){$('#app').innerHTML=`<div class="card pane center"><h1>Checkout canceled</h1><p class="muted">Nothing was charged.</p><a class="btn" href="#/">Back to the store</a></div>`}
 
 // back from Elavon's payment page: /store/?o=ORDER&k=KEY&ssl_txn_id=... (the server checks the payment with Elavon itself)
+(function(){const q=new URLSearchParams(location.search),mp=q.get('mp'),t=q.get('t');
+  if(mp&&t){history.replaceState(null,'',location.pathname+'#/mark/'+encodeURIComponent(mp)+'/'+encodeURIComponent(t));return}})();
 (function(){const q=new URLSearchParams(location.search),o=q.get('o'),k=q.get('k');if(!o||!k)return;
   try{const t=q.get('ssl_txn_id');if(t)sessionStorage.setItem('rngc-txn-'+o,t);
     const res={};for(const [a,b] of q)if(/^ssl_/.test(a))res[a]=(a==='ssl_card_number'?b.slice(-4):b).slice(0,80);
     if(Object.keys(res).length)sessionStorage.setItem('rngc-res-'+o,JSON.stringify(res))}catch(e){}
   history.replaceState(null,'',location.pathname+'#/done/'+encodeURIComponent(o)+'/'+encodeURIComponent(k))})();
 function route(){const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);
-  load().then(()=>{if(h[0]==='p')product(h[1]);else if(h[0]==='testpay')testpay(h[1],h[2]);else if(h[0]==='done')done(h[1],h[2]);else if(h[0]==='cancel')cancel(h[1],h[2]);else home()})
+  load().then(()=>{if(h[0]==='p')product(h[1]);else if(h[0]==='testpay')testpay(h[1],h[2]);else if(h[0]==='done')done(h[1],h[2]);else if(h[0]==='cancel')cancel(h[1],h[2]);else if(h[0]==='mark')mark(decodeURIComponent(h[1]),decodeURIComponent(h[2]));else home()})
    .catch(x=>{$('#app').innerHTML='<div class="card pane center"><h1>Store is offline</h1><p class="muted">We can\'t reach the club server right now. Try again in a few minutes.</p><a class="btn ghost" href="/">Back to the club app</a></div>'})}
 addEventListener('hashchange',route);route();
 </script>

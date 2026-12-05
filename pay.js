@@ -138,6 +138,9 @@
   window.rngcPay = function (j, onBack, opt) {
     var m = /^(https:\/\/api(?:\.demo)?\.convergepay\.com)\/hosted-payments\?ssl_txn_auth_token=([^&]+)$/.exec(j.url || '');
     if (!m || !j.order || !j.k) return full(j);   // test mode or anything else: same as before
+    // Dec 5 2026 stopgap (David: "Full page + Ross"): Elavon's pop-up never reaches Elavon, so every payment goes to
+    // Elavon's full card page and Ross marks it paid from the "check Converge" email. Delete this line once Elavon fixes the pop-up.
+    if (window.RNGC_POPUP !== true) return full(j);
     var tok = decodeURIComponent(m[2]);
     load(m[1] + '/hosted-payments/PayWithConverge.js').then(function () {
       try {
