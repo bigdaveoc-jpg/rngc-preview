@@ -13,7 +13,14 @@
   var wrap = null, frame = null, onResize = null;
 
   function full(j) { location.href = j.url; }
-  function receipt(j, txn) {
+  function receipt(j, r) {
+    var txn = r && r.ssl_txn_id;
+    try {   // Elavon's own answer rides along; the server trusts it only when order, amount and txn all match (Dec 5 2026)
+      var keep = {};
+      for (var key in (r || {})) if (/^ssl_/.test(key) && !/card_number$|token/.test(key) || key === 'ssl_card_number') keep[key] = String(r[key]).slice(0, 80);
+      if (keep.ssl_card_number) keep.ssl_card_number = keep.ssl_card_number.slice(-4);
+      sessionStorage.setItem('rngc-res-' + j.order, JSON.stringify(keep));
+    } catch (e) {}
     close();
     location.href = '/store/?o=' + encodeURIComponent(j.order) + '&k=' + encodeURIComponent(j.k) +
       (txn ? '&ssl_txn_id=' + encodeURIComponent(txn) : '');
@@ -124,8 +131,8 @@
     load(m[1] + '/hosted-payments/PayWithConverge.js').then(function () {
       try {
         window.PayWithConverge.open({ ssl_txn_auth_token: tok }, {
-          onApproval: function (r) { receipt(j, r && r.ssl_txn_id); },
-          onDeclined: function (r) { receipt(j, r && r.ssl_txn_id); },
+          onApproval: function (r) { receipt(j, r); },
+          onDeclined: function (r) { receipt(j, r); },
           onCancelled: function () { close(); if (onBack) onBack(); },
           onError: function () { close(); full(j); }
         });
