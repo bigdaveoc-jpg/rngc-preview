@@ -4,7 +4,10 @@
 <script>
 /* Old store addresses (bookmarks, Google, flyers) forward to the pay page while the store moves. */
 var p=location.pathname.replace(/^\/+/,'');
-if(/^(product|shop|raider-cup|cart|checkout|my-account|product-category)(\/|$)/i.test(p))location.replace('/pay/?i='+encodeURIComponent(p));
+/* Back from Elavon's card page (Dec 5 2026): /store/back/ORDER/KEY plus Elavon's answer goes to the store receipt. */
+var eb=/^store\/back\/([A-Za-z0-9-]{4,30})\/([A-Za-z0-9_-]{8,60})\/?$/.exec(p);
+if(eb){location.replace('/store/?o='+eb[1]+'&k='+eb[2]+(location.search?'&'+location.search.slice(1):''));document.documentElement.style.visibility='hidden';}
+else if(/^(product|shop|raider-cup|cart|checkout|my-account|product-category)(\/|$)/i.test(p))location.replace('/pay/?i='+encodeURIComponent(p));
 /* Old site pages (Dec 5 2026, David: flashes of old dead pages): join pages go to Join, every other old page goes to the app,
    with nothing shown on the way. Only addresses without a file type; a missing picture or file still gets this page. */
 else if(/^(membership|memberships|join|so-?cal|nor-?cal|nevada|national|chapters?)(\/|$)/i.test(p))location.replace('/?join=1');
