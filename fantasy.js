@@ -199,7 +199,7 @@ const note=m=>{if(typeof toast==='function')toast(m)};
 .ffx .perk{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .ffx .perk i{font-size:20px;color:var(--silver-2)}
 .ffx .perk small{display:block;color:var(--muted)}
-.ffx .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+.ffx .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
 .ffx .slot{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:left}
 .ffx .slot:first-child{border-top:0}
 .ffx .slot .s{font-family:var(--display);font-weight:800;font-size:15px;color:var(--muted);text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px 0}

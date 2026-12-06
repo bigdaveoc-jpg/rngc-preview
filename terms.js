@@ -24,7 +24,7 @@ const css=`#rgTerms{position:fixed;inset:0;z-index:9500;display:grid;place-items
 #rgTerms .links a{color:var(--silver,#d5dae1);text-decoration:underline}
 #rgTerms label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:15px;line-height:1.4;padding:10px 0}
 #rgTerms input{width:24px;height:24px;flex:none;margin:0;accent-color:#d5dae1}
-#rgTerms .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:8px;border:0;border-radius:999px;
+#rgTerms .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:8px;border:0;border-radius:4px;
   background:var(--silver,#d5dae1);color:var(--on-silver,#0a0b0d);font:700 17px var(--body,Barlow,sans-serif);cursor:pointer}
 #rgTerms .go:disabled{opacity:.45;cursor:not-allowed}
 #rgTerms .err{color:#ffb3b5;min-height:1.4em;margin-top:8px;font-size:15px;text-align:center}
