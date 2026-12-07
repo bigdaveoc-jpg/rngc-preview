@@ -94,8 +94,8 @@ function product(id){const p=CAT.find(x=>x.id===id);if(!p){$('#app').innerHTML='
   let saved={};try{saved=JSON.parse(localStorage.getItem('rngc-store-buyer')||'{}')}catch(e){}
   $('#app').innerHTML=`<a class="back" href="#/">&larr; All items</a><div class="detail">
    <div class="ph"><img src="${esc(p.img)}" alt=""></div>
-   <div class="card pane"><h1>${esc(p.name)}</h1><div class="big" id="pr">${priceOf(p)}</div><p class="muted" style="margin:0">${esc(p.blurb||'')}</p>
-    ${p.variants?`<label>Size</label><div class="sizes" role="group" aria-label="Size">${p.variants.map(v=>`<button type="button" data-v="${esc(v.id)}" aria-pressed="false" ${v.soldOut?'disabled aria-label="'+esc(v.name)+', sold out"':''}>${esc(v.name)}</button>`).join('')}</div>`:''}
+   <div class="card pane"><h1>${esc(p.name)}</h1><div class="big" id="pr">${priceOf(p)}</div>${p.left?`<p style="color:var(--warn);margin:0 0 6px;font-weight:600">Only ${+p.left} left</p>`:''}<p class="muted" style="margin:0">${esc(p.blurb||'')}</p>
+    ${p.variants?`<label>Size</label><div class="sizes" role="group" aria-label="Size">${p.variants.map(v=>`<button type="button" data-v="${esc(v.id)}" aria-pressed="false" ${v.soldOut?'disabled aria-label="'+esc(v.name)+', sold out"':v.left?'title="Only '+(+v.left)+' left"':''}>${esc(v.name)}</button>`).join('')}</div>`:''}
     ${(p.maxQty||1)>1?`<label for="qty">How many</label><select id="qty">${Array.from({length:p.maxQty},(_,i)=>`<option>${i+1}</option>`).join('')}</select>`:''}
     <form id="f" novalidate>
      <label for="nm">Your name</label><input id="nm" autocomplete="name" value="${esc(saved.name||'')}" required>

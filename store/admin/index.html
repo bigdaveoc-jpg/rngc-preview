@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shop inventory | Raider Nation Golf Club</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/assets/app/favicon-48.png?v=ross1">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+/* Shop inventory (David, Dec 7 2026: "an admin area to control inventory in the shop", "control 100% of all inventory ...
+   think of a retail shop"). Club admins only; the club server checks every change again. Items, sizes, prices, costs,
+   photos, stock counts with a reason for every change, low-stock alerts, hide, sold out, retire. */
+:root{--bg:#0a0b0d;--panel:#16191e;--panel2:#1d2127;--line:#2a2f37;--text:#eef0f3;--muted:#9aa2ae;--silver:#d5dae1;--ok:#62c184;--bad:#e5484d;--warn:#f5c451}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Barlow,system-ui,sans-serif}
+a{color:var(--silver)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px 60px}
+header{display:flex;align-items:center;gap:12px;padding:16px 0}
+header img{width:70px;height:42px}
+header .t b{display:block;font:800 22px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em}
+header .t span{color:var(--muted);font-size:14px}
+header nav{margin-left:auto;display:flex;gap:14px;font-size:15px;white-space:nowrap}
+h2{font:800 22px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:22px 0 10px}
+.muted{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.tile small{display:block;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.tile b{font:800 26px/1.1 'Barlow Condensed',sans-serif}
+.tile.warn b{color:var(--warn)}.tile.bad b{color:#ffb3b5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px}
+.tabs button,.chip{min-height:40px;padding:6px 14px;border-radius:4px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 15px Barlow,sans-serif;cursor:pointer}
+.tabs button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--silver);color:#0a0b0d;border-color:var(--silver)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar input{flex:1;min-width:180px}
+input,select,textarea{width:100%;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;padding:8px 10px}
+textarea{min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--silver);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:0;border-radius:4px;background:var(--silver);color:#0a0b0d;font:700 15px Barlow,sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--silver);border:1px solid var(--line)}
+.btn.bad{background:transparent;color:#ffb3b5;border:1px solid #5a2a2c}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.6;cursor:wait}
+.list{display:flex;flex-direction:column;gap:8px}
+.it{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px}
+.it.off{opacity:.6}
+.it img,.it .noimg{width:64px;height:64px;object-fit:cover;border-radius:4px;background:#0f1114;display:grid;place-items:center;color:var(--muted);font-size:12px}
+.it b{display:block;line-height:1.25}
+.it .meta{font-size:14px;color:var(--muted)}
+.it .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sz{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.sz span{font-size:13px;padding:2px 8px;border-radius:4px;background:var(--panel2);border:1px solid var(--line)}
+.sz .low{border-color:#6b5716;color:var(--warn)}.sz .out{border-color:#5a2a2c;color:#ffb3b5}.sz .na{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;margin-left:6px;vertical-align:2px;text-transform:uppercase;letter-spacing:.04em}
+.tag.hid{background:#2a2f37;color:var(--muted)}.tag.out{background:#3a1718;color:#ffb3b5}.tag.low{background:#332b10;color:var(--warn)}.tag.ret{background:#2a2f37;color:var(--muted)}
+@media(max-width:640px){.it{grid-template-columns:56px 1fr}.it img,.it .noimg{width:56px;height:56px}.it .acts{grid-column:1/-1;justify-content:flex-start}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right;white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:#ffb3b5}
+.scroll{overflow-x:auto}
+/* the sheet */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:10}
+.veil.on{display:block}
+.sheet{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(680px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:0 0 8px 8px;padding:18px 16px 24px;z-index:11;display:none}
+.sheet.on{display:block}
+.sheet h3{margin:0 0 4px;font:800 24px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.sheet .x{position:absolute;right:10px;top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.check{display:flex;gap:10px;align-items:center;margin:10px 0 0;color:var(--text);font-size:15px}
+.check input{width:22px;min-height:22px;height:22px}
+.vrow{display:grid;grid-template-columns:.7fr 1.2fr .8fr .8fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.vrow input{min-height:40px;padding:6px 8px}
+.vrow .flags{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);white-space:nowrap}
+.vrow .flags input{width:18px;min-height:18px;height:18px}
+@media(max-width:560px){.vrow{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr}}
+.pic{display:flex;gap:12px;align-items:center}
+.pic img{width:96px;height:96px;object-fit:cover;border-radius:4px;background:#0f1114}
+.err{color:#ffb3b5;min-height:1.4em;margin-top:8px}
+.ok{color:var(--ok)}
+.gate{max-width:520px;margin:40px auto;text-align:center}
+.mode{display:flex;gap:6px}
+.mode button{flex:1}
+</style></head>
+<body><div class="wrap">
+<header><img src="/assets/logo/ross-ball-static.svg" alt=""><div class="t"><b>Shop inventory</b><span>Club admins</span></div>
+ <nav><a href="/store/">See the store</a><a href="/">Club app</a></nav></header>
+<main id="app"><p class="muted">Getting the inventory.</p></main>
+</div>
+<div class="veil" id="veil"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<script>
+'use strict';
+const API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o.replace(/\/$/,'')}catch(e){}return 'https://rngc-club.137.184.188.41.sslip.io'})();
+const tok=()=>{try{return localStorage.getItem('rngc-auth-token')||''}catch(e){return ''}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=c=>c==null?'':'$'+(c/100).toLocaleString(undefined,{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const dollars=c=>c==null?'':String(c%100?(c/100).toFixed(2):c/100);
+const when=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const call=(path,body)=>fetch(API+path,{method:body?'POST':'GET',cache:'no-store',
+  headers:Object.assign(tok()?{Authorization:'Bearer '+tok()}:{},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined})
+  .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'The club server had a problem. Try again.'),{status:r.status});return j});
+
+let D=null,TAB='items',SHOW='all',GROUP='',Q='';
+const items=()=>D.items;
+const byId=id=>D.items.find(p=>p.id===id);
+const slots=p=>p.variants&&p.variants.length?p.variants.map(v=>({vid:v.id,name:v.name,stock:+v.stock||0,price:v.price,cost:v.cost!=null?v.cost:p.cost,soldOut:!!v.soldOut,hidden:!!v.hidden})):[{vid:'',name:'',stock:+p.stock||0,price:p.price,cost:p.cost,soldOut:!!p.soldOut}];
+const onHand=p=>p.track?slots(p).reduce((a,s)=>a+Math.max(0,s.stock),0):null;
+const isOut=p=>!!p.soldOut||(slots(p).every(s=>s.soldOut||s.hidden||(p.track&&s.stock<=0)));
+const isLow=p=>p.track&&+p.low>0&&slots(p).some(s=>!s.hidden&&!s.soldOut&&s.stock>0&&s.stock<=+p.low);
+const groups=()=>[...new Set(items().filter(p=>!p.archived).map(p=>p.group||'Gear'))];
+const imgOf=p=>p.img?(/^https?:/.test(p.img)?p.img:p.img):'';
+
+function gate(msg){$('#app').innerHTML=`<div class="gate"><h2>Shop inventory</h2><p class="muted">${esc(msg)}</p><a class="btn" href="/">Open the club app</a></div>`}
+function load(){if(!tok()){gate('Sign in to the club app first with a club admin account, then come back here.');return}
+  return call('/admin/inventory').then(j=>{D=j;draw()}).catch(x=>gate(x.status===403?'This page is for club admins.':x.status===401?'Your sign-in ran out. Sign in to the club app again.':x.message))}
+function take(j){D=j;draw()}
+
+function summary(){const live=items().filter(p=>!p.archived);let units=0,costV=0,retailV=0,noCost=0;
+  live.forEach(p=>{if(!p.track)return;slots(p).forEach(s=>{const n=Math.max(0,s.stock);units+=n;retailV+=n*(s.price||0);if(s.cost!=null)costV+=n*s.cost;else if(n)noCost++})});
+  const sales=live.reduce((a,p)=>a+(D.sold['$'+p.id]||0),0);
+  return `<div class="tiles">
+   <div class="tile"><small>Items for sale</small><b>${live.filter(p=>!p.hidden).length}</b></div>
+   <div class="tile"><small>Units on hand</small><b>${units}</b></div>
+   <div class="tile"><small>Stock at cost</small><b>${money(costV)}</b>${noCost?`<div class="muted" style="font-size:12px">${noCost} size${noCost>1?'s':''} with no cost</div>`:''}</div>
+   <div class="tile"><small>Stock at price</small><b>${money(retailV)}</b></div>
+   <div class="tile ${live.some(isLow)?'warn':''}"><small>Running low</small><b>${live.filter(isLow).length}</b></div>
+   <div class="tile ${live.some(isOut)?'bad':''}"><small>Sold out</small><b>${live.filter(isOut).length}</b></div>
+   <div class="tile"><small>Paid store sales</small><b>${money(sales)}</b></div>
+  </div>${D.mode!=='live'?'<p class="muted" style="font-size:14px;margin:8px 0 0">The store is in test mode: test orders count down stock too. Set counts again before going live if you test with tracked items.</p>':''}`}
+
+function draw(){
+  $('#app').innerHTML=summary()+`<div class="tabs" role="group" aria-label="View">
+   ${[['items','Items'],['log','Stock log'],['sales','Sales']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}
+   <span style="flex:1"></span><button class="btn" data-new>+ New item</button><button class="btn ghost" data-csv>Download CSV</button></div><div id="pane"></div>`;
+  ({items:drawItems,log:drawLog,sales:drawSales})[TAB]()}
+
+function drawItems(){
+  const f=items().filter(p=>{if(SHOW==='retired')return p.archived;if(p.archived)return false;
+    if(SHOW==='low'&&!isLow(p))return false;if(SHOW==='out'&&!isOut(p))return false;if(SHOW==='hidden'&&!p.hidden)return false;
+    if(GROUP&&(p.group||'Gear')!==GROUP)return false;
+    if(Q){const q=Q.toLowerCase();if(!((p.name||'')+' '+(p.sku||'')+' '+(p.group||'')).toLowerCase().includes(q))return false}return true});
+  $('#pane').innerHTML=`<div class="bar"><input type="search" id="q" placeholder="Find an item or SKU" value="${esc(Q)}" aria-label="Find an item">
+    <select id="grp" style="width:auto" aria-label="Category"><option value="">All categories</option>${groups().map(g=>`<option ${g===GROUP?'selected':''}>${esc(g)}</option>`).join('')}</select></div>
+   <div class="bar" role="group" aria-label="Show">${[['all','All'],['low','Running low'],['out','Sold out'],['hidden','Hidden'],['retired','Retired']].map(([k,l])=>`<button class="chip" data-show="${k}" aria-pressed="${SHOW===k}">${l}</button>`).join('')}</div>
+   <div class="list">${f.length?f.map(row).join(''):'<p class="muted">Nothing here.</p>'}</div>`;
+  const q=$('#q');q.oninput=()=>{Q=q.value;const pos=q.selectionStart;drawItems();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)};
+  $('#grp').onchange=e=>{GROUP=e.target.value;drawItems()}}
+function row(p){const sl=slots(p),low=+p.low||0;
+  const sizes=p.track?sl.map(s=>`<span class="${s.hidden?'na':s.stock<=0||s.soldOut?'out':low&&s.stock<=low?'low':''}">${s.vid?esc(s.name)+': ':'On hand: '}${s.stock}${s.soldOut?' (off)':''}</span>`).join('')
+    :`<span class="na">Not counting stock</span>${sl.filter(s=>s.vid).map(s=>`<span class="${s.soldOut?'out':s.hidden?'na':''}">${esc(s.name)}${s.soldOut?' sold out':''}</span>`).join('')}`;
+  const pr=p.variants&&p.variants.length?(()=>{const ps=p.variants.map(v=>v.price);const lo=Math.min(...ps),hi=Math.max(...ps);return lo===hi?money(lo):money(lo)+' to '+money(hi)})():money(p.price);
+  return `<div class="it ${p.hidden||p.archived?'off':''}">${imgOf(p)?`<img src="${esc(imgOf(p))}" alt="" loading="lazy">`:'<div class="noimg">No photo</div>'}
+   <div><b>${esc(p.name)}${p.archived?'<span class="tag ret">Retired</span>':p.hidden?'<span class="tag hid">Hidden</span>':''}${!p.archived&&isOut(p)?'<span class="tag out">Sold out</span>':isLow(p)?'<span class="tag low">Low</span>':''}</b>
+    <div class="meta">${esc(p.group||'Gear')} · ${pr}${p.cost!=null?' · cost '+money(p.cost):''}${p.sku?' · '+esc(p.sku):''}${D.sold[p.id]?' · '+D.sold[p.id]+' sold':''}</div>
+    <div class="sz">${sizes}</div></div>
+   <div class="acts">${p.archived?`<button class="btn sm ghost" data-flag="${esc(p.id)}" data-k="archived" data-on="0">Restore</button>`
+     :`<button class="btn sm" data-stock="${esc(p.id)}">Stock</button><button class="btn sm ghost" data-edit="${esc(p.id)}">Edit</button>
+     <button class="btn sm ghost" data-flag="${esc(p.id)}" data-k="hidden" data-on="${p.hidden?0:1}">${p.hidden?'Show':'Hide'}</button>`}</div></div>`}
+
+function drawLog(){const R=D.reasons||{};
+  $('#pane').innerHTML=D.log.length?`<div class="scroll"><table><thead><tr><th>When</th><th>Item</th><th>Why</th><th class="n">Change</th><th class="n">Now</th><th>Who</th></tr></thead><tbody>
+   ${D.log.map(l=>{const p=byId(l.item);const v=p&&l.variant&&(p.variants||[]).find(x=>x.id===l.variant);
+     return `<tr><td>${when(l.at)}</td><td>${esc(p?p.name:l.item)}${l.variant?' · '+esc(v?v.name:l.variant):''}</td><td>${esc(R[l.reason]||l.reason)}${l.order_id?' '+esc(l.order_id):''}${l.note?'<div class="muted" style="font-size:13px">'+esc(l.note)+'</div>':''}</td>
+      <td class="n ${l.change>0?'pos':'neg'}">${l.change>0?'+':''}${l.change}</td><td class="n">${l.after}</td><td>${esc(l.name||'')}</td></tr>`}).join('')}</tbody></table></div>`
+   :'<p class="muted">No stock changes yet. Tap Stock on an item to receive or count it.</p>'}
+
+function drawSales(){const live=items().filter(p=>D.sold[p.id]);
+  $('#pane').innerHTML=live.length?`<p class="muted" style="font-size:14px">Paid store orders, all time.</p><div class="scroll"><table><thead><tr><th>Item</th><th class="n">Sold</th><th class="n">Sales</th><th class="n">Profit</th></tr></thead><tbody>
+   ${live.map(p=>{let prof=0,known=true;slots(p).forEach(s=>{const n=D.sold[p.id+'|'+s.vid]||0;if(!n)return;if(s.cost==null)known=false;else prof+=n*((s.price||0)-s.cost)});
+     return `<tr><td>${esc(p.name)}${slots(p).filter(s=>s.vid&&D.sold[p.id+'|'+s.vid]).map(s=>`<div class="muted" style="font-size:13px">${esc(s.name)}: ${D.sold[p.id+'|'+s.vid]}</div>`).join('')}</td>
+      <td class="n">${D.sold[p.id]}</td><td class="n">${money(D.sold['$'+p.id]||0)}</td><td class="n">${known?money(prof):'<span class="muted">add cost</span>'}</td></tr>`}).join('')}</tbody></table></div>`
+   :'<p class="muted">No paid store orders yet.</p>'}
+
+/* ---- the sheet ---- */
+function open(h){$('#sheet').innerHTML='<button class="btn sm ghost x" data-close aria-label="Close">Close</button>'+h;$('#sheet').classList.add('on');$('#veil').classList.add('on');$('#sheet').scrollTop=0}
+function close(){$('#sheet').classList.remove('on');$('#veil').classList.remove('on')}
+$('#veil').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function stockSheet(id){const p=byId(id);if(!p)return;const sl=slots(p),R=D.reasons||{};
+  let mode='add';
+  open(`<h3>Stock</h3><p class="muted" style="margin:0">${esc(p.name)}${p.track?'':' · this turns on stock counting for the item'}</p>
+   ${sl[0].vid?`<label for="sv">Size</label><select id="sv">${sl.map(s=>`<option value="${esc(s.vid)}">${esc(s.name)} (now ${p.track?s.stock:'not counted'})</option>`).join('')}</select>`:`<p style="margin:10px 0 0">On hand now: <b>${p.track?sl[0].stock:'not counted'}</b></p>`}
+   <label>What happened</label><div class="mode" role="group">${[['add','Add'],['remove','Take away'],['set','Count is']].map(([k,l])=>`<button type="button" class="chip" data-mode="${k}" aria-pressed="${k==='add'}">${l}</button>`).join('')}</div>
+   <div class="two"><div><label for="sq">How many</label><input id="sq" type="number" inputmode="numeric" min="0" max="99999" value="1"></div>
+    <div><label for="sr">Why</label><select id="sr"></select></div></div>
+   <label for="sn">Note, optional</label><input id="sn" maxlength="120" placeholder="Box from the printer, tournament table, etc.">
+   <button class="btn" id="sgo" style="width:100%;margin-top:14px">Save</button><div class="err" id="serr" role="alert"></div>
+   ${D.log.filter(l=>l.item===id).length?`<h2 style="font-size:18px">Recent for this item</h2><table><tbody>${D.log.filter(l=>l.item===id).slice(0,8).map(l=>`<tr><td>${when(l.at)}</td><td>${esc(R[l.reason]||l.reason)}${l.variant?' · '+esc(l.variant):''}</td><td class="n ${l.change>0?'pos':'neg'}">${l.change>0?'+':''}${l.change}</td><td class="n">${l.after}</td></tr>`).join('')}</tbody></table>`:''}`);
+  const reasons={add:['received','returned','other'],remove:['sold','damaged','other'],set:['count']};
+  const setMode=m=>{mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+    $('#sr').innerHTML=reasons[m].map(r=>`<option value="${r}">${esc(R[r]||r)}</option>`).join('');if(m==='set'){const s=sl.find(x=>x.vid===($('#sv')?$('#sv').value:''))||sl[0];$('#sq').value=Math.max(0,s.stock)}};
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));setMode('add');
+  $('#sgo').onclick=()=>{const n=parseInt($('#sq').value,10);if(!(n>=0)){$('#serr').textContent='Put in a number.';return}
+    if(mode!=='set'&&!n){$('#serr').textContent='Put in how many.';return}
+    const body={id,variant:$('#sv')?$('#sv').value:'',mode:mode==='set'?'set':'add',qty:mode==='remove'?-n:n,reason:$('#sr').value,note:$('#sn').value};
+    const b=$('#sgo');b.disabled=true;call('/admin/inventory/stock',body).then(j=>{take(j);close()}).catch(x=>{$('#serr').textContent=x.message;b.disabled=false})}}
+
+function vrow(v,isNew){return `<div class="vrow" data-vrow>
+   <input aria-label="Size code" placeholder="Code (S, M, L)" value="${esc(v.id||'')}" data-f="id" maxlength="20" ${v.id&&!isNew?'readonly title="Saved sizes keep their code"':''}>
+   <input aria-label="Size name" placeholder="Name (Small)" value="${esc(v.name||'')}" data-f="name" maxlength="30">
+   <input aria-label="Price" placeholder="Price $" inputmode="decimal" value="${esc(dollars(v.price))}" data-f="price">
+   <input aria-label="Cost" placeholder="Cost $" inputmode="decimal" value="${esc(dollars(v.cost))}" data-f="cost">
+   <div class="flags">${isNew?`<input aria-label="Starting count" placeholder="Count" inputmode="numeric" data-f="stock" style="width:70px;min-height:40px;height:40px">`:''}
+    <label class="check" style="margin:0"><input type="checkbox" data-f="soldOut" ${v.soldOut?'checked':''}>Off</label>
+    <label class="check" style="margin:0"><input type="checkbox" data-f="hidden" ${v.hidden?'checked':''}>Hide</label>
+    <button type="button" class="btn sm bad" data-vdel aria-label="Remove size">X</button></div></div>`}
+
+function editSheet(id){const p=id?byId(id):{name:'',group:groups()[0]||'Gear',price:0,maxQty:1,track:true};const isNew=!id;
+  open(`<h3>${isNew?'New item':'Edit item'}</h3>
+   <form id="ef" novalidate>
+   <label for="en">Name</label><input id="en" maxlength="80" value="${esc(p.name)}" required>
+   <div class="two"><div><label for="eg">Category</label><input id="eg" list="gl" maxlength="30" value="${esc(p.group||'')}" placeholder="Gear, Memberships, Events"><datalist id="gl">${groups().map(g=>`<option>${esc(g)}</option>`).join('')}</datalist></div>
+    <div><label for="esku">SKU, optional</label><input id="esku" maxlength="30" value="${esc(p.sku||'')}"></div></div>
+   <div class="three"><div><label for="ep">Price $</label><input id="ep" inputmode="decimal" value="${esc(dollars(p.price))}"></div>
+    <div><label for="ec">Cost $ (only admins see it)</label><input id="ec" inputmode="decimal" value="${esc(dollars(p.cost))}"></div>
+    <div><label for="emq">Most per order</label><input id="emq" type="number" min="1" max="20" value="${+p.maxQty||1}"></div></div>
+   <label for="eb">Description</label><textarea id="eb" maxlength="300">${esc(p.blurb||'')}</textarea>
+   ${isNew?'<p class="muted" style="font-size:14px">Save first, then add the photo.</p>':`<label>Photo</label><div class="pic">${imgOf(p)?`<img src="${esc(imgOf(p))}" alt="">`:'<div class="noimg" style="width:96px;height:96px;display:grid;place-items:center;background:#0f1114;border-radius:4px">No photo</div>'}
+     <div><label class="btn sm" for="ei" style="margin:0;color:#0a0b0d">${imgOf(p)?'Change photo':'Add photo'}</label><input type="file" id="ei" accept="image/*" hidden>
+     ${p.img_at?'<button type="button" class="btn sm ghost" id="eix">Remove photo</button>':''}<div class="muted" id="eim" style="font-size:13px"></div></div></div>`}
+   <div class="two"><div><label class="check"><input type="checkbox" id="et" ${p.track?'checked':''}> Count stock (sells out at 0)</label></div>
+    <div><label for="el">Warn me when a size gets to</label><input id="el" type="number" min="0" max="999" value="${+p.low||''}" placeholder="No warning"></div></div>
+   <label class="check"><input type="checkbox" id="es" ${p.ship?'checked':''}> Ships to the buyer (asks for an address)</label>
+   <label class="check"><input type="checkbox" id="eso" ${p.soldOut?'checked':''}> Sold out for now</label>
+   <label class="check"><input type="checkbox" id="eh" ${p.hidden?'checked':''}> Hidden from the store</label>
+   <label for="epos">Order in the store (lower shows first)</label><input id="epos" type="number" min="0" max="9999" value="${p.pos!=null?p.pos:''}" placeholder="End of the list">
+   <h2 style="font-size:18px">Sizes</h2><p class="muted" style="font-size:14px;margin-top:-6px">Leave empty for one-size items. A size with no price uses the item price. Counts change from the Stock button.</p>
+   <div id="vs">${(p.variants||[]).map(v=>vrow(v,false)).join('')}</div>
+   <button type="button" class="btn sm ghost" id="vadd">+ Add a size</button>
+   ${isNew?'<div id="st1"><label for="estk">Starting count</label><input id="estk" type="number" min="0" inputmode="numeric" placeholder="How many on hand"></div>':''}
+   <button class="btn" type="submit" style="width:100%;margin-top:16px">Save for the store</button><div class="err" id="eerr" role="alert"></div>
+   ${isNew?'':`<button type="button" class="btn bad" id="eret" style="width:100%;margin-top:8px">Retire this item</button><p class="muted" style="font-size:13px">Retired items leave the store; orders and the stock log keep them. Restore any time.</p>`}
+   </form>`);
+  const vs=$('#vs'),st1=$('#st1');const tidy=()=>{if(st1)st1.hidden=!!vs.children.length};tidy();
+  $('#vadd').onclick=()=>{vs.insertAdjacentHTML('beforeend',vrow({},true));tidy()};
+  vs.addEventListener('click',e=>{const b=e.target.closest('[data-vdel]');if(b){if(!confirm('Remove this size? Its count goes with it.'))return;b.closest('[data-vrow]').remove();tidy()}});
+  const pic=$('#ei');if(pic)pic.onchange=()=>{const f=pic.files&&pic.files[0];pic.value='';if(!f)return;$('#eim').textContent='Getting the photo ready...';
+    shrink(f).then(d=>call('/admin/inventory/img',{id,img:d})).then(j=>{take(j);editSheet(id)}).catch(x=>{$('#eim').textContent=x.message})};
+  const px=$('#eix');if(px)px.onclick=()=>call('/admin/inventory/img',{id,img:''}).then(j=>{take(j);editSheet(id)}).catch(x=>{$('#eim').textContent=x.message});
+  const ret=$('#eret');if(ret)ret.onclick=()=>{if(!confirm('Retire '+p.name+'? It leaves the store.'))return;call('/admin/inventory/flag',{id,k:'archived',on:true}).then(j=>{take(j);close()}).catch(x=>{$('#eerr').textContent=x.message})};
+  $('#ef').onsubmit=e=>{e.preventDefault();const err=$('#eerr');err.textContent='';
+    const variants=[...vs.querySelectorAll('[data-vrow]')].map(r=>{const g=f=>r.querySelector(`[data-f="${f}"]`);
+      return {id:g('id').value.trim(),name:g('name').value.trim(),price:g('price').value.trim(),cost:g('cost').value.trim(),soldOut:g('soldOut').checked,hidden:g('hidden').checked,stock:g('stock')?g('stock').value:0}});
+    if(variants.some(v=>!v.id)){err.textContent='Each size needs a code, like S, M or XL.';return}
+    const item=Object.assign({},isNew?{}:p,{id:id||'',name:$('#en').value,group:$('#eg').value,sku:$('#esku').value,price:$('#ep').value||'0',cost:$('#ec').value,
+      maxQty:$('#emq').value,blurb:$('#eb').value,track:$('#et').checked,low:$('#el').value,ship:$('#es').checked,soldOut:$('#eso').checked,hidden:$('#eh').checked,
+      pos:$('#epos').value,variants,stock:$('#estk')?$('#estk').value:0});
+    variants.forEach(v=>{if(v.price==='')delete v.price});if(item.cost==='')delete item.cost;
+    const b=e.target.querySelector('button[type=submit]');b.disabled=true;
+    call('/admin/inventory/save',{item}).then(j=>{take(j);if(isNew)editSheet(j.saved);else close()}).catch(x=>{err.textContent=x.message;b.disabled=false})}}
+
+/* photos: shrink on the phone to a JPEG the server takes (under 600 KB) */
+function shrink(file,max=1400,q=.85){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+    let d=c.toDataURL('image/jpeg',q);while(d.length>780000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('That picture did not open. Try another one.'))};im.src=u})}
+
+function csv(){const rows=[['Item','Category','SKU','Size','Price','Cost','On hand','Counting','Low at','Sold','Hidden','Sold out','Retired']];
+  items().forEach(p=>slots(p).forEach(s=>rows.push([p.name,p.group||'',p.sku||'',s.name,dollars(s.price),dollars(s.cost),p.track?s.stock:'',p.track?'yes':'no',p.low||'',D.sold[p.id+'|'+s.vid]||0,p.hidden||s.hidden?'yes':'',p.soldOut||s.soldOut?'yes':'',p.archived?'yes':''])));
+  const t=rows.map(r=>r.map(c=>/[",\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='rngc-inventory-'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-close]');if(!t)return;
+  if(t.dataset.close!==undefined){close();return}
+  if(t.dataset.tab){TAB=t.dataset.tab;draw();return}
+  if(t.dataset.show){SHOW=t.dataset.show;drawItems();return}
+  if(t.dataset.new!==undefined){editSheet('');return}
+  if(t.dataset.csv!==undefined){csv();return}
+  if(t.dataset.edit){editSheet(t.dataset.edit);return}
+  if(t.dataset.stock){stockSheet(t.dataset.stock);return}
+  if(t.dataset.flag){t.disabled=true;call('/admin/inventory/flag',{id:t.dataset.flag,k:t.dataset.k,on:t.dataset.on==='1'}).then(take).catch(x=>{alert(x.message);t.disabled=false})}});
+load();
+</script>
+</body></html>

@@ -1722,6 +1722,7 @@ function evCard(e){
    <button class="btn small ghost ${going?'on':''}" data-rsvp="${esc(e.id)}" aria-pressed="${going}">${going?'<i class="ph-bold ph-check"></i> Interested':'<i class="ph-bold ph-star"></i> Interested'}</button>
    ${e.url?`<a class="btn small" href="${safeUrl(e.url)}" ${ext}>Register and pay</a>`:''}${e.zelle?`<button class="btn small sq" data-zelle="${esc(e.id)}"><i class="ph-bold ph-qr-code"></i> Pay with Zelle</button>`:''}${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canInfo(e)?`<button class="btn small ghost" data-evinfo="${esc(e.id)}"><i class="ph-bold ph-gear-six"></i> Event setup</button>`:''}`}</div>
    ${!past&&SCORECARD_EVENTS.includes(e.id)?`<div class="row" style="margin-top:8px">${e.date===ptToday()&&!live&&window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canInfo(e)?`<button class="btn small" data-evgo="${esc(e.id)}"><i class="ph-bold ph-play"></i> Start event</button>`:''}<a class="btn small ghost" href="${esc(scUrl(e.id,'event'))}"><i class="ph-bold ph-pencil-simple-line"></i> Live scorecard</a><a class="btn small ghost" href="${esc(scUrl(e.id,'board'))}"><i class="ph-bold ph-ranking"></i> Leaderboard</a>${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canEdit(e.chapter)?`<a class="btn small ghost" href="${esc(scUrl(e.id,'setup'))}"><i class="ph-bold ph-pencil-simple"></i> Edit event</a>`:''}${typeof passBtn==='function'?passBtn(e):''}</div>`:''}
+   ${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(e)?`<div class="row" style="margin-top:8px"><button class="btn small ghost sq" data-evpic="${esc(e.id)}"><i class="ph-bold ph-image"></i> ${e.flyer?'Change picture':'Add picture'}</button></div>`:''}
    ${window.RNGCPHOTOS?RNGCPHOTOS.evRow(e):''}
    </div></article>`;
 }
@@ -1732,7 +1733,7 @@ function renderEvents(){
   const up=list.filter(e=>!isPast(e.date)).sort((a,b)=>a.date<b.date?-1:1),past=list.filter(e=>isPast(e.date)).sort((a,b)=>a.date<b.date?1:-1);
   if(pg==='cup'){const rc=EVENTS.find(e=>e.id==='rc27'),old=EVENTS.find(e=>e.id==='rc26'),going=!!S.rsvp.rc27;
     v.innerHTML=subChips('events')+pageHead('Raider Cup','The club\'s signature trip. 2027 heads to Monterey Bay.')+`<div class="cupgrid rise">
-     <img class="cupflyer" src="${rc.img}" alt="Raider Cup 2027 flyer: May 28th to 30th, Monterey Bay, $975 per hacker, only 2 of 24 spots left" loading="lazy">
+     <div><img class="cupflyer" src="${esc(rc.img)}" alt="Raider Cup 2027 flyer: May 28th to 30th, Monterey Bay, $975 per hacker, only 2 of 24 spots left" loading="lazy">${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(rc)?`<button class="btn small ghost sq" data-evpic="rc27" style="margin-top:8px"><i class="ph-bold ph-image"></i> Change picture</button>`:''}</div>
      <div class="stack">
       <div class="card"><div class="row"><span class="pill">2027</span><span class="pill hot">${esc(rc.spots)}</span></div><h3 class="cardh">May 28th-30th, Monterey Bay</h3>
        <p class="meta">Carmel Valley Ranch, Poppy Hills (Pebble Beach, CA) and Bayonet Black Horse.</p>
@@ -3463,7 +3464,7 @@ syncTop();
 <script src="scorecard/upload.js?v=2"></script>
 <script src="evsetup.js?v=3"></script>
 <script src="pay.js?v=10"></script>
-<script src="chapter.js?v=16"></script>
+<script src="chapter.js?v=17"></script>
 <script src="courseedit.js?v=2"></script>
 <script src="feed.js?v=3"></script>
 <script src="photos.js?v=3"></script>

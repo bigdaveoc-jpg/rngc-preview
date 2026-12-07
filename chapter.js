@@ -140,6 +140,17 @@ function wirePic(id,k,kind){const g=x=>document.getElementById('ei'+k+x),msg=doc
   g('X').onclick=()=>{if(!confirm('Take the '+name.toLowerCase()+' off this event?'))return;msg.textContent='Removing...';
     send('').then(()=>{msg.textContent=name+' removed.'}).catch(x=>{msg.textContent=x.message})}}
 
+/* Event pictures on every event (David, Dec 7 2026: "All admins need the ability to change event images"). Club admins
+   change the flyer and Zelle QR on any event the club server knows, past ones and the Raider Cup cards too; a chapter
+   president on their own chapter's events. Same boxes as Event setup, in a small sheet of their own. */
+function openPic(id){const e=evs().find(x=>x.id===id);if(!e)return;
+  if(!canInfo(e)){say(SRV_EVS.includes(id)?'Club admins and this chapter\'s president change this event.':'This event isn\'t on the club server yet. Ask David.');return}
+  openSheet(`<h3 style="margin:0">Event pictures</h3><p class="meta" style="margin:2px 0 6px">${esc(e.name)}</p>
+   <div class="evpics">${picBox('Fly','Flyer',e.flyer,'Shows on the event for everyone.')}${picBox('Zel','Zelle QR code',e.zelle,'Members scan it to pay.')}</div>
+   <p class="meta" id="eiPicMsg" role="status" style="min-height:1.2em;margin:6px 0 0"></p>`);
+  wirePic(id,'Fly','flyer');wirePic(id,'Zel','zelle')}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-evpic]');if(b){ev.preventDefault();openPic(b.dataset.evpic)}});
+
 /* Pay with Zelle (Nov 25 2026): the event's QR code big on a white card, the note, and how to scan it from the same phone */
 function openZelle(id){const e=evs().find(x=>x.id===id);if(!e||!e.zelle)return;
   const going=typeof S!=='undefined'&&S.rsvp&&!!S.rsvp[id];
@@ -295,6 +306,7 @@ function load(){return call('/news').then(j=>{POSTS=j.items||[];
 function html(){if(!canLead())return pageHead('Chapter tools')+'<p class="meta">For club admins and chapter presidents.</p>';
   const mineEv=evs().filter(e=>!isPast(e.date)&&(isAdmin()||leads().includes(e.chapter))).sort((a,b)=>a.date<b.date?-1:1);
   return pageHead('Chapter tools',isAdmin()?'Club admin: every chapter.':'President: '+leads().join(', ')+'.')+`<div class="setcols rise">
+   ${isAdmin()?group('Shop inventory','<a class="btn full sq" href="store/admin/" style="width:100%"><i class="ph-bold ph-package"></i> Open shop inventory</a>','Items, sizes, prices, photos and stock counts for the club store.'):''}
    ${group('Post club news',newsForm('cn'),'Shows in Club news for everyone, right away.')}
    ${group('Posted',POSTS.length?`<div class="stack">${POSTS.map(p=>`<div class="card"><span class="pill">${esc(p.chapter==='Club'?'Whole club':p.chapter)}</span> <small class="meta">${day(p.at)} · ${esc(p.name)}</small>
      <b class="annt">${esc(p.title)}</b>${p.img?`<img src="${picOf(p)}" alt="" loading="lazy" style="display:block;width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<p class="meta" style="white-space:pre-line">${esc(p.body)}</p>
@@ -352,5 +364,5 @@ function openFromLink(){let id='';try{id=new URLSearchParams(location.search).ge
 load();loadInfo().then(openFromLink);
 /* the tile sheet hands back what the server saved: keep it, show it everywhere */
 function took(id,info,isNew){if(!info)return;INFO.items[id]=info;if(isNew&&!INFO.events.includes(id))INFO.events.push(id);SRV_EVS=INFO.events;keep(INFO);applyInfo({[id]:info});rerender()}
-window.RNGCCHAPTER={took,mine,shrinkTo,html,wire,load,canLead,canEdit,canInfo,saveInfo,openInfo,openUpload,invite,openNew,openPost,postTools,shrink,openZelle,club:call,api};
+window.RNGCCHAPTER={took,openPic,canPic:canInfo,mine,shrinkTo,html,wire,load,canLead,canEdit,canInfo,saveInfo,openInfo,openUpload,invite,openNew,openPost,postTools,shrink,openZelle,club:call,api};
 })();
