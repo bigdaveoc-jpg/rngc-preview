@@ -11,7 +11,7 @@ const call=(path,body)=>fetch(api()+path,{method:body?'POST':'GET',cache:'no-sto
   headers:Object.assign({Authorization:'Bearer '+tok()},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined})
   .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'The club server had a problem.'),{status:r.status});return j});
 const me=()=>{try{return typeof S!=='undefined'&&S&&S.authMe||null}catch(e){return null}};
-const leader=()=>{const m=me();return !!(m&&tok()&&(m.role==='admin'||(m.leads||[]).length))};
+const leader=()=>{const m=me();return !!(m&&tok())}; // every signed-in member (David, Dec 7 2026: "turn on the chat feature for feedback to all members")
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const TABS={home:'Home',events:'Events',golf:'Golf',courses:'Courses',games:'Games',forum:'Forum',members:'Members',shop:'Shop',settings:'Settings'};
 const STATUS={new:'Sent',doing:'Working on it',done:'Done',no:'Not now'};
@@ -106,10 +106,10 @@ function send(){const t=box.querySelector('textarea'),go=box.querySelector('.go'
   call('/suggest/send',{text,page}).then(r=>{temp.wait=0;temp.id=r.id;temp.at=r.at||temp.at;t.value='';paint();
       if(typeof toast==='function')toast('Sent. We\'ll answer here.');pull()})
     .catch(x=>{items=items.filter(i=>i!==temp);paint();
-      err.textContent=x.status===401?'Your sign-in ran out. Sign in again.':x.status===429?'That\'s a lot at once. Give it a few minutes.':x.status===403?'Suggestions are for club leaders.':'We can\'t reach the club server. Check your signal and try again.'})
+      err.textContent=x.status===401?'Your sign-in ran out. Sign in again.':x.status===429?'That\'s a lot at once. Give it a few minutes.':x.status===403?'Sign in with your club account first.':'We can\'t reach the club server. Check your signal and try again.'})
     .finally(()=>{busy=false;go.disabled=!t.value.trim()})}
 
-/* show for leaders only; re-check after sign-in or sign-out, and when the app comes back to the front */
+/* show for every signed-in member; re-check after sign-in or sign-out, and when the app comes back to the front */
 function check(){build();const ok=leader();btn.hidden=!ok;if(!ok){if(box&&!box.hidden)close();items=[];unread=0;badge();return}
   if(Date.now()-lastPull>60000)pull();if(location.hash==='#suggest'&&box.hidden)open()}
 if(typeof window.signedIn==='function'){const orig=window.signedIn;window.signedIn=function(){const r=orig.apply(this,arguments);lastPull=0;setTimeout(check,500);return r}}
