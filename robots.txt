@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /store/admin/
+Disallow: /pay/
+Disallow: /scorecard/
+
+Sitemap: https://raidernationgolfclub.com/sitemap.xml
