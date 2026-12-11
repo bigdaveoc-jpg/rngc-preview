@@ -8,7 +8,7 @@
 (function(){
 const C=()=>window.RNGCCHAPTER;
 const call=(p,b)=>C()?C().club(p,b):Promise.reject(new Error('The club server is not set up.'));
-const api=()=>C()&&C().api?C().api():'https://rngc-club.137.184.188.41.sslip.io';
+const api=()=>C()&&C().api?C().api():'https://raidernationgolfclub.com/api/club';
 const tok=()=>{try{return localStorage.getItem('rngc-auth-token')||''}catch(e){return ''}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=m=>{if(typeof toast==='function')toast(m)};

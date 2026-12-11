@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../errlog.js?v=1"></script>
+<script src="../errlog.js?v=1-api"></script>
 <script src="../clubtheme.js?v=7"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -361,7 +361,7 @@ document.write('<div style="min-height:100vh;display:flex;align-items:center;jus
 <div class="wrap" id="app"></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Team card"></div>
-<script src="../bucks.js?v=club3"></script>
+<script src="../bucks.js?v=club3-api"></script>
 <script src="holes-chimera.js?v=28"></script>
 <script src="hole3d.js?v=2"></script>
 <script src="upload.js?v=2"></script>
@@ -432,7 +432,7 @@ const XEV=(function(){if(CASUAL)return null;
   const LS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
   const back=n=>{const x=new Date(day+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-n);return x.toISOString().slice(0,10)};
-  const API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o.replace(/\/$/,'')}catch(e){}return 'https://rngc-club.137.184.188.41.sslip.io'})();
+  const API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o.replace(/\/$/,'')}catch(e){}return 'https://raidernationgolfclub.com/api/club'})();
   const get=u=>{try{const x=new XMLHttpRequest();x.open('GET',u,false);x.send();return x.status===200?JSON.parse(x.responseText):null}catch(e){return null}};
   let q='';try{q=new URLSearchParams(location.search).get('ev')||''}catch(e){}
   if(!/^[a-z0-9]{2,24}$/.test(q))q='';
@@ -566,7 +566,7 @@ function setSc(who,h,v){const m=myScores();(m[who]||(m[who]={}))[h]=v;if(S.au)de
 /* ===================== SHARED EVENT SCORES (club server, Nov 12 2026) =====================
    Each phone that keeps score sends only the holes that changed; every phone pulls the whole board every 10 seconds.
    Scores always save on the phone first, so no signal on the course loses nothing: they send when signal comes back. */
-const SC_API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o}catch(e){}return 'https://rngc-club.137.184.188.41.sslip.io'})();
+const SC_API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o}catch(e){}return 'https://raidernationgolfclub.com/api/club'})();
 const SYNC=REAL_FIELD&&!CASUAL;
 /* each group names itself (David, Nov 13 2026); the name rides on the group's card from the club server */
 function gNames(){if(CASUAL)return;TEAMS.forEach(t=>{if(t.dflt==null)t.dflt=t.name;const c=REMOTE&&REMOTE[t.id];t.name=(c&&c.name)||t.dflt})}
@@ -1399,12 +1399,12 @@ function tellClub(){try{if(window.parent!==window){window.parent.postMessage({go
 addEventListener('hashchange',tellClub);tellClub();fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=54"></script>
+<script src="tracker.js?v=54-api"></script>
 <script src="weather.js?v=1"></script>
 <script src="balls.js?v=3"></script>
 <script src="bag.js?v=1"></script>
 <script src="holemap.js?v=1"></script>
-<script src="../live.js?v=5"></script>
+<script src="../live.js?v=5-api"></script>
 <script>
 /* quiet updates (../autoupdate.js): not while a sheet is open or a score is still on its way to the club server */
 window.rngcSafe=function(){if(document.querySelector('#sheet.on,#bigh.on'))return false;if(SC_BUSY)return false;try{if(SYNC&&S.team&&scDiff().n)return false}catch(e){return false}return true};

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="errlog.js?v=1"></script>
+<script src="errlog.js?v=1-api"></script>
 <script src="clubtheme.js?v=7"></script>
 <!-- page menus stay invisible on phones until the menu helper has turned long rows into one button: no flash of the old button row on open (Dec 5 2026); shown anyway after 3 s if the helper never loads -->
 <style>@media(max-width:999px){html:not(.pm-on) .views .subchips,html:not(.pm-on) .views .seg[role=tablist]{visibility:hidden}}</style>
@@ -1537,7 +1537,7 @@ function overviewHTML(){
 /* join a chapter (David, Dec 4 2026: "make it super easy for people to sign up and pay"): one form, pick a chapter,
    name + email, pay on the card company's page, and the receipt hands back their own app sign-in link. The old
    "send the president a note" request is still one tap away for people with questions first. */
-const JOIN_API='https://rngc-club.137.184.188.41.sslip.io';
+const JOIN_API='https://raidernationgolfclub.com/api/club';
 const MEM_ID={National:'mem-national',SoCal:'mem-socal',NorCal:'mem-norcal',Nevada:'mem-nevada'};
 const leadFirst=ch=>{const L=LEAD_X[PRES[ch]]||{};return L.first||(L.name||'the president').split(' ')[0]};
 function joinHTML(){
@@ -2740,7 +2740,7 @@ function openGetApp(){
      shows an arrow on the screen pointing at Safari's own button. */
   const oneTap=isIOS()&&!inApp&&!iosOther; /* on for every iPhone/iPad Safari (David, Nov 13: "do it both ways") */
   if(oneTap){openSheet(`<div class="apphead"><img src="assets/app/icon-192.png?v=ross1" alt="" width="56" height="56"><div><h3 style="margin:0">Get the club app</h3><p class="help" style="margin:2px 0 0">Free. No app store.</p></div></div>
-   <a class="btn full" href="https://rngc-club.137.184.188.41.sslip.io/rngc-app.mobileconfig" id="ipInstall"><i class="ph-bold ph-download-simple"></i> Install the app</a>
+   <a class="btn full" href="https://raidernationgolfclub.com/api/club/rngc-app.mobileconfig" id="ipInstall"><i class="ph-bold ph-download-simple"></i> Install the app</a>
    <ol class="appsteps" style="margin-top:14px"><li><span>Tap <b>Allow</b>, then <b>Close</b></span></li><li><span>Within 8 minutes, open the <b>Settings</b> app and tap <b>Profile Downloaded</b> at the top. Not there? Tap <b>General</b>, then <b>VPN &amp; Device Management</b>.</span></li><li><span>Tap <b>Install</b>, type your phone passcode, tap <b>Install</b> again. The RNGC icon is on your home screen.</span></li></ol>
    <div class="a2or"><span>or</span></div>
    <button class="btn ghost full" type="button" id="ipSafari"><i class="ph-bold ph-compass"></i> Add it from Safari</button>
@@ -3396,7 +3396,7 @@ const SI=$('#signin');
 function openSignIn(){SI.hidden=false;$('#siMsg').textContent='';requestAnimationFrame(()=>SI.classList.add('on'))}
 function closeSignIn(){SI.classList.remove('on');setTimeout(()=>{SI.hidden=true},360)}
 /* real sign-in: our own sign-in service on the cloud server holds the member list; the site only holds a sign-in token */
-var AUTH='https://rngc-auth.137.184.188.41.sslip.io',TOKK='rngc-auth-token';
+var AUTH='https://raidernationgolfclub.com/api/auth',TOKK='rngc-auth-token';
 function authTok(){try{return localStorage.getItem(TOKK)||''}catch(e){return ''}}
 function setTok(t){try{t?localStorage.setItem(TOKK,t):localStorage.removeItem(TOKK)}catch(e){}}
 async function authCall(path,body,tok){
@@ -3463,18 +3463,18 @@ $('#siJoin').addEventListener('click',()=>{try{sessionStorage.setItem('rngcGuest
   })();
 syncTop();
 </script>
-<script src="bucks.js?v=club3"></script>
-<script src="terms.js?v=ross3"></script>
-<script src="suggest.js?v=2"></script>
+<script src="bucks.js?v=club3-api"></script>
+<script src="terms.js?v=ross3-api"></script>
+<script src="suggest.js?v=2-api"></script>
 <script src="menus.js?v=8"></script>
-<script src="live.js?v=6"></script>
+<script src="live.js?v=6-api"></script>
 <script src="scorecard/upload.js?v=2"></script>
 <script src="evsetup.js?v=3"></script>
 <script src="pay.js?v=10"></script>
-<script src="chapter.js?v=17"></script>
-<script src="courseedit.js?v=2"></script>
-<script src="feed.js?v=3"></script>
-<script src="photos.js?v=3"></script>
+<script src="chapter.js?v=17-api"></script>
+<script src="courseedit.js?v=2-api"></script>
+<script src="feed.js?v=3-api"></script>
+<script src="photos.js?v=3-api"></script>
 <script src="fantasy.js?v=3"></script>
 <script src="guestpass.js?v=club18"></script>
 <script src="bright.js?v=5"></script>

@@ -1026,7 +1026,7 @@ function trLog(f){const all=G.rounds.slice().sort((a,b)=>b.date-a.date),rs=all.f
 
 /* ---------- live rounds: the scorekeeper shares, buddies follow on their own phones ---------- */
 const TR_LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const TR_RELAY=(()=>{try{const o=TR_LOCAL&&localStorage.getItem('rngc-relay');if(o)return o}catch(e){}return /^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8795':'https://rngc-live.137.184.188.41.sslip.io'})();
+const TR_RELAY=(()=>{try{const o=TR_LOCAL&&localStorage.getItem('rngc-relay');if(o)return o}catch(e){}return /^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8795':'https://raidernationgolfclub.com/api/live'})();
 /* no relay host yet on the public preview: hide sharing there rather than show a button that fails */
 const TR_LIVE_OK=!/example\.invalid/.test(TR_RELAY);
 const trCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
@@ -1034,7 +1034,7 @@ const trCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0
 /* member guest pass (David, Nov 13 2026): a signed-in member hands a playing partner 72 hours of golf with one link or a
    QR on this phone. The link opens the club app with golf only; from a live round it also drops them into the round. */
 const TR_TOK=()=>{try{return localStorage.getItem('rngc-auth-token')||''}catch(e){return ''}};
-const TR_CLUB=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o.replace(/\/$/,'')}catch(e){}return 'https://rngc-club.137.184.188.41.sslip.io'})();
+const TR_CLUB=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o.replace(/\/$/,'')}catch(e){}return 'https://raidernationgolfclub.com/api/club'})();
 function trClub(path,body){return fetch(TR_CLUB+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TR_TOK()},body:JSON.stringify(body||{})})
   .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Could not reach the club server.');return j})}
 const trSite=()=>location.origin+location.pathname.replace(/scorecard\/?[^/]*$/,'');

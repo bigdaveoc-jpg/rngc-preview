@@ -2,7 +2,8 @@
    the signal drops (golf courses). The page always tries the network first, so updates show up right away; falls back to
    the last saved copy when the network fails or takes over 3 seconds. Only this site's own files; sign-in,
    scores, store and maps calls go straight to the network and are never saved here. */
-const CACHE = 'rngc-v2';   /* Dec 9 2026: .json data (course list, cards) also checks the network first, so a new course shows on the next open */
+const CACHE = 'rngc-v2';
+/* Dec 11 2026: the club server now lives at /api/ on this same address; those calls always go straight to the network, never saved. */   /* Dec 9 2026: .json data (course list, cards) also checks the network first, so a new course shows on the next open */
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/assets/app/icon-192.png']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'rngc-photos').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 /* live event alerts (Nov 13 2026): the club server sends big shots, trash talk and "we're live" */
@@ -35,7 +36,7 @@ const keep = (cache, r, res) => {
 };
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname === '/sw.js' || u.pathname.endsWith('.mobileconfig')) return;
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname === '/sw.js' || u.pathname.endsWith('.mobileconfig')) return;
   const tagged = /(^|&)v=/.test(u.search.slice(1)) && /\.(js|css)$/.test(u.pathname);
   const font = /\.woff2$/.test(u.pathname);
   const pic = (!u.search || /(^|&)v=/.test(u.search.slice(1))) && u.pathname.startsWith('/assets/') && /\.(webp|png|jpe?g|svg|gif)$/i.test(u.pathname);

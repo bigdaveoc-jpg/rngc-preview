@@ -90,7 +90,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <div class="veil" id="veil"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <script>
 'use strict';
-const API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o.replace(/\/$/,'')}catch(e){}return 'https://rngc-club.137.184.188.41.sslip.io'})();
+const API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o.replace(/\/$/,'')}catch(e){}return 'https://raidernationgolfclub.com/api/club'})();
 const tok=()=>{try{return localStorage.getItem('rngc-auth-token')||''}catch(e){return ''}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

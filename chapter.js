@@ -7,7 +7,7 @@
    - Event details saved on the club server reach everyone's app when it opens (kept on the phone for no signal).
    The club server checks every rule again (who can post for which chapter, who can edit which event). */
 (function(){
-const CLUB_API='https://rngc-club.137.184.188.41.sslip.io';
+const CLUB_API='https://raidernationgolfclub.com/api/club';
 const api=()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o.replace(/\/$/,'')}catch(e){}return CLUB_API};
 const tok=()=>{try{return localStorage.getItem('rngc-auth-token')||''}catch(e){return ''}};
 const call=(path,body)=>fetch(api()+path,{method:body?'POST':'GET',cache:'no-store',

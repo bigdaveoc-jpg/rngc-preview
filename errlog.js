@@ -5,7 +5,7 @@
 (function () {
   var API = (function () {
     try { var o = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('rngc-club-api'); if (o) return o; } catch (e) {}
-    return 'https://rngc-club.137.184.188.41.sslip.io';
+    return 'https://raidernationgolfclub.com/api/club';
   })();
   var sent = {}, n = 0;
   var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
