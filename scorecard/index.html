@@ -339,6 +339,7 @@ body.bigt #app.wrap{min-height:calc(100dvh / 1.13)}
 .sheet.tight .src{display:none}.sheet.tight .hd{gap:8px}.sheet.tight{max-height:100dvh}body.bigt .sheet{max-height:calc(88dvh / 1.13)}body.bigt .sheet.tight{max-height:calc(100dvh / 1.13)}.sheet.tight .gzoom{display:none}
 .wrap.f1 .qphint,.wrap.f1 #liveCard{display:none}
 .wrap.f1 .hhead{margin:8px 0 4px}.wrap.f1 .entry{margin-top:8px}.wrap.f1 .htop,.wrap.f1 .betl,.wrap.f1 .solol{margin-top:8px}
+.solol.chb.on{border-color:#62c184}.solol.chb.on i{color:#8fd19e}
 .wrap.f2 .prow{padding:6px 0}.wrap.f2 .prow button.pm{height:46px}.wrap.f2 .prow .sc{font-size:38px}.wrap.f2 .hnum{font-size:64px}
 .wrap.f2 .entry{padding:12px 14px}.wrap.f2 .stick{padding-top:8px}
 .wrap.f3 .bar{padding-bottom:6px}.wrap.f3 .betl .betst{display:none}.wrap.f3 .quick{margin-top:8px}.wrap.f3 .quick button{min-height:44px}
@@ -876,7 +877,7 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null}const t=myTea
     <div class="run"><b class="${tot.c}">${tot.txt==='E'?'Even':tot.txt}</b><span>${tot.who?esc(tot.who)+' · ':''}${f.points?'points · ':useNet()?'with handicap · ':''}${tot.thru} played</span><div class="saved" id="saved" style="justify-content:flex-end;margin-top:4px"><i class="ph-bold ph-cloud-check"></i><span>Saved</span></div></div></div>
    ${CLOSED&&!ADMIN?`<div class="card lock"><i class="ph-bold ph-flag-checkered"></i><span>The event is over. Scores are final.</span></div>`:ro&&!(LIVE&&LIVE.follow)?`<div class="card lock"><i class="ph-bold ph-lock-simple"></i><span>${esc(first(PEOPLE()[k].name))} keeps score for your group.</span><button class="btn small" id="takeKeep" style="margin-left:auto;white-space:nowrap">Keep score here</button></div>`:''}
    ${entry}
-   ${holeTop(n)}${typeof wxStrip==='function'?wxStrip(n):''}${typeof ballCard==='function'?ballCard(n):''}${typeof trSoloLine==='function'&&CASUAL&&players(t).length===1?trSoloLine(n):''}${typeof trLiveCard==='function'?trLiveCard(idx_):''}
+   ${holeTop(n)}${typeof wxStrip==='function'?wxStrip(n):''}${typeof ballCard==='function'?ballCard(n):''}${typeof trSoloLine==='function'&&CASUAL&&players(t).length===1?trSoloLine(n):''}${typeof trLiveCard==='function'?trLiveCard(idx_):''}${typeof trBoardCard==='function'?trBoardCard():''}
    ${statCard(n)}
    ${betLine()}${typeof trSoloLine==='function'&&!(CASUAL&&players(t).length===1)?trSoloLine(n):''}
    ${contestCard(n)}
@@ -906,7 +907,7 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null}const t=myTea
   $('#next').onclick=()=>{if(!ro)for(const w of entryWhos())if(mySc(w,n)==null){setSc(w,n,dfl(w,n));(S.au||(S.au={}))[w+':'+n]=1;save()}   /* scrambles too: a par left untouched used to vanish (Fat Friday, Nov 27 2026) */
   location.hash=last?'#/card':'#/hole/'+next};
   const hi=$('#hinfo');if(hi)hi.onclick=()=>window.RNGCHOLEMAP?bigHole(n):openHole(n);holeYardsWire(n);
-  wireSun();wireStat(n);{const lb=$('#liveBtn'),lc=$('#liveCard');if(lb)lb.onclick=trShareLive;if(lc)lc.onclick=trShareLive}
+  wireSun();wireStat(n);{const lb=$('#liveBtn'),lc=$('#liveCard');if(lb)lb.onclick=trShareLive;if(lc)lc.onclick=trShareLive}{const cb=$('#chBoard');if(cb)cb.onclick=trBoardToggle}
   swipe($('#holeSwipe'),()=>next&&(location.hash='#/hole/'+next),()=>prev&&(location.hash='#/hole/'+prev))}
 
 
@@ -1399,7 +1400,7 @@ function tellClub(){try{if(window.parent!==window){window.parent.postMessage({go
 addEventListener('hashchange',tellClub);tellClub();fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=54-api"></script>
+<script src="tracker.js?v=55-api"></script>
 <script src="weather.js?v=1"></script>
 <script src="balls.js?v=3"></script>
 <script src="bag.js?v=1"></script>
