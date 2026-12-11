@@ -151,7 +151,7 @@ function row(p){const sl=slots(p),low=+p.low||0;
     :`<span class="na">Not counting stock</span>${sl.filter(s=>s.vid).map(s=>`<span class="${s.soldOut?'out':s.hidden?'na':''}">${esc(s.name)}${s.soldOut?' sold out':''}</span>`).join('')}`;
   const pr=p.variants&&p.variants.length?(()=>{const ps=p.variants.map(v=>v.price);const lo=Math.min(...ps),hi=Math.max(...ps);return lo===hi?money(lo):money(lo)+' to '+money(hi)})():money(p.price);
   return `<div class="it ${p.hidden||p.archived?'off':''}">${imgOf(p)?`<img src="${esc(imgOf(p))}" alt="" loading="lazy">`:'<div class="noimg">No photo</div>'}
-   <div><b>${esc(p.name)}${p.archived?'<span class="tag ret">Retired</span>':p.hidden?'<span class="tag hid">Hidden</span>':''}${!p.archived&&isOut(p)?'<span class="tag out">Sold out</span>':isLow(p)?'<span class="tag low">Low</span>':''}</b>
+   <div><b>${esc(p.name)}${p.archived?'<span class="tag ret">Retired</span>':p.hidden?'<span class="tag hid">Hidden</span>':''}${!p.archived&&p.over?'<span class="tag hid">Event over, off the store</span>':''}${!p.archived&&isOut(p)?'<span class="tag out">Sold out</span>':isLow(p)?'<span class="tag low">Low</span>':''}</b>
     <div class="meta">${esc(p.group||'Gear')} · ${pr}${p.cost!=null?' · cost '+money(p.cost):''}${p.sku?' · '+esc(p.sku):''}${D.sold[p.id]?' · '+D.sold[p.id]+' sold':''}</div>
     <div class="sz">${sizes}</div></div>
    <div class="acts">${p.archived?`<button class="btn sm ghost" data-flag="${esc(p.id)}" data-k="archived" data-on="0">Restore</button>`
