@@ -351,7 +351,7 @@ body.bigt #app.wrap{min-height:calc(100dvh / 1.13)}
    member's guest link) go in. The TV leaderboard (#/tv) stays open for the screen at the course. Rounds already saved
    on this phone are left alone and come back after sign-in. */
 (function(){
-function ok(){try{if(/^#\/tv(\/|$)/.test(location.hash))return true;if(localStorage.getItem('rngc-auth-token'))return true;
+function ok(){try{if(/^#\/tv(\/|$)/.test(location.hash))return true;if(localStorage.getItem('rngc-auth-token')&&!localStorage.getItem('rngc-dues-out'))return true;   /* lapsed dues lose golf, Dec 11 2026 */
   var gp=JSON.parse(localStorage.getItem('rngc-guest-pass')||'null'),now=Date.now();return !!(gp&&gp.token&&now>=gp.start&&now<gp.exp)}catch(e){return false}}
 /* leaving the TV board, or a pass that ran out, lands on the members-only screen; never in the middle of a hole */
 addEventListener('hashchange',function(){if(!ok()&&!/^#\/(hole|card)/.test(location.hash))location.reload();else if(!ok()&&!window.__wasIn)location.reload()});

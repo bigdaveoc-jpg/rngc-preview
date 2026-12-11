@@ -2817,13 +2817,18 @@ const PUBLIC_TABS=['home'];   /* golf and courses are members only (David, Dec 3
    pass is open (David, Nov 26 2026: "any qr code that is scanned tomorrow need to have full access"). The forum, members and
    settings stay members only: they hold members' names, messages and accounts. */
 const GUEST_TABS=['golf','courses','events','games'];
-const locked=t=>!PUBLIC_TABS.includes(t)&&!authTok()&&!(GUEST_TABS.includes(t)&&window.RNGCPASS&&RNGCPASS.active()&&!(t==='games'&&RNGCPASS.guestClub&&RNGCPASS.guestClub()));   /* a partner club's guests (Legends, Fat Friday) get golf and events, no Raiders football */
+const locked=t=>golfLapsed(t)||!PUBLIC_TABS.includes(t)&&!authTok()&&!(GUEST_TABS.includes(t)&&window.RNGCPASS&&RNGCPASS.active()&&!(t==='games'&&RNGCPASS.guestClub&&RNGCPASS.guestClub()));   /* a partner club's guests (Legends, Fat Friday) get golf and events, no Raiders football */
+/* lapsed dues lose golf (David, Dec 11 2026: yes). Only a dues date in the past counts; no date on file, club admins and
+   chapter presidents keep golf. An open event QR or guest pass still lets them play that event. */
+const duesOut=()=>{const m=S.authMe;if(!authTok()||!m||!m.dues_to||m.role==='admin'||(m.leads&&m.leads.length))return false;return new Date(m.dues_to+'T23:59:59')<Date.now()};
+const golfLapsed=t=>(t==='golf'||t==='courses')&&duesOut()&&!(window.RNGCPASS&&RNGCPASS.active());
 const GATE_N={events:'Club events',golf:'Golf',games:'Raiders games',courses:'Courses',forum:'The forum',members:'The member area',settings:'Settings'};
 let gateOn=false;
 function showGate(t){
   gateOn=true;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-gate'));
   $('#fab').classList.remove('on');
+  if(golfLapsed(t)){$('#v-gate').innerHTML=`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Renew to keep golfing</h3><p>Your club dues ran out on ${esc(pfD(S.authMe.dues_to))}. Golf and courses come back as soon as you renew. Everything else in the club app still works.</p><div class="acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Renew membership</button></div></div>`;$('#v-gate').scrollTop=0;renderSubnav();return}
   $('#v-gate').innerHTML=`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Members only</h3><p>${esc(GATE_N[t]||'This page')} opens for club members. Sign in with the email on your membership to see events, golf, games, courses and the member area.</p><div class="acts"><button class="btn" data-signin><i class="ph-bold ph-sign-in"></i> Sign in</button><button class="btn ghost" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Become a member</button></div></div>`;
   $('#v-gate').scrollTop=0;renderSubnav();
 }
@@ -3401,10 +3406,11 @@ async function authCall(path,body,tok){
   return j}
 function applyMe(me){
   S.member=true;S.demo=false;S.tour=-1;S.name=(me.name||'').slice(0,24);S.role=me.role;S.realRole=me.role;S.authMe=me;
+  try{if(duesOut())localStorage.setItem('rngc-dues-out',me.dues_to);else localStorage.removeItem('rngc-dues-out')}catch(e){}   /* the scorecard page reads it */
   S.cfg.my.chapter=PLANS.some(p=>p.chapter===me.chapter)?me.chapter:'National';if(me.ghin)S.cfg.my.ghin=me.ghin;
   cfgSave();save()}
 function signedIn(res){setTok(res.token);MSG.items=null;MSG.perm=null;MSG.sent=null;DIR.items=null;applyMe(res.me);closeSignIn();renderAll();syncTop();toast('Signed in as '+res.me.name.split(' ')[0]);loadInbox(true)}
-async function signOutReal(){const t=authTok();setTok('');try{['rngc-store-buyer','rngc-evinfo','rngc-shop-want'].forEach(k=>localStorage.removeItem(k))}catch(e){}   /* shared phones: drop saved buyer and event details on sign-out */
+async function signOutReal(){const t=authTok();setTok('');try{['rngc-store-buyer','rngc-evinfo','rngc-shop-want','rngc-dues-out'].forEach(k=>localStorage.removeItem(k))}catch(e){}   /* shared phones: drop saved buyer and event details on sign-out */
   MSG.items=null;MSG.perm=null;MSG.sent=null;MSG.unread=0;DIR.items=null;S.authMe=null;S.realRole=null;if(t){try{await authCall('/auth/logout',{},t)}catch(e){}}}
 $('#siForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#siMsg'),b=e.target.querySelector('button[type=submit]');
   const email=$('#siEmail').value.trim(),password=$('#siPass').value;if(!email||!password){m.textContent='Enter your email and password.';return}
