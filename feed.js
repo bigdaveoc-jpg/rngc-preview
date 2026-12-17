@@ -26,7 +26,7 @@ const OPEN=new Set(),DRAFT={};
 const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';
   if(s<604800)return Math.floor(s/86400)+'d';return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const av=x=>typeof avOf==='function'?avOf({name:x.name,pid:x.pid,photo:x.photo}):`<span class="av">${esc((x.name||'?')[0])}</span>`;
-const evName=ev=>{if(!ev)return 'the club album';const e=(typeof EVENTS!=='undefined'?EVENTS:[]).find(x=>x.id===ev);return e?e.name:'a club event'};
+const evName=ev=>{if(!ev)return 'the club album';if(ev==='clubhouse')return 'Clubhouse';const e=(typeof EVENTS!=='undefined'?EVENTS:[]).find(x=>x.id===ev);return e?e.name:'a club event'};
 const onPage=()=>typeof S!=='undefined'&&S.tab==='home'&&S.hpage==='feed';
 const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('.fd')&&/INPUT|TEXTAREA/.test(a.tagName))};
 

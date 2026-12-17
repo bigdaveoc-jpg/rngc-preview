@@ -336,7 +336,7 @@ function trMe(){const my=trMine(),full=my.filter(x=>x.p.holes===18&&x.p.par>=66)
   document.querySelectorAll('[data-sgb]').forEach(b=>b.onclick=()=>{(G.pref||(G.pref={})).sgb=b.dataset.sgb;gsave();const y=scrollY;trMe();scrollTo(0,y)});
   const ge=$('#goalEd');if(ge)ge.onclick=()=>{G.me.goal=null;gsave();trMe()};
   const ue=$('#useEst');if(ue)ue.onclick=()=>{trSetMe(G.me.name,est.v);trMe()};
-  document.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{if(confirm('Throw out this round? Its scores are deleted.')){delete G.live[b.dataset.drop];try{localStorage.removeItem('rngc-scorecard-v2:'+b.dataset.drop)}catch(e){}gsave();trMe()}});
+  document.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{if(confirm('Throw out this round? Its scores are deleted.')){delete G.live[b.dataset.drop];if(trRoundState(b.dataset.drop).board&&TR_TOK())trClub('/clubhouse/off',{rid:b.dataset.drop}).catch(()=>{});try{localStorage.removeItem('rngc-scorecard-v2:'+b.dataset.drop)}catch(e){}gsave();trMe()}});
   const cd=$('#clearDemo');if(cd)cd.onclick=()=>{if(confirm('Clear the sample rounds and the sample group? Your own rounds stay.')){G.rounds=G.rounds.filter(r=>!r.demo);G.groups=G.groups.filter(g=>!g.demo);gsave();trMe()}}}
 
 /* plain verdicts: an average of rounds normally runs about 3 over the handicap, a single round anywhere from -2 to +6 */
@@ -976,7 +976,7 @@ function finishRound(){const t=myTeam(),miss=order(t.start).filter(h=>!holeDone(
   G.rounds.unshift(sm);delete G.live[RID];
   /* Raider Bucks: side-bet result and the round bonus go to the wallet once (keyed by round) */
   if(window.RNGCBUCKS&&!live.follow){const v=Math.round(led.me||0);if(sm.cur==='rb'&&v)RNGCBUCKS.bet(sm.id,v,sm.cname||'round');RNGCBUCKS.earn('round',sm.id)}
-  const me=sm.players.find(p=>p.id==='me');if(me&&me.hcp!==G.me.hcp&&!live.follow)trSetMe(G.me.name,me.hcp);const fin=S.share&&!live.follow?trLivePush(true):null;
+  const me=sm.players.find(p=>p.id==='me');if(me&&me.hcp!==G.me.hcp&&!live.follow)trSetMe(G.me.name,me.hcp);const fin=S.share&&!live.follow?trLivePush(true):null;if(S.board&&!live.follow)trBoardPush(true);
   if(live.group){const g=G.groups.find(x=>x.id===live.group);if(g)for(const p of m.players){const gm=g.members.find(x=>x.id===p.id);if(gm)gm.hcp=p.hcp}}
   gsave();try{localStorage.removeItem(KEY)}catch(e){}
   const go=()=>{location.href='./#/round/'+sm.id};if(fin){Promise.race([fin,new Promise(r=>setTimeout(r,2500))]).then(go)}else go()}
@@ -1063,6 +1063,26 @@ function trLivePush(now){if(!CASUAL||!S.share||LIVE.follow)return;clearTimeout(t
     return fetch(TR_RELAY+'/live/'+S.share,{method:'PUT',headers:{'Content-Type':'application/json'},body,keepalive:body.length<60000}).catch(()=>{})};
   if(now)return go();trPushT=setTimeout(go,400)}
 if(CASUAL&&!LIVE.follow){const _sv=save;save=function(){_sv();trLivePush()}}
+/* Clubhouse board (David, Dec 11 2026): a signed-in member can show their casual round on Home's Clubhouse board.
+   Off until they switch it on; the app remembers their last choice for the next round. Only their own strokes, the
+   course and its pars go to the club server; guests' and buddies' scores never leave the phone. */
+const trBoardOk=()=>CASUAL&&!LIVE.follow&&!!TR_TOK();
+if(trBoardOk()&&S.board===undefined&&G.pref&&G.pref.chBoard){S.board=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let trBoardT=null;
+function trBoardHoles(){const f=F().entry,row=(S.scores['g|'+f]||{})[f==='team'?'team':'me']||{},out={};
+  for(const[h,v]of Object.entries(row))if(Number.isInteger(v)&&v>=1&&v<=15)out[h]=v;return out}
+function trBoardPush(done){if(!trBoardOk()||!S.board)return;clearTimeout(trBoardT);const c=COURSES[LIVE.course]||{};
+  const go=()=>trClub('/clubhouse/round',{rid:RID,course:c.name||'A course',par:c.par,holes:trBoardHoles(),done:!!done}).catch(()=>{});
+  if(done)return go();trBoardT=setTimeout(go,1200)}
+if(CASUAL&&!LIVE.follow){const _sv2=save;save=function(){_sv2();trBoardPush()}}
+if(trBoardOk()&&S.board)setTimeout(()=>trBoardPush(false),1500);   /* back on the board when the round is opened again */
+function trBoardCard(){if(!trBoardOk())return'';
+  return S.board?`<button class="card solol chb on" id="chBoard" aria-pressed="true"><i class="ph-fill ph-broadcast"></i><span><b>On the Clubhouse board.</b> Members see your course, hole and score on Home. Tap to turn off.</span></button>`
+    :`<button class="card solol chb" id="chBoard" aria-pressed="false"><i class="ph-bold ph-users-three"></i><span><b>Show me on the Clubhouse board.</b> Members see your course, hole and score to par on Home while you play. Only your own score.</span></button>`}
+function trBoardToggle(){if(!trBoardOk())return;S.board=!S.board;(G.pref||(G.pref={})).chBoard=S.board;gsave();
+  if(S.board)trClub('/clubhouse/on',{rid:RID}).catch(()=>{}).then(()=>trBoardPush(false));
+  else{clearTimeout(trBoardT);trClub('/clubhouse/off',{rid:RID}).catch(()=>{})}
+  save();route()}
 const liveBtn=()=>!TR_LIVE_OK?'':`<button class="ib" id="liveBtn" aria-label="${S.share?'Live round, code '+S.share:'Share this round live'}" title="Share live"><i class="ph-${S.share?'fill':'bold'} ph-broadcast"></i><span>${S.share?'Live':'Share'}</span></button>`;
 function trLiveCard(i){if(!CASUAL)return'';
   if(LIVE.follow)return `<div class="card solol"><i class="ph-fill ph-broadcast"></i><span><b>Live from ${esc(first(LIVE.host||'the scorekeeper'))}'s phone.</b> ${esc(first(LIVE.host||'They'))} keeps score; your card, the standings and the bets update every few seconds.</span></div>`;
