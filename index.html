@@ -97,7 +97,9 @@ h2.sec{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .stack{display:grid;gap:10px}
-.rise > *{animation:rise .5s var(--ease) both}
+/* Dec 17 2026 (David: the site flashed a bunch of times on refresh in Chrome): the page rebuilds itself several times
+   as data comes in, and every rebuild replayed this fade-in. Now it only plays for a moment after you switch tabs. */
+html.rise-go .rise > *{animation:rise .5s var(--ease) both}
 .rise > *:nth-child(2){animation-delay:.05s}.rise > *:nth-child(3){animation-delay:.1s}.rise > *:nth-child(4){animation-delay:.15s}.rise > *:nth-child(n+5){animation-delay:.2s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
@@ -908,7 +910,7 @@ a.sponcard:hover{border-color:var(--silver-2)}a.sponcard:active{transform:scale(
    background, so the blur showed nothing: cards keep the glass look without it, and a page change is one quick fade. */
 @media (max-width:999px){
   .card{-webkit-backdrop-filter:none;backdrop-filter:none}
-  .rise > *{animation:none}
+  .rise > *,html.rise-go .rise > *{animation:none}
   .view,.view.on{transform:none;transition:opacity .18s ease,visibility 0s .18s}
   .view.on{transition:opacity .18s ease}
 }
@@ -2835,7 +2837,10 @@ function showGate(t){
   $('#v-gate').scrollTop=0;renderSubnav();
 }
 function setTab(t){
+  const riseFrom=S.tab;
   S.tab=t;
+  if(window.riseReady&&riseFrom!==t){const h=document.documentElement;h.classList.add('rise-go');clearTimeout(window.riseT);window.riseT=setTimeout(()=>h.classList.remove('rise-go'),800)}
+  window.riseReady=true;
   const lit=t==='courses'?'golf':t;   /* Courses lives under Golf (David, Nov 12) */
   document.querySelectorAll('.tab[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===lit));
   if(t!=='golf')document.body.classList.remove('golffull');
