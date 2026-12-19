@@ -1455,7 +1455,7 @@ const initials=n=>esc(String(n||'').split(/\s+/).map(w=>w[0]||'').join('').slice
 /* links from the club server: only web, mail and phone links, never script links (security review, Nov 13) */
 const safeUrl=u=>{u=String(u||'').trim();return (/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^(https?|mailto|tel):/i.test(u))||/^\/\//.test(u)?'#':esc(u)};
 const fmtDate=d=>{const x=new Date(d+'T12:00:00');return{m:x.toLocaleString('en',{month:'short'}),d:x.getDate(),dow:x.toLocaleString('en',{weekday:'short'}),mon:x.toLocaleString('en',{month:'long',year:'numeric'})}};
-const daysTo=d=>Math.max(0,Math.ceil((new Date(d+'T12:00:00')-new Date())/864e5));
+const daysTo=d=>{const t=new Date();t.setHours(0,0,0,0);return Math.max(0,Math.round((new Date(d+'T00:00:00')-t)/864e5))};   /* calendar days, so event day reads Today (Dec 19 2026 fix) */
 const isPast=d=>new Date(d+'T23:59:59')<new Date();
 const inChapter=c=>S.chapter==='All'||c===S.chapter;
 const allThreads=()=>[...S.threads,...SEED_THREADS];
