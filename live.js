@@ -96,6 +96,7 @@ function bannerInner(){if(!isLive())return '';const e=L.ev,signed=!!tok(),pr=pre
     <button type="button" data-rl="details"><i class="ph-bold ph-info"></i> Event details</button>
     ${signed&&L.talkOn?'<button type="button" data-rl="talk"><i class="ph-bold ph-megaphone"></i> Trash Talk</button>':''}
     <button type="button" data-rl="alerts" class="${pr.on?'on':''}"><i class="ph-bold ph-bell${pr.on?'-ringing':''}"></i> ${pr.on?'Alerts on':'Get alerts'}</button></div>
+   ${!ROOT&&typeof window.passLiveBox==='function'?window.passLiveBox(e.id):''}
    ${L.feed.length?`<ul class="rl-feed" aria-live="polite">${L.feed.slice(0,3).map(f=>`<li><b>${esc(f.title)}</b><span>${esc(f.body)}</span><small>${ago(f.at)}</small></li>`).join('')}</ul>`:''}</div>`}
 const banner=()=>`<div class="rl-banner" id="rlBanner">${bannerInner()}</div>`;
 
