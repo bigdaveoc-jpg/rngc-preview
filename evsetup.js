@@ -106,7 +106,7 @@ const PANE={
      <div style="min-width:0"><input class="es-tname" data-estn="${i}" maxlength="24" value="${esc(nameOf(g))}" placeholder="Team name, optional" aria-label="Team name">
      <div class="es-ps">${g.players.map((p,j)=>chip(i,j,p)).join('')}${g.players.length<6?`<button type="button" class="es-p add" data-esadd="${i}">+ Player</button>`:''}
      ${g.players.length?'':`<button type="button" class="es-p add" data-esrm="${i}">Remove group</button>`}</div></div></div>`).join('')}</div>
-   ${t.length?`<div class="es-pf"><button type="button" class="linkbtn" data-esaddg>Add a group</button><button type="button" class="linkbtn" data-esnew>Upload a new sheet</button><button type="button" class="linkbtn danger" data-esclear>Clear all</button></div><div id="esClearQ" class="es-pb" hidden></div>`:''}`},
+   <div class="es-pf"><button type="button" class="linkbtn" data-esaddg>${t.length?'Add a group':'Or add a group by hand'}</button>${t.length?`<button type="button" class="linkbtn" data-esnew>Upload a new sheet</button><button type="button" class="linkbtn danger" data-esclear>Clear all</button>`:''}</div>${t.length?'<div id="esClearQ" class="es-pb" hidden></div>':''}`},
  game(e){if(!e.course)return `<div class="es-pb"><p class="meta">Pick the course in Details first. It's saved with the event for the live scorecard.</p><button type="button" class="btn full sq" data-est="details" style="width:100%;margin-top:10px">Pick the course</button></div>`;
   const c=F().cfg||{},pr=PARS[e.course]||[],ctp=c.ctp||[],ld=c.ld||0;
   if(!PARS[e.course])pars(e.course).then(()=>{if(ST&&ST.tile==='game')draw()});
@@ -274,7 +274,7 @@ document.addEventListener('input',ev=>{const t=ev.target,box=document.getElement
       s.innerHTML=hit.length?`<div class="es-sug">${hit.map(c=>`<button type="button" data-escourse="${esc(c.id)}">${esc(c.name)} <span class="meta">· ${esc(c.city)}${c.st?', '+esc(c.st):''}</span></button>`).join('')}</div>`:'<p class="meta">Not on our course list. It still saves as the place.</p>'}).catch(()=>{s.innerHTML=''})}});
 document.addEventListener('keydown',ev=>{const t=ev.target;if(!t.dataset||t.dataset.esnewp==null||ev.key!=='Enter')return;ev.preventDefault();addPlayer(t)});
 document.addEventListener('focusout',ev=>{const t=ev.target;if(t.dataset&&t.dataset.esnewp!=null&&t.value.trim())addPlayer(t)});
-function addPlayer(t){const v=t.value.replace(/[<>"`\\]/g,'').trim().slice(0,40),k=t.dataset.esnewp;t.dataset.esnewp='';if(!v){draw();return}
+function addPlayer(t){const v=t.value.replace(/[<>"`\\]/g,'').trim().slice(0,40),k=t.dataset.esnewp;delete t.dataset.esnewp;if(!v){draw();return}
   const p={id:mkId(),name:v};if(k==='b')benchOf().push(p);else{const g=teamsOf()[+k];if(!g||g.players.length>=6){say('That group is full: 6 players at most.');draw();return}g.players.push(p)}
   draw();saveField().catch(()=>{})}
 document.addEventListener('change',ev=>{const t=ev.target,box=document.getElementById('es');if(!box||!box.contains(t)||!ST)return;
