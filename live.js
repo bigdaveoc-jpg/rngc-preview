@@ -197,5 +197,5 @@ if(ROOT){const f=document.createElement('button');f.id='rlTalkFab';f.type='butto
 
 poll();setInterval(()=>{if(!document.hidden)poll()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-L.at>10000)poll()});
-window.RNGCLIVE={banner,card,isLive,poll,alertSheet,talkSheet};
+window.RNGCLIVE={banner,card,isLive,poll,alertSheet,talkSheet,ev:()=>isLive()?L.ev:null};
 })();

@@ -29,10 +29,18 @@ function rerender(){try{if(typeof renderHome!=='function'||!onHome()||typing())r
 function load(){if(!tok()||BUSY)return Promise.resolve();BUSY=true;LAST=Date.now();
   return call('/clubhouse').then(j=>{B=j;ERR=''}).catch(x=>{ERR=errMsg(x)}).finally(()=>{BUSY=false;rerender()})}
 
+/* today's live club event sits at the top of Out now (David, Dec 19 2026: "Can today also show in the clubhouse?") */
+const liveEv=()=>{try{return window.RNGCLIVE&&RNGCLIVE.ev&&RNGCLIVE.ev()}catch(e){return null}};
+const evLink=e=>(location.pathname.startsWith('/scorecard')?'../':'')+'scorecard/'+(e.id!=='nov14'?'?ev='+encodeURIComponent(e.id):'')+'#/board';
+const EVG={};let LVCHK=0;
+function evLoad(){const e=liveEv();if(!e||EVG[e.id]!==undefined)return;EVG[e.id]=null;
+  call('/event/board',{ev:e.id}).then(j=>{const t=(j.field&&j.field.teams)||[];EVG[e.id]={groups:t.length,players:t.reduce((a,x)=>a+(x.players||[]).length,0)};rerender()}).catch(()=>{delete EVG[e.id]})}
+function evRow(){const e=liveEv();if(!e)return '';const g=EVG[e.id];
+  return `<a class="chrow chev" href="${evLink(e)}"><span class="chico ev">LIVE</span><div class="chw"><b>${esc(e.name)}</b><span>${esc(e.where||'')}${g?' · '+g.groups+' groups, '+g.players+' players':''}</span></div><small class="chat">Leaderboard</small></a>`}
 function outHTML(){const L=B.out||[];
-  return (L.length?L.map(p=>`<div class="chrow">${av(p)}<div class="chw"><b>${esc(p.name)}${p.mine?' <small>(you)</small>':''}</b><span>${esc(p.course)} · ${p.thru?'Hole '+p.hole:'Teeing off'}</span></div>
+  return evRow()+(L.length?L.map(p=>`<div class="chrow">${av(p)}<div class="chw"><b>${esc(p.name)}${p.mine?' <small>(you)</small>':''}</b><span>${esc(p.course)} · ${p.thru?'Hole '+p.hole:'Teeing off'}</span></div>
     <div class="chsc"><b class="${p.toPar<0?'under':''}">${p.thru?rel(p.toPar):'-'}</b><small>thru ${p.thru}</small></div></div>`).join('')
-    :`<p class="chnone">Nobody's on the board right now. Start a round and switch on Clubhouse board to be the first.</p>`)+
+    :(liveEv()?'':`<p class="chnone">Nobody's on the board right now. Start a round and switch on Clubhouse board to be the first.</p>`))+
    `<div class="chacts"><button class="btn" data-chstart><i class="ph-bold ph-golf"></i> Start a round</button></div>`}
 function todayHTML(){const L=B.today||[];
   return L.length?L.map(x=>x.t==='done'
@@ -50,11 +58,11 @@ function gamesHTML(){const L=B.games||[];
    `<div class="chacts"><button class="btn ghost" data-chpost><i class="ph-bold ph-plus"></i> Post a tee time</button></div>`}
 
 function peek(){if(!tok())return '';if(!BUSY&&(!B||Date.now()-LAST>60000))setTimeout(load,0);
-  const n=B?(B.out||[]).length:0;
+  const n=B?(B.out||[]).length:0,lv=liveEv();if(lv)evLoad();else if(!LVCHK){LVCHK=1;[3000,8000].forEach(t=>setTimeout(()=>{if(liveEv())rerender()},t))}
   const tabs=[['out','Out now'],['today','Today'],['game','Need a game']].map(([k,l])=>`<button role="tab" aria-selected="${TAB===k}" class="${TAB===k?'on':''}" data-chtab="${k}">${l}</button>`).join('');
   const body=!B?(ERR?`<p class="chnone">${esc(ERR)}</p>`:`<p class="chnone">Loading the board...</p>`):TAB==='today'?todayHTML():TAB==='game'?gamesHTML():outHTML();
   return `<section class="ch" aria-label="Clubhouse"><div class="chtop"><span class="chtag">CLUBHOUSE</span>
-    <span class="chlive">${n?`<i></i>${n} out now`:'Nobody out yet'}</span></div>
+    <span class="chlive">${lv?`<i></i>Event live${n?' · '+n+' out now':''}`:n?`<i></i>${n} out now`:'Nobody out yet'}</span></div>
     <div class="chtabs" role="tablist" aria-label="Clubhouse views">${tabs}</div><div class="chbody">${body}</div></section>`}
 
 function openPost(){if(!tok()){say('Sign in to post a tee time.');return}
@@ -102,6 +110,7 @@ const css=`.ch{margin:18px 0 6px;border:1px solid var(--line);background:var(--p
 .ch .chsc b.under{color:var(--ok,#8fd19e)}.ch .chsc small,.ch .chat{font-size:12px;color:var(--muted)}
 .ch .chico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font:800 13px 'Barlow Condensed',sans-serif;background:var(--silver,#d5dae1);color:#0a0b0d}
 .ch .chico.eagle,.ch .chico.albatross,.ch .chico.ace{background:var(--ok,#8fd19e)}
+.ch .chico.ev{background:#C8161F;color:#fff}.ch a.chev{color:inherit;text-decoration:none}
 .ch .chnone{margin:0;padding:14px;color:var(--muted);font-size:14px}
 .ch .chacts{display:flex;gap:8px;padding:12px 14px;flex-wrap:wrap}.ch .chacts .btn{flex:1;border-radius:0;min-height:44px}
 .ch .chacts .btn.small{flex:none}
