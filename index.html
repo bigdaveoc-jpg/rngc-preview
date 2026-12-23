@@ -1269,7 +1269,7 @@ const EVENTS=[
  {id:'oct3',name:'RNGC vs The Red Kingdom Golf Club',date:'2026-10-03',where:'Chimera Golf Club, Henderson NV',chapter:'Nevada',price:'$160 per player',course:'chimera',
   note:'4-man scramble with playoffs, 8:00 am shotgun start. Raiders and Chiefs fans welcome.',
   url:SHOP+'saturday-october-3rd-2026-chimera-golf-club-in-henderson-nevada/',img:UP+'2026/08/10.3.26-CHIMERA-777x1024.jpg'},
- {id:'rc27',name:'Raider Cup 2027',date:'2027-05-28',where:'Monterey Bay. Carmel Valley Ranch, Poppy Hills (Pebble Beach, CA), Bayonet Black Horse',chapter:'National',price:'$975 per hacker',course:'monterey',spots:'Only 2 of 24 spots left',
+ {id:'rc27',name:'Raider Cup 2027',date:'2027-05-28',where:'Monterey Bay. Carmel Valley Ranch, Poppy Hills (Pebble Beach, CA), Bayonet Black Horse',chapter:'National',price:'$975 per hacker',course:'monterey',spots:'32 players',
   note:'May 28th-30th. Includes 4 rounds, 3 polos, hat and prizes.',url:'',img:'assets/flyers/raider-cup-2027.jpg'},
  {id:'rc26',name:'Raider Cup 2026',date:'2026-05-22',where:'St. George, UT. Copper Rock, Coral Canyon, Sand Hollow, Sky Mountain',chapter:'National',price:'May 22-24',course:'stgeorge',
   note:'The club\'s signature trip, powered by Woodson Bourbon Whiskey.',url:'/pay/?i=raider-cup/',img:UP+'2026/06/RC-2026-FLYER-3-819x1024.jpg'}
@@ -1281,7 +1281,7 @@ const SCORECARD_EVENTS=['nov14'];   /* events with the event-day scorecard (scor
 const scUrl=(id,h)=>'scorecard/'+(id&&id!=='nov14'?'?ev='+encodeURIComponent(id):'')+'#/'+h;   /* the scorecard opens on that event */
 const ptToday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
 const NEWS=[
- {id:'n0',tag:'Raider Cup 2027',title:'Raider Cup 2027 heads to Monterey Bay',meta:'May 28-30 - only 2 of 24 spots left',img:'assets/flyers/raider-cup-2027.jpg',th:'assets/flyers/raider-cup-2027-th.webp',body:'Carmel Valley Ranch, Poppy Hills in Pebble Beach and Bayonet Black Horse. $975 per hacker includes 4 rounds, 3 polos, a hat and prizes. Only 2 of 24 spots left.'},
+ {id:'n0',tag:'Raider Cup 2027',title:'Raider Cup 2027 heads to Monterey Bay',meta:'May 28-30 - 32 players',img:'assets/flyers/raider-cup-2027.jpg',th:'assets/flyers/raider-cup-2027-th.webp',body:'Carmel Valley Ranch, Poppy Hills in Pebble Beach and Bayonet Black Horse. $975 per hacker includes 4 rounds, 3 polos, a hat and prizes. 32 players, captained by Hall of Famers Mike Haynes and Mervyn Fernandez.'},
  {id:'n1',tag:'Next event',title:'Chimera showdown vs the 12th Man',meta:'Nov 14 - Henderson NV',img:UP+'2026/09/CHIMERA-11.14.26-1-819x1024.jpg',th:UP+'2026/09/CHIMERA-11.14.26-1-819x1024-th.webp',body:'Raiders fans and Seahawks fans meet in a 4-man scramble with playoffs. 8:00 am shotgun start at Chimera Golf Club. $175 per player, $700 per foursome. Includes golf, cart, giveaways, prizes for the top 2 teams and a taco bar after party.'},
  {id:'n2',tag:'Membership',title:'Official handicap, laser bag tag',meta:'Every chapter',img:UP+'2026/06/ROSS-SC-BT-953x1024.webp',th:UP+'2026/06/ROSS-SC-BT-953x1024-th.webp',body:'Chapter members get an official GHIN handicap, a custom laser bag tag, and exclusive access to events and tournaments. Chapter dues are $125 per year. National membership is $75.'},
  {id:'n3',tag:'Media',title:'Interviews with Raiders alumni',meta:'On YouTube',img:UP+'2026/06/YT-BANNER-1024x576.jpg',th:UP+'2026/06/YT-BANNER-1024x576-th.webp',body:'Interviews with Raiders alumni, celebrities and fans, plus golf tips and breaking news. Find the channel from the links at the bottom of the home page.'}
@@ -1738,7 +1738,7 @@ function renderEvents(){
   const up=list.filter(e=>!isPast(e.date)).sort((a,b)=>a.date<b.date?-1:1),past=list.filter(e=>isPast(e.date)).sort((a,b)=>a.date<b.date?1:-1);
   if(pg==='cup'){const rc=EVENTS.find(e=>e.id==='rc27'),old=EVENTS.find(e=>e.id==='rc26'),going=!!S.rsvp.rc27;
     v.innerHTML=subChips('events')+pageHead('Raider Cup','The club\'s signature trip. 2027 heads to Monterey Bay.')+`<div class="cupgrid rise">
-     <div><img class="cupflyer" src="${esc(rc.img)}" alt="Raider Cup 2027 flyer: May 28th to 30th, Monterey Bay, $975 per hacker, only 2 of 24 spots left" loading="lazy">${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(rc)?`<button class="btn small ghost sq" data-evpic="rc27" style="margin-top:8px"><i class="ph-bold ph-image"></i> Change picture</button>`:''}</div>
+     <div><img class="cupflyer" src="${esc(rc.img)}" alt="Raider Cup 2027 flyer: May 28th to 30th, Monterey Bay, captains Mike Haynes and Mervyn Fernandez, $975 per hacker" loading="lazy">${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(rc)?`<button class="btn small ghost sq" data-evpic="rc27" style="margin-top:8px"><i class="ph-bold ph-image"></i> Change picture</button>`:''}</div>
      <div class="stack">
       <div class="card"><div class="row"><span class="pill">2027</span><span class="pill hot">${esc(rc.spots)}</span></div><h3 class="cardh">May 28th-30th, Monterey Bay</h3>
        <p class="meta">Carmel Valley Ranch, Poppy Hills (Pebble Beach, CA) and Bayonet Black Horse.</p>
