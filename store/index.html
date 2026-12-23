@@ -87,9 +87,24 @@ function home(){const groups=[...new Set(CAT.map(p=>p.group))];
     <div class="ph"><img class="${p.group==='Events'?'top':''}" src="${esc(p.img)}" alt="" loading="lazy"></div>
     <div class="in"><b>${esc(p.name)}</b><div class="pr">${priceOf(p)}</div></div></a>`).join('')}</div>`).join('')}
 
+function zellePage(p){
+  $('#app').innerHTML=`<a class="back" href="#/">&larr; All items</a><div class="detail">
+   <div class="ph"><img src="${esc(p.img)}" alt=""></div>
+   <div class="card pane"><h1>${esc(p.name)}</h1><div class="big">${priceOf(p)}</div><p class="muted" style="margin:0">${esc(p.blurb||'')}</p>
+    <h2 style="margin:18px 0 6px">Pay with Zelle</h2><div id="zel"><p class="muted">Loading the Zelle code...</p></div></div></div>`;
+  api('/events/info').then(j=>{const it=Object.entries(j.items||{}).find(([k,f])=>f&&String(f.url||'').endsWith('/p/'+p.id));
+    const f=it&&it[1],ev=it&&it[0];
+    $('#zel').innerHTML=f&&f.zelle?`<img src="${esc(API+'/event/img?ev='+encodeURIComponent(ev)+'&k=zelle&v='+f.zelle)}" alt="Zelle QR code to pay for ${esc(p.name)}" style="display:block;width:100%;max-width:300px;background:#fff;border-radius:6px;padding:10px">
+      ${f.zelle_note?`<p style="margin:10px 0 0;font-weight:600">${esc(f.zelle_note)}</p>`:''}
+      <ol class="muted" style="margin:10px 0 0;padding-left:20px"><li>Open Zelle in your bank's app.</li><li>Tap the QR code button and scan this code.</li><li>Put your name and the event in the memo.</li></ol>
+      <p class="muted" style="font-size:14px">On this same phone? Press and hold the code, save it to your photos, then pick it from your photos in Zelle.</p>`
+     :`<p>Pay for this event with Zelle. The code is on the event in the <a href="/#events">club app</a>.</p>`}).catch(()=>{$('#zel').innerHTML=`<p>Pay for this event with Zelle. The code is on the event in the <a href="/#events">club app</a>.</p>`})}
 let PICK={};
 function product(id){const p=CAT.find(x=>x.id===id);if(!p){$('#app').innerHTML='<p>That item isn\'t in the store. <a href="#/">See everything</a></p>';return}
   PICK={id:p.id,variant:null,qty:1};
+  /* Events are Zelle only (David, Dec 23 2026: "take down the credit card payment option for events, zelle only").
+     The ticket page shows the event's Zelle QR from Event setup in place of the card form. */
+  if(p.group==='Events'){zellePage(p);return}
   const shipForm=p.ship&&ASKSHIP;
   let saved={};try{saved=JSON.parse(localStorage.getItem('rngc-store-buyer')||'{}')}catch(e){}
   $('#app').innerHTML=`<a class="back" href="#/">&larr; All items</a><div class="detail">
