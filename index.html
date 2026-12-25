@@ -1503,7 +1503,7 @@ const SPONS_X=[
 ];
 /* Events and Raiders games share one page, two big tabs on top */
 const noGames=()=>locked('games')||!!((window.RNGCTHEME&&RNGCTHEME.cur&&RNGCTHEME.cur()||{}).hide||[]).includes('games');
-const evTop=on=>noGames()?'':`<div class="seg toptabs" role="tablist" aria-label="Events and games">${[['events','calendar-check','Events'],['games','football','Games']].map(([k,ic,t])=>`<button class="chip" role="tab" data-go="${k}" aria-pressed="${k===on}" aria-selected="${k===on}"><i class="ph-bold ph-${ic}"></i> ${t}</button>`).join('')}</div>`;
+const evTop=on=>noGames()?'':`<div class="seg toptabs" role="group" aria-label="Events and games">${[['events','calendar-check','Events'],['games','football','Games']].map(([k,ic,t])=>`<button class="chip" data-go="${k}" aria-pressed="${k===on}"><i class="ph-bold ph-${ic}"></i> ${t}</button>`).join('')}</div>`;
 function subChips(t){
   const items=t==='home'?[['Overview','overview'],...SUBNAV.home]:SUBNAV[t];const cur=subNow(t);
   return `<div class="chips subchips" role="group" aria-label="${t} pages">${items.map(([l,k])=>`<button class="chip" data-sub="${t}|${esc(k)}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
@@ -2043,7 +2043,7 @@ const FANTASY_ON=false;   /* club fantasy league, hidden for now (David, Dec 25 
 function renderGames(){
   const v=$('#v-games');
   const chip=(k,ic,t)=>`<button class="chip" data-gv="${k}" aria-pressed="${S.gview===k}"><i class="ph-bold ph-${ic}"></i> ${t}</button>`;
-  const seg=evTop('games')+`<div class="seg" role="tablist" aria-label="Games">${chip('sched','calendar-dots','Schedule')}${chip('tail','map-pin','Tailgate')}${chip('news','newspaper','Player news')}${FANTASY_ON?chip('ff','trophy','Fantasy'):''}</div>`;
+  const seg=evTop('games')+`<div class="seg" role="group" aria-label="Games">${chip('sched','calendar-dots','Schedule')}${chip('tail','map-pin','Tailgate')}${chip('news','newspaper','Player news')}${FANTASY_ON?chip('ff','trophy','Fantasy'):''}</div>`;
   loadSchedule();loadAllPred();
   if(S.gview==='ff'&&!FANTASY_ON)S.gview='sched';
   if(S.gview==='ff'){v.innerHTML=seg+ffHTML();return}
