@@ -77,7 +77,7 @@ function sheet(b){const s=$('#sheet');
 
 /* ---------- on the hole screen ---------- */
 window.ballCard=function(n){const m=mapOf(n);if(!m||!m.tc)return'';const ss=session(n);
-  return `<section class="card ballc" id="ballc"><button class="btn block bkgo" data-ballmark="${n}">${btnLabel()}</button>
+  return `<section class="card ballc" id="ballc"><button class="btn ghost block bkgo" data-ballmark="${n}">${btnLabel()}</button>
    ${ss.length?`<div class="bkrow">${ss.map(b=>`<span><b>${b.shot}</b> ${b.d} yds · ${side(b.off)} · ${H(LIES[b.lie]||'')}${b.club?' · '+H(clubName(b.club,b.bshot)):''}</span>`).join('')}</div>`
      :`<p class="muted bkhint">At your ball, tap it. Distance, left or right and the lie get saved.</p>`}
    <a class="bklink" href="#/balls"><i class="ph-bold ph-chart-scatter"></i> Where my ball goes</a></section>`};

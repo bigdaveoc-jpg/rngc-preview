@@ -91,8 +91,8 @@ const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'now':m<60?m+'
 function bannerInner(){if(!isLive())return '';const e=L.ev,signed=!!tok(),pr=prefs();
   return `<div class="rl-b" role="region" aria-label="Live event"><div class="rl-top"><span class="rl-tag"><i></i>LIVE${preview&&!L.realLive?' PREVIEW':''}</span>
    <div class="rl-name"><b>${esc(e.name)}</b><span>${esc(e.where||'')}${e.start?' · '+esc(e.start):''}</span></div></div>
-   <div class="rl-acts"><a class="main" href="${ROOT}scorecard/${L.ev&&L.ev.id!=='nov14'?'?ev='+encodeURIComponent(L.ev.id):''}#/board"><i class="ph-bold ph-ranking"></i> Leaderboard</a>
-    <a href="${ROOT}scorecard/${L.ev&&L.ev.id!=='nov14'?'?ev='+encodeURIComponent(L.ev.id):''}#/event"><i class="ph-bold ph-pencil-simple-line"></i> My scorecard</a>
+   <div class="rl-acts"><a class="main" href="${ROOT}scorecard/${L.ev&&L.ev.id!=='nov14'?'?ev='+encodeURIComponent(L.ev.id):''}#/event"><i class="ph-bold ph-pencil-simple-line"></i> My scorecard</a>
+    <a href="${ROOT}scorecard/${L.ev&&L.ev.id!=='nov14'?'?ev='+encodeURIComponent(L.ev.id):''}#/board"><i class="ph-bold ph-ranking"></i> Leaderboard</a>
     <button type="button" data-rl="details"><i class="ph-bold ph-info"></i> Event details</button>
     ${signed&&L.talkOn?'<button type="button" data-rl="talk"><i class="ph-bold ph-megaphone"></i> Trash Talk</button>':''}
     <button type="button" data-rl="alerts" class="${pr.on?'on':''}"><i class="ph-bold ph-bell${pr.on?'-ringing':''}"></i> ${pr.on?'Alerts on':'Get alerts'}</button></div>
