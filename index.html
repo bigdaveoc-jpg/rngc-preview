@@ -1114,6 +1114,9 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 .evb>:last-child:nth-child(odd):not(.wide){grid-column:1/-1}
 .evb .wide{grid-column:1/-1}.evb .wide~:last-child:nth-child(odd){grid-column:auto}.evb .wide~:last-child:nth-child(even){grid-column:1/-1}
 .evb.evlead{padding-top:12px;border-top:1px solid var(--line)}
+/* Home: two even buttons, and the invite code (Dec 25 2026) */
+.hero .acts.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.6em,1fr));max-width:420px}.hero .acts.two .btn{width:100%;padding:0 6px}
+.invqr{background:#fff;padding:16px;border-radius:10px;max-width:300px;margin:14px auto 16px}.invqr svg{display:block;width:100%;height:auto}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
 <noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}</style></noscript>
@@ -1563,19 +1566,19 @@ function overviewHTML(){
      ${S.member?`<span class="tag">Member - ${esc(chName(S.cfg.my.chapter))}</span>
      <h1>Welcome back, ${esc(firstName())}</h1>
      <p>Your events, tee times and game-day seats in one place.</p>
-     <div class="acts"><button class="btn" data-sub="events|up">See events</button></div>`
+     <div class="acts two"><button class="btn" data-sub="events|up">See events</button>${canInvite()?'<button class="btn ghost" data-invqr>Invite a friend</button>':''}</div>`
      :`<span class="tag">Est. 2019 - Travel, Golf, Football</span>
      <h1>Tee it up with Raider Nation</h1>
      <p>A national golf club for Raiders fans, with chapters in Southern California, Northern California and Las Vegas.</p>
      <div class="acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button>${seeEvents()}</div>`}
    </div></div>
-   <div class="ovgrid">${S.member&&window.bucksCard?bucksCard():''}${S.member?inviteCard():guestCard()}</div>
+   ${S.member?(window.bucksCard&&bucksCard()?`<div class="ovgrid">${bucksCard()}</div>`:''):`<div class="ovgrid">${guestCard()}</div>`}
    <div class="ovgrid">${next?`<div class="card next nx nx-golf"><i class="ph-fill ph-golf nxbg" aria-hidden="true"></i><div class="nxhead"><i class="ph-fill ph-golf"></i> Golf event<span>&middot; ${esc(next.chapter)}</span></div><div class="cd">${cdNum(next.date)}</div><div><h3>${esc(next.name)}</h3><div class="meta">${f.dow}, ${f.m} ${f.d} - ${esc(next.where)}</div></div>${next.url&&!(next.zelle&&/\/store\//.test(next.url))?`<a class="btn small" href="${safeUrl(next.url)}" ${ext}>Register</a>`:next.zelle?`<button class="btn small sq" data-zelle="${esc(next.id)}"><i class="ph-bold ph-qr-code"></i> Pay with Zelle</button>`:locked('events')?`<a class="btn small" href="${next.id==='rc27'?'/raider-cup/':'/events/'}">Details</a>`:`<button class="btn small" data-sub="events|${next.id==='rc27'?'cup':'up'}">Details</button>`}</div>`:''}
    ${ng?`<div class="card next nx nx-game"><i class="ph-fill ph-football nxbg" aria-hidden="true"></i><div class="nxhead"><i class="ph-fill ph-football"></i> Raiders game<span>&middot; Week ${ng.wk}</span></div><div class="cd">${cdNum(ng.date)}</div><div><h3>${esc(gTitle(ng))}</h3><div class="meta">${gWhen(ng)}</div></div>${locked('games')?'':'<button class="btn small ghost" data-sub="games|sched">Schedule</button>'}</div>`:''}</div>
    </div>
    ${window.RNGCCLUBHOUSE?RNGCCLUBHOUSE.peek():''}
    ${window.RNGCFEED?RNGCFEED.peek():''}
-   <div class="tiles">${S.member?(canInvite()?tile('photos','images','Club photos','Golf days with the club'):tile('invite','paper-plane-tilt','Invite a friend','Your own link, your chapter')):tile('join','identification-badge','Join a chapter','Sign up, the chapter president gets it')}${authTok()?'<button class="card tile" data-gotix><i class="ph-bold ph-ticket"></i><b>Ticket exchange</b><small>Buy, sell and trade seats with members</small></button>':''}${tile('leaders','users','Club leaders','Who they are and how to reach them')}${tile('shop','shopping-bag','Club shop','Polos, memberships, event entries')}${tile('news','newspaper','Club news','Events, membership, interviews')}${tile('sponsors','handshake','Sponsors','The brands behind the club')}</div>
+   <div class="tiles">${S.member?tile('photos','images','Club photos','Golf days with the club'):tile('join','identification-badge','Join a chapter','Sign up, the chapter president gets it')}${authTok()?'<button class="card tile" data-gotix><i class="ph-bold ph-ticket"></i><b>Ticket exchange</b><small>Buy, sell and trade seats with members</small></button>':''}${tile('leaders','users','Club leaders','Who they are and how to reach them')}${tile('shop','shopping-bag','Club shop','Polos, memberships, event entries')}${tile('news','newspaper','Club news','Events, membership, interviews')}${tile('sponsors','handshake','Sponsors','The brands behind the club')}</div>
    <div class="foot"><span>Follow the club</span>
     <a href="https://www.instagram.com/raidernationgolfclub" ${ext}><i class="ph-bold ph-instagram-logo"></i> Instagram</a>
     <a href="https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ" ${ext}><i class="ph-bold ph-youtube-logo"></i> YouTube</a>
@@ -3311,16 +3314,18 @@ const invLink=()=>location.origin+location.pathname+'?invite='+invCode()+'&by='+
 const invMsg=()=>'Hey, come golf with us. Raider Nation Golf Club: golf, travel and Raiders football. Here is my invite: '+invLink();
 const canInvite=()=>S.member&&S.cfg.club.invites&&(S.cfg.club.invWho==='all'||S.role!=='member');
 function syncTop(){const b=document.querySelector('.topjoin');if(!b)return;
-  if(S.member&&canInvite()){b.dataset.sub='home|invite';b.innerHTML='<i class="ph-bold ph-paper-plane-tilt"></i> Invite a friend'}
+  delete b.dataset.invqr;if(S.member&&canInvite()){delete b.dataset.sub;b.dataset.invqr='';b.innerHTML='<i class="ph-bold ph-paper-plane-tilt"></i> Invite a friend'}
   else{b.dataset.sub='home|join';b.innerHTML='<i class="ph-bold ph-identification-badge"></i> Join the club'}}
 const PERKS=[['map-trifold','Member map','See members near you and who is going to each game'],['ticket','Ticket exchange','Buy, sell and trade seats for every Raiders game'],['chats-circle','Chat with members','Start a talk or reply. Guests can read only'],['golf','Scorecards and handicap','Club leaderboard, chapter cup, official handicap'],['paper-plane-tilt','Your own invite link','Bring friends into your chapter']];
 const perksHTML=()=>`<ul class="perks">${PERKS.map(([i,t,d])=>`<li><i class="ph-bold ph-${i}"></i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>`;
 function guestCard(){return `<div class="card guestcard"><h3>What members get</h3>${perksHTML()}
   <div class="acts" style="margin-top:14px"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join from $75 a year</button><button class="btn ghost" data-signin><i class="ph-bold ph-sign-in"></i> Member sign in</button></div></div>`}
-function inviteCard(){if(!canInvite())return '';const n=(S.invLog||{}).shared||0;
-  return `<div class="card invcard"><h3>Invite a friend</h3>${n?`<p class="meta">Shared ${n} time${n===1?'':'s'}</p>`:''}
-  <div class="invlink"><input class="field" readonly value="${esc(invLink())}" aria-label="Your invite link" data-invsel><button class="btn small" data-inv="copy"><i class="ph-bold ph-copy"></i> Copy link</button></div>
-  <div class="acts" style="margin-top:10px"><button class="btn small ghost" data-inv="share"><i class="ph-bold ph-share-network"></i> Share link</button><button class="btn small ghost" data-sub="home|invite">More options</button></div></div>`}
+/* Invite a friend: one tap, the QR code (David, Dec 25 2026). The page with every way to share is still in the menu. */
+async function openInvQR(){try{const qr=await loadQR(),q=qr(0,'M');q.addData(invLink());q.make();
+  openSheet(`<h3 style="margin:0;text-align:center">Scan to join the club</h3>
+   <div class="invqr" role="img" aria-label="QR code with your invite link">${q.createSvgTag({cellSize:6,margin:0,scalable:true})}</div>
+   <button class="btn full" data-inv="share" style="width:100%"><i class="ph-bold ph-share-network"></i> Send it instead</button>`)}catch(err){toast(err.message)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-invqr]'))openInvQR()});
 function inviteHTML(){
   if(!S.member)return pageHead('Invite a friend')+`<div class="card gate rise"><i class="ph-fill ph-paper-plane-tilt"></i><h3>Invite links are for members</h3><p>Every member gets their own link to bring friends into their chapter. Got a link from a member? Open it and you land on their invite.</p><div class="acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button><button class="btn ghost" data-signin><i class="ph-bold ph-sign-in"></i> Sign in</button></div></div>`;
   if(!canInvite())return pageHead('Invite a friend')+`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Invites are off</h3><p>${S.cfg.club.invites?'Club leaders hand out invite links right now.':'Club leaders turned invite links off for now.'} Ask your chapter president to bring someone in.</p><div class="acts"><button class="btn ghost" data-sub="home|leaders">Club leaders</button></div></div>`;
@@ -3557,8 +3562,9 @@ syncTop();
 <script src="pay.js?v=10"></script>
 <script src="chapter.js?v=18-api"></script>
 <script src="courseedit.js?v=2-api"></script>
-<script src="feed.js?v=5-api"></script>
-<script src="clubhouse.js?v=2-ev"></script>
+<script src="fun.js?v=1"></script>
+<script src="feed.js?v=6-api"></script>
+<script src="clubhouse.js?v=3-ev"></script>
 <script src="photos.js?v=5-api"></script>
 <script src="fantasy.js?v=3"></script>
 <script src="guestpass.js?v=club20"></script>
