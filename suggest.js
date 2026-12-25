@@ -30,6 +30,7 @@ const css=`#rgSugBtn{position:fixed;right:14px;bottom:calc(62px + max(8px,env(sa
 #rgSugBtn[hidden],#rgSugBtn b[hidden],#rgSug[hidden]{display:none}
 body.golffull #rgSugBtn{display:none}
 @media (min-width:1000px){#rgSugBtn{bottom:22px;right:22px}}
+@media (max-width:999px){body.has-sug .view:not(#v-golf){padding-bottom:calc(146px + env(safe-area-inset-bottom))}}
 #rgSug{position:fixed;inset:0;z-index:9400;background:rgba(5,5,6,.6);display:flex;align-items:flex-end;justify-content:center;
   font-family:var(--body,Barlow,system-ui,sans-serif);color:var(--text,#eef0f3)}
 #rgSug .box{width:100%;max-width:520px;height:min(86vh,720px);display:flex;flex-direction:column;background:var(--bg-2,#111317);
@@ -79,8 +80,7 @@ function build(){if(btn)return;
   const t=box.querySelector('textarea'),go=box.querySelector('.go');
   t.oninput=()=>{go.disabled=busy||!t.value.trim()};
   t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}};
-  go.onclick=send;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()})}
+  go.onclick=send}
 
 function paint(){if(!box)return;const L=box.querySelector('.list'),nm=(me()&&me().name||'').split(' ')[0];
   const hi=`<p class="hi">Hey${nm?' '+esc(nm):''}, tell us anything you'd like added, changed or fixed in the app. We read every one and answer right here.</p>`;
@@ -93,11 +93,11 @@ function badge(){if(!btn)return;const b=btn.querySelector('b');b.hidden=!unread;
 function pull(){if(!leader())return Promise.resolve();lastPull=Date.now();
   return call('/suggest/mine').then(j=>{items=j.items||[];unread=box&&!box.hidden?0:(j.unread||0);badge();
     if(box&&!box.hidden){paint();if(j.unread)call('/suggest/seen',{}).catch(()=>{})}}).catch(()=>{})}
-function open(){build();box.hidden=false;document.documentElement.style.overflow='hidden';
+function open(){build();box.hidden=false;document.documentElement.style.overflow='hidden';popOn(box,close);
   const sn=screenName(screen());box.querySelector('#rgSugPL').textContent=sn?`Include the screen I'm on · ${sn}`:`Include the screen I'm on`;
   paint();unread=0;badge();pull();clearInterval(timer);timer=setInterval(pull,20000);
   setTimeout(()=>{const t=box.querySelector('textarea');if(t&&matchMedia('(min-width:1000px)').matches)t.focus()},60)}
-function close(){if(!box)return;box.hidden=true;document.documentElement.style.overflow='';clearInterval(timer);timer=null;
+function close(){if(!box)return;box.hidden=true;popOff(box);document.documentElement.style.overflow='';clearInterval(timer);timer=null;
   if(location.hash==='#suggest')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 function send(){const t=box.querySelector('textarea'),go=box.querySelector('.go'),err=box.querySelector('.err'),text=t.value.trim();
   if(!text||busy)return;busy=true;go.disabled=true;err.textContent='';
@@ -110,7 +110,7 @@ function send(){const t=box.querySelector('textarea'),go=box.querySelector('.go'
     .finally(()=>{busy=false;go.disabled=!t.value.trim()})}
 
 /* show for every signed-in member; re-check after sign-in or sign-out, and when the app comes back to the front */
-function check(){build();const ok=leader();btn.hidden=!ok;if(!ok){if(box&&!box.hidden)close();items=[];unread=0;badge();return}
+function check(){build();const ok=leader();btn.hidden=!ok;document.body.classList.toggle('has-sug',ok);if(!ok){if(box&&!box.hidden)close();items=[];unread=0;badge();return}
   if(Date.now()-lastPull>60000)pull();if(location.hash==='#suggest'&&box.hidden)open()}
 if(typeof window.signedIn==='function'){const orig=window.signedIn;window.signedIn=function(){const r=orig.apply(this,arguments);lastPull=0;setTimeout(check,500);return r}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});

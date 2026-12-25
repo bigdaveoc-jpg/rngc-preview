@@ -45,7 +45,7 @@
 .htop .hmapb .mini svg{width:100%;height:100%;display:block}
 .htop .hmapb span{font-size:13px;font-weight:700;line-height:1.15;max-width:86px}
 .htop .hmapb em{display:block;font-style:normal;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
-.htop .yn b{font-size:26px}.htop .yn div:nth-child(2) b{font-size:36px}.htop .yn span{font-size:11px}
+.htop .yn b{font-size:26px}.htop .yn div:nth-child(2) b{font-size:36px}.htop .yn span{font-size:12px}
 .htop .ysub{grid-column:1/-1;margin-top:0;min-height:28px;font-size:12px}
 .stopen{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;font-size:15px;font-weight:700}
 .note{font-size:14px;line-height:1.4}
@@ -137,14 +137,14 @@ body.sun .mk.bo{border-color:#b48a5a}
 .hole.grp .hnum{font-size:64px}.hole.grp .hhead{margin-top:8px}
 .hole.grp .prow{padding:5px 0}.hole.grp .prow button.pm{height:48px}.hole.grp .prow .sc{font-size:40px}
 .hole.grp .entry{padding:12px 14px 10px;margin-top:8px}.entry .allpar{min-height:44px;margin-bottom:4px!important}
-[hidden]{display:none!important}.sstrip.apr{align-items:center;gap:5px;margin-bottom:6px}.apl{font-size:13px;color:var(--muted);margin-right:2px}.ylive{color:var(--text);font-weight:700}.ylive i{color:#7fd18b}.qpick{margin:2px 0 10px}.qpick button{min-height:48px}.qphint{font-size:13px;margin:6px 0 0;text-align:center}.prow .parlab{letter-spacing:.04em;line-height:1.15;margin-top:2px}.sstrip.one{flex-wrap:nowrap;gap:10px}.sstrip.one .sg>div{gap:4px}.sstrip.one .sg{min-width:0}.sstrip.one .chip2{min-width:30px;padding:0 6px}#liveBtn{width:auto;padding:0 10px;display:flex;gap:6px;font-size:18px}#liveBtn span{font-size:15px;font-weight:600}.run>span{display:block;line-height:1.25}.mk.bo{background:rgba(214,170,120,.22)}.mk.d{background:rgba(214,100,80,.55);color:#fff}body.sun .mk.d{background:rgba(214,100,80,.3);color:#7a2a1a}.sstrip.one .sg:last-child{margin-left:auto}.livecode{font-family:var(--display);font-size:56px;font-weight:800;letter-spacing:.14em;text-align:center;margin:14px 0 4px}button.solol{width:100%;text-align:left;color:var(--text)}.sstrip{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;margin:0 0 6px}.sstrip.s2{justify-content:flex-start;gap:6px;align-items:center}.sopen{display:flex;align-items:center;gap:6px;margin:0 0 6px;min-height:36px;font-size:15px}.sstrip .sg>span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 3px 2px}.sstrip .sg>div{display:flex;gap:4px}.sstrip .chip2{min-height:38px;min-width:31px;padding:0 6px;font-size:15px}
-.prow .sc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none!important}.prow .sc small.parlab{font-size:10px;margin-top:3px;letter-spacing:.06em}
-.mk.d{background:rgba(214,120,90,.3)}.hole .stick{background:var(--bg);border-top:1px solid var(--line);margin-top:6px;padding-top:8px}.hole .stick::before{content:none}
+[hidden]{display:none!important}.sstrip.apr{align-items:center;gap:5px;margin-bottom:6px}.apl{font-size:13px;color:var(--muted);margin-right:2px}.ylive{color:var(--text);font-weight:700}.ylive i{color:#7fd18b}.qpick{margin:2px 0 10px}.qpick button{min-height:48px}.qphint{font-size:13px;margin:6px 0 0;text-align:center}.prow .parlab{letter-spacing:.04em;line-height:1.15;margin-top:2px}.sstrip.one{flex-wrap:nowrap;gap:10px}.sstrip.one .sg>div{gap:4px}.sstrip.one .sg{min-width:0}.sstrip.one .chip2{min-width:30px;padding:0 6px}#liveBtn{width:auto;padding:0 10px;display:flex;gap:6px;font-size:18px}#liveBtn span{font-size:15px;font-weight:600}.run>span{display:block;line-height:1.25}.mk.bo{background:rgba(214,170,120,.22)}.mk.d{background:rgba(214,100,80,.55);color:#fff}body.sun .mk.d{background:rgba(214,100,80,.3);color:#7a2a1a}.sstrip.one .sg:last-child{margin-left:auto}.livecode{font-family:var(--display);font-size:56px;font-weight:800;letter-spacing:.14em;text-align:center;margin:14px 0 4px}button.solol{width:100%;text-align:left;color:var(--text)}.sstrip{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;margin:0 0 6px}.sstrip.s2{justify-content:flex-start;gap:6px;align-items:center}.sopen{display:flex;align-items:center;gap:6px;margin:0 0 6px;min-height:36px;font-size:15px}.sstrip .sg>span{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 3px 2px}.sstrip .sg>div{display:flex;gap:4px}.sstrip .chip2{min-height:38px;min-width:31px;padding:0 6px;font-size:15px}
+.prow .sc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none!important}.prow .sc small.parlab{font-size:12px;margin-top:3px;letter-spacing:.02em}
+.mk.d{background:rgba(214,120,90,.3)}.hole .stick{background:var(--bg);border-top:1px solid var(--line);margin-top:auto;padding-top:8px}.hole .stick::before{content:none}
 .sggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.sggrid .fmtc{margin:0;padding:10px 12px;text-align:left;min-height:64px}.sggrid .fmtc b{font-size:15px}.sggrid .fmtc span{font-size:13px;line-height:1.3}
 .hlp{position:relative}.hlp::after{content:'';position:absolute;inset:-11px}
 .entry:has(.quick) .big{font-size:84px;min-height:74px}.entry:has(.quick) .stepper button.pm{height:62px}.entry:has(.quick) .quick{margin-top:10px}
 @media (max-height:560px){.hole .hnum{font-size:60px}.hole .hhead{margin-top:6px}.entry:has(.quick) .big{font-size:68px;min-height:60px}.entry:has(.quick) .stepper button.pm{height:54px}.hole .strip{margin-top:8px}.hole>.sopen{margin-top:8px}}
-.solol{padding:7px 10px;font-size:14px;margin-top:8px}.hint1{margin:6px 0 0;font-size:14px}.hole.grp .strip{margin-top:8px}.hole.grp .strip button{height:34px}.hole.grp .hnum{font-size:56px}
+.solol{padding:7px 10px;font-size:14px;margin-top:8px}.hint1{margin:6px 0 0;font-size:14px}.nogps{font-size:14px;text-align:center;margin:10px 0 0}.hole.grp .strip{margin-top:8px}.hole.grp .strip button{height:34px}.hole.grp .hnum{font-size:56px}
 .statc{padding:8px 12px!important;margin-top:8px}.statc .r{margin-top:4px!important;gap:5px}.statc .chip2{min-height:36px;padding:0 9px}
 .htop{margin-top:8px;padding:6px 10px}.htop .ysub{min-height:22px}
 details.whyd>summary{cursor:pointer;color:var(--silver-2);font-size:15px;font-weight:700;min-height:40px;display:flex;align-items:center;gap:6px;list-style:none}
@@ -704,6 +704,14 @@ function greenSvg(n){const m=CO().maps&&CO().maps[n];if(!m)return'';const[gx,gy]
   const fill={fairway:'#3f7a4c',green:'#6fbf7a',tee:'#57935f',bunker:'#e4d6ac',water:'#3f78b5'};
   const sh=m.shapes.filter(([k])=>k!=='tee').map(([k,d])=>`<path d="${d}" fill="${fill[k]}" fill-rule="evenodd"${k==='bunker'?' stroke="#c9b98c" stroke-width=".4"':''}/>`).join('');
   return `<svg viewBox="${gx-R} ${gy-R} ${2*R} ${2*R}" role="img" aria-label="Close-up of the green on hole ${n}">${sh}<circle cx="${gx}" cy="${gy}" r="${R/40}" fill="#0a0b0d"/><line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy-R/4}" stroke="#0a0b0d" stroke-width="${R/70}"/><path d="M${gx} ${gy-R/4}l${R/8} ${R/22}-${R/8} ${R/22}z" fill="#e25c5c"/></svg><small>Green, ${m.depth} yds deep</small>`}
+/* course search: "saint" and "st." are one word, a state's full name counts, and a name that starts with what was typed comes first */
+const TR_STN={CA:'california',NV:'nevada',AZ:'arizona',UT:'utah'};
+const trWords=t=>trFold(t).replace(/['’.]/g,'').split(/[^a-z0-9]+/).filter(Boolean).map(w=>w==='saint'?'st':w);
+const trHit=(c,ws)=>{const nm=trWords(c[1]+' '+c[2]),hay=trFold(c[1]+' '+c[2]+' '+c[3]).replace(/['’.]/g,''),sn=TR_STN[c[3]]||'';
+  return ws.every(w=>w==='st'?nm.some(x=>x.startsWith('st')):hay.includes(w)||(w.length>3&&sn.startsWith(w)))};
+const trNameHit=(c,ws)=>ws.join('').length>3&&!Object.values(TR_STN).includes(ws.join(' '))&&!ws.every(w=>/^(golf|club|course|the|country|resort|gc|cc)$/.test(w))&&(trWords(c[1]).join(' ')+' ').startsWith(ws.join(' '));
+/* names people type around St. George that aren't in the list: show what the list has there */
+const TR_STG=/\b(dixie|sunbrook|ledges)\b/;
 const trHomeLL=()=>G.homeInfo&&G.homeInfo.lat?[G.homeInfo.lat,G.homeInfo.lng]:null;
 function trFind(gid,cb){FQ.cb=cb||null;
   $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">${cb?'Pick your home course':'Find a course'}</h2>
@@ -716,17 +724,20 @@ function trFind(gid,cb){FQ.cb=cb||null;
   trOpen();
   const q=$('#fqQ');q.oninput=()=>{FQ.q=q.value;list()};
   document.querySelectorAll('[data-fst]').forEach(b=>b.onclick=()=>{FQ.st=b.dataset.fst;document.querySelectorAll('[data-fst]').forEach(x=>x.setAttribute('aria-pressed',x===b));list()});
+  /* location already allowed: closest first without a tap */
+  if(!FQ.near&&navigator.permissions&&navigator.permissions.query)try{navigator.permissions.query({name:'geolocation'}).then(p=>{const nb=$('#fqNear');if(p.state==='granted'&&nb&&!FQ.near)nb.click()}).catch(()=>{})}catch(e){}
   $('#fqNear').onclick=()=>{const nb=$('#fqNear');if(!('geolocation'in navigator)){nb.textContent='No location on this phone';return}
     nb.textContent='Finding you...';navigator.geolocation.getCurrentPosition(p=>{FQ.near=[p.coords.latitude,p.coords.longitude];nb.innerHTML='<i class="ph-bold ph-navigation-arrow"></i> Sorted by closest to you';list()},
       ()=>{nb.textContent='Location is off for this page'},{maximumAge:600000,timeout:15000})};
-  const list=()=>{const box=$('#fqL');if(!LIB)return;const F=LIB.courses,words=trFold(FQ.q).split(/\s+/).filter(Boolean);
-    let rs=F.filter(c=>(!FQ.st||c[3]===FQ.st)&&words.every(w=>trFold(c[1]+' '+c[2]+' '+c[3]).includes(w)));
+  const list=()=>{const box=$('#fqL');if(!LIB||!box)return;const F=LIB.courses,words=trWords(FQ.q);
+    let rs=F.filter(c=>(!FQ.st||c[3]===FQ.st)&&trHit(c,words));const stg=!rs.length&&TR_STG.test(words.join(' '));if(stg)rs=F.filter(c=>c[3]==='UT');
     const ref=FQ.near||(!words.length&&!FQ.st?trHomeLL():null);
     if(ref)rs=rs.map(c=>[c,trMi(ref[0],ref[1],c[4],c[5])]).sort((a,b)=>a[1]-b[1]);
     else rs=rs.map(c=>[c,null]).sort((a,b)=>((b[0][6]>=18)-(a[0][6]>=18))||(b[0][7]-a[0][7])||(b[0][8]-a[0][8])||a[0][1].localeCompare(b[0][1]));
+    if(words.length)rs=rs.map(r=>[r,trNameHit(r[0],words)?0:1]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
     const n=rs.length;rs=rs.slice(0,40);
     const rec=!words.length&&!cb?(G.recent||[]).filter(k=>COURSES[k]):[];
-    box.innerHTML=(rec.length?`<div class="sublbl">Your courses</div>${rec.map(k=>`<button class="rrow" data-pick="${esc(k)}"><div><b>${esc(COURSES[k].name)}</b><span>${esc(COURSES[k].city||'')}</span></div><em>played</em></button>`).join('')}<div class="sublbl" style="margin-top:12px">${FQ.near?'Closest to you':ref?'Closest to your home course':'All courses'}</div>`:'')+(n?`<p class="muted" style="font-size:13px">${n.toLocaleString()} course${n===1?'':'s'}${!rec.length&&ref&&!FQ.near?' · closest to your home course first':''}${n>40?', showing 40':''}</p>`:`<p class="muted">No course by that name. Try the city, or add your own.</p>`)+
+    box.innerHTML=(rec.length?`<div class="sublbl">Your courses</div>${rec.map(k=>`<button class="rrow" data-pick="${esc(k)}"><div><b>${esc(COURSES[k].name)}</b><span>${esc(COURSES[k].city||'')}</span></div><em>played</em></button>`).join('')}<div class="sublbl" style="margin-top:12px">${FQ.near?'Closest to you':ref?'Closest to your home course':'All courses'}</div>`:'')+(stg?'<p style="font-size:15px;margin:4px 0">Not in our list yet. Here is what we have around St. George.</p>':'')+(n?`<p class="muted" style="font-size:13px">${n.toLocaleString()} course${n===1?'':'s'}${!rec.length&&ref&&!FQ.near?' · closest to your home course first':''}${n>40?', showing 40':''}</p>`:`<p class="muted">No course by that name. Try the city, or add your own.</p>`)+
      rs.map(([c,d])=>`<button class="rrow" data-pick="${esc(c[0])}"><div><b>${esc(c[1])}</b><span>${esc(c[2]?c[2]+', ':'')}${c[3]}${c[6]?' · '+c[6]+' holes':''}</span><div style="margin-top:3px"><span class="ctag ${c[7]===2?'ok':''}">${c[7]===2?'Full card':c[7]===1?'Pars only':'Card needed'}</span>${c[8]?'<span class="ctag ok">Hole maps</span>':''}</div></div><em>${d!=null?(d<10?d.toFixed(1):Math.round(d))+' mi':''}</em></button>`).join('');
     box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>trPick(b.dataset.pick,gid,b,cb))};
   trLib().then(list).catch(()=>{$('#fqL').innerHTML='<p class="muted">The course list needs a signal the first time. Try again in a moment, or add your own.</p>'})}
@@ -914,7 +925,7 @@ function trRound(id){const r=G.rounds.find(x=>x.id===id);if(!r){location.hash='#
 let trGpsId=null;
 function trGpsStop(){if(trGpsId!=null){try{navigator.geolocation.clearWatch(trGpsId)}catch(e){}trGpsId=null}}
 window.addEventListener('hashchange',()=>{if(!/^#\/hole\//.test(location.hash))trGpsStop()});
-function holeTop(n){const m=CO().maps&&CO().maps[n];if(!m)return holeInfoBtn(n);const c=TEE().y[n-1]||m.yd,h=Math.round(m.depth/2),nt=holeNotes(n);
+function holeTop(n){const m=CO().maps&&CO().maps[n];if(!m)return `<p class="muted nogps">No map or GPS yards for this ${CO().maps?'hole':'course'} yet.</p>`;const c=TEE().y[n-1]||m.yd,h=Math.round(m.depth/2),nt=holeNotes(n);
   return `<section class="card htop" aria-live="polite"><button class="hmapb" id="hinfo" aria-label="Hole ${n} map and details"><span class="mini">${holeSvg(n,false)}</span><span>${nt?esc(nt.sum):'Hole map'}<em>Map <i class="ph-bold ph-caret-right"></i></em></span></button><div class="yn"><div><b id="yF">${c-h}</b><span>Front</span></div><div><b id="yC">${c}</b><span>Center</span></div><div><b id="yB">${c+h}</b><span>Back</span></div></div>
    ${window.RNGCBAG&&RNGCBAG.ready()?`<div class="ytip" id="yTip">${RNGCBAG.tipHTML(c)}</div>`:''}<div class="ysub"><span id="ySrc">${G.gps!==false?'Finding you...':'Yards to the green, from the tee'}</span>${G.gps!==false?'':'<button class="linkbtn" id="yGo" style="margin:0;min-height:36px"><i class="ph-bold ph-crosshair"></i> Live yards</button>'}</div></section>`}
 function holeYardsWire(n){trGpsStop();const m=CO().maps&&CO().maps[n];if(!m)return;
@@ -1029,7 +1040,8 @@ const TR_LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const TR_RELAY=(()=>{try{const o=TR_LOCAL&&localStorage.getItem('rngc-relay');if(o)return o}catch(e){}return /^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8795':'https://raidernationgolfclub.com/api/live'})();
 /* no relay host yet on the public preview: hide sharing there rather than show a button that fails */
 const TR_LIVE_OK=!/example\.invalid/.test(TR_RELAY);
-const trCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
+const trCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(5));return Array.from(r,x=>A[x%A.length]).join('')};
+const trKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 /* on a buddy's phone the scorekeeper becomes __host and the buddy becomes me, so the round reads as theirs */
 /* member guest pass (David, Nov 13 2026): a signed-in member hands a playing partner 72 hours of golf with one link or a
    QR on this phone. The link opens the club app with golf only; from a live round it also drops them into the round. */
@@ -1059,8 +1071,8 @@ function trBringGuest(){
 const trSwap=(o,pid)=>{let j=JSON.stringify(o).split('"me"').join('"\u0001"');if(pid)j=j.split('"'+pid+'"').join('"me"');return JSON.parse(j.split('"\u0001"').join('"__host"'))};
 let trPushT=null;
 function trLivePush(now){if(!CASUAL||!S.share||LIVE.follow)return;clearTimeout(trPushT);
-  const go=()=>{const body=JSON.stringify({live:{...LIVE,group:null},course:COURSES[LIVE.course],s:{cfg:S.cfg,scores:S.scores,bets:S.bets,hcp:S.hcp,roster:S.roster,guests:S.guests,ctp:S.ctp,ld:S.ld,keeper:S.keeper},at:S.hole,host:G.me.name,done:!!now&&now!=='open'});
-    return fetch(TR_RELAY+'/live/'+S.share,{method:'PUT',headers:{'Content-Type':'application/json'},body,keepalive:body.length<60000}).catch(()=>{})};
+  const go=()=>{const body=JSON.stringify({live:{...LIVE,group:null},course:COURSES[LIVE.course],s:{cfg:S.cfg,scores:S.scores,bets:S.bets,hcp:S.hcp,roster:S.roster,guests:S.guests,ctp:S.ctp,ld:S.ld,keeper:S.keeper,betCur:curNow()},at:S.hole,host:G.me.name,done:!!now&&now!=='open'});
+    return fetch(TR_RELAY+'/live/'+S.share,{method:'PUT',headers:{'Content-Type':'application/json',...(S.shareKey?{'X-Round-Key':S.shareKey}:{})},body,keepalive:body.length<60000}).catch(()=>{})};
   if(now)return go();trPushT=setTimeout(go,400)}
 if(CASUAL&&!LIVE.follow){const _sv=save;save=function(){_sv();trLivePush()}}
 /* Clubhouse board (David, Dec 11 2026): a signed-in member can show their casual round on Home's Clubhouse board.
@@ -1083,24 +1095,25 @@ function trBoardToggle(){if(!trBoardOk())return;S.board=!S.board;(G.pref||(G.pre
   if(S.board)trClub('/clubhouse/on',{rid:RID}).catch(()=>{}).then(()=>trBoardPush(false));
   else{clearTimeout(trBoardT);trClub('/clubhouse/off',{rid:RID}).catch(()=>{})}
   save();route()}
-const liveBtn=()=>!TR_LIVE_OK?'':`<button class="ib" id="liveBtn" aria-label="${S.share?'Live round, code '+S.share:'Share this round live'}" title="Share live"><i class="ph-${S.share?'fill':'bold'} ph-broadcast"></i><span>${S.share?'Live':'Share'}</span></button>`;
+const liveBtn=()=>!TR_LIVE_OK?'':`<button class="ib" id="liveBtn" aria-label="${LIVE.follow||S.share?'Live round, code '+(LIVE.follow||S.share):'Share this round live'}" title="Share live"><i class="ph-${S.share?'fill':'bold'} ph-broadcast"></i><span>${S.share?'Live':'Share'}</span></button>`;
 function trLiveCard(i){if(!CASUAL)return'';
   if(LIVE.follow)return `<div class="card solol"><i class="ph-fill ph-broadcast"></i><span><b>Live from ${esc(first(LIVE.host||'the scorekeeper'))}'s phone.</b> ${esc(first(LIVE.host||'They'))} keeps score; your card, the standings and the bets update every few seconds.</span></div>`;
   if(!TR_LIVE_OK||i!==0||S.share||players(myTeam()).length<2||!canScore())return'';
   return `<button class="card solol" id="liveCard"><i class="ph-bold ph-broadcast"></i><span><b>Let your buddies follow live.</b> They see every score and the bet money on their own phones. Tap to share.</span></button>`}
-function trShareLive(){if(!S.share){S.share=trCode();save()}trLivePush('open');
-  let url=location.origin+location.pathname+'?join='+S.share,gtxt='';
-  if(TR_TOK())trGuestLink(S.share).then(u=>{url=u;gtxt=' Non-members get 72 hours of golf in the club app.'}).catch(()=>{});
-  $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">Your round is live</h2>
-   <p class="muted" style="font-size:15px;margin-top:4px">Buddies open the link, tap their name, and see every score, the standings and the bet money as you enter them. You keep score; they follow. When you save the round, it lands in their play log too.</p>
-   <div class="livecode" id="liveCode">${S.share}</div>
+/* a buddy who follows passes on the scorekeeper's own code; only the scorekeeper's phone makes one */
+function trShareLive(){const fol=LIVE.follow,code=fol||S.share||trCode();if(!fol){if(!S.share){S.share=code;S.shareKey=trKey();save()}trLivePush('open')}
+  let url=location.origin+location.pathname+'?join='+code,gtxt='';
+  if(TR_TOK())trGuestLink(code).then(u=>{url=u;gtxt=' Non-members get 72 hours of golf in the club app.'}).catch(()=>{});
+  $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">${fol?esc(first(LIVE.host||'This'))+(LIVE.host?"'s":'')+' round is live':'Your round is live'}</h2>
+   <p class="muted" style="font-size:15px;margin-top:4px">Buddies open the link, tap their name, and see every score, the standings and the bet money as ${fol?'they go in. '+esc(first(LIVE.host||'The scorekeeper'))+' keeps score':'you enter them. You keep score; they follow'}. When ${fol?'it is saved':'you save the round'}, ${fol?'the round':'it'} lands in their play log too.</p>
+   <div class="livecode" id="liveCode">${code}</div>
    <p class="muted" style="text-align:center;font-size:14px;margin:0">Or they tap Join a live round in the golf app and enter this code.</p>
    <button class="btn block" id="lvShare" style="margin-top:12px"><i class="ph-bold ph-share-fat"></i> Send the link</button>
    <a class="btn ghost block" id="lvMail" style="margin-top:8px" target="_top"><i class="ph-bold ph-envelope-simple"></i> Email the link</a>
    <button class="btn ghost block" style="margin-top:8px" id="closeSheet">Done</button>`;
   $('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#closeSheet').onclick=()=>{closeSheet();route()};
-  const sh=$('#lvShare');sh.onclick=()=>trShare(sh,`Follow our round live, code ${S.share}.${gtxt} ${url}`);
-  const lm=$('#lvMail'),lmk=()=>lm.href=trMailto('Follow our golf round live',`Follow our round live, code ${S.share}.${gtxt} ${url}`);lmk();lm.onclick=()=>{lm.href=trMailto('Follow our golf round live',`Follow our round live, code ${S.share}.${gtxt} ${url}`)}}
+  const sh=$('#lvShare');sh.onclick=()=>trShare(sh,`Follow our round live, code ${code}.${gtxt} ${url}`);
+  const lm=$('#lvMail'),lmk=()=>lm.href=trMailto('Follow our golf round live',`Follow our round live, code ${code}.${gtxt} ${url}`);lmk();lm.onclick=()=>{lm.href=trMailto('Follow our golf round live',`Follow our round live, code ${code}.${gtxt} ${url}`)}}
 /* buddy side: pull the round every few seconds */
 let trFollowV=0,trTouch=0;
 /* relay data comes from anyone with a round code: strip anything that could become page code (security review, Nov 13) */
@@ -1135,12 +1148,14 @@ function trJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'
 /* history rows and round pages show each round in its own currency (dollars or Raider Bucks) */
 {const _row=trRow;trRow=function(r,p){const pc=window.__cur;window.__cur=r.cur||'usd';try{return _row(r,p)}finally{window.__cur=pc}};
  const _rd=trRound;trRound=function(id){const r=G.rounds.find(x=>x.id===id);window.__cur=(r&&r.cur)||'usd';return _rd(id)}}
+/* a round with scores on this course from the last day: its card stays as it was until the round is saved */
+const trStarted=id=>Object.values(G.live||{}).some(l=>l.course===id&&Date.now()-l.date<864e5&&Object.values((trRoundState(l.id)||{}).scores||{}).some(g=>Object.values(g||{}).some(h=>Object.values(h||{}).some(v=>v!=null))))||(!CASUAL&&XEV===S.event&&EV().course===id&&evStarted());
 /* saved library courses pick up new hole maps quietly when there's signal (a course is kept on the phone when picked) */
 function trLibRefresh(){try{if(navigator.onLine===false)return}catch(e){}
   trCEload(true);
   Object.keys(G.courses||{}).forEach(id=>{const co=G.courses[id];if(!co||!co.lib)return;
     trCoJson(id,{cache:'no-cache'}).catch(()=>null).then(d=>{if(!d||!d.app)return;
-      const nu=d.app.maps||null,K=['name','city','par','si','siW','tees','n9','est','stdsi','edited'],card=K.some(k=>JSON.stringify(co[k]??null)!==JSON.stringify(d.app[k]??null));
+      const nu=d.app.maps||null,K=['name','city','par','si','siW','tees','n9','est','stdsi','edited'],card=!trStarted(id)&&K.some(k=>JSON.stringify(co[k]??null)!==JSON.stringify(d.app[k]??null));
       if(JSON.stringify(co.maps||null)===JSON.stringify(nu)&&!card)return;
       if(nu)co.maps=nu;else delete co.maps;if(card)K.forEach(k=>{if(d.app[k]===undefined)delete co[k];else co[k]=d.app[k]});   /* a leader's card fix (or its undo) reaches saved courses too */
       if(COURSES[id]&&COURSES[id]!==co)Object.assign(COURSES[id],co);gsave();

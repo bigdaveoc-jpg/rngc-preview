@@ -61,7 +61,7 @@ function body(w,n){const hw=onHole(w,n),ty=(TEE().y||[])[n-1];
 window.wxStrip=function(n){if(!spot(n))return'';const fresh=mem&&Date.now()-mem.t<TTL;
   if(!fresh)setTimeout(()=>get(n).then(()=>fill(n)).catch(()=>{const el=$('#wx');if(el&&!mem)el.innerHTML='<span class="wxt"><span>Weather not available right now. Tap to try again.</span></span>'}),0);
   return `<button type="button" class="card wx" id="wx" data-wx="${n}" aria-label="Weather and wind. Tap to refresh">${mem?body(mem,n):'<span class="wxt"><span>Getting the weather...</span></span>'}</button>`};
-function fill(n){const el=$('#wx');if(el&&mem)el.innerHTML=body(mem,n)}
+function fill(n){const el=$('#wx');if(el&&mem){el.innerHTML=body(mem,n);if(typeof fitSoon==='function')fitSoon()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wx]');if(!b)return;const n=+b.dataset.wx;b.classList.add('wxbusy');
   get(n,true).then(()=>{fill(n);b.classList.remove('wxbusy')}).catch(()=>{b.classList.remove('wxbusy')})});
 
@@ -74,7 +74,7 @@ const st=document.createElement('style');st.textContent=`
 .wx{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;margin-top:10px;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .wx .wxa{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel-2);border:1px solid var(--line);font-size:22px;transition:transform .4s var(--ease)}
 .wx .wxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.wx .wxt>b{font-size:15px}.wx .wxt>span{font-size:14px;color:var(--muted)}.wx .wxt>span b{color:var(--text,inherit)}
-.wx .wxp{flex:none;text-align:center;line-height:1}.wx .wxp b{display:block;font-family:var(--display);font-size:28px}.wx .wxp small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.wx .wxp{flex:none;text-align:center;line-height:1}.wx .wxp b{display:block;font-family:var(--display);font-size:28px}.wx .wxp small{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .wx.wxbusy{opacity:.6}
 `;document.head.appendChild(st);
 })();

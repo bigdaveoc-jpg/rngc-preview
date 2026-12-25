@@ -41,10 +41,12 @@ const nameOf=t=>((ST.cards||{})[t.id]||{}).name||'';
 /* ---- saving as you go: one note at the top says Saving / Saved / Didn't save ---- */
 const T={};
 function note(s,bad){const n=document.getElementById('esSaved');if(n){n.textContent=s;n.classList.toggle('bad',!!bad)}}
-function run(p){note('Saving...');return p.then(j=>{note('✓ Saved');return j},x=>{note(x&&x.status===401?'Sign in again':'Didn\'t save. Check your signal.',1);throw x})}
+/* a refused save says the club server's own reason; "check your signal" is only for no answer at all */
+const why=x=>x&&x.status===401?'Your sign-in ran out. Sign in again.':x&&x.status&&x.message?x.message:'Didn\'t save. Check your signal.';
+function run(p){note('Saving...');return p.then(j=>{note('✓ Saved');return j},x=>{note(why(x),1);say(why(x));throw x})}
 function later(key,fn,ms){clearTimeout(T[key]);note('Saving...');T[key]=setTimeout(()=>{delete T[key];run(fn()).catch(()=>{})},ms==null?700:ms)}
 const saveInfo=f=>run(C().saveInfo(ST.id,f)).then(j=>{tilesOnly();return j});
-const saveField=()=>run(call('/admin/field',{ev:ST.id,teams:teamsOf().map(t=>({id:t.id,start:t.start,players:t.players})),bench:benchOf()})).then(j=>{if(j.field)ST.field=j.field;tilesOnly();return j});
+const saveField=()=>{ST.undo=null;return run(call('/admin/field',{ev:ST.id,teams:teamsOf().map(t=>({id:t.id,start:t.start,players:t.players})),bench:benchOf()})).then(j=>{if(j.field)ST.field=j.field;tilesOnly();return j})};
 const saveCfg=()=>run(call('/admin/field',{ev:ST.id,cfg:F().cfg||{}})).then(()=>tilesOnly());
 
 /* ---- the sheet ---- */
@@ -52,7 +54,7 @@ function open(id,tile){const e=evOf(id);if(!e)return;
   if(!C().canInfo(e)){say('Club admins and this chapter\'s president change this event.');return}
   ST={id,tile:tile||'details',field:null,cards:{},here:{},closed:null,started:null,live:false,mv:null,upl:null,loaded:false};
   openSheet('<div id="es" class="es"></div>');draw();
-  call('/event/board',{ev:id}).then(j=>{if(!ST||ST.id!==id)return;ST.field=j.field||{teams:[],bench:[],cfg:{}};ST.cards=j.cards||{};ST.here=j.here||{};ST.closed=j.closed||null;ST.started=j.started||null;ST.live=!!j.live;ST.loaded=true;
+  call('/event/board',{ev:id}).then(j=>{if(!ST||ST.id!==id)return;ST.field=j.field||{teams:[],bench:[],cfg:{}};ST.cards=j.cards||{};ST.here=j.here||{};ST.closed=j.closed||null;C().ended(id,j.closed);ST.started=j.started||null;ST.live=!!j.live;ST.loaded=true;
     if(!tile&&isDay(e))ST.tile='teams';draw()},()=>{if(ST&&ST.id===id){ST.loaded=true;ST.err=1;draw()}});
   if(e.course)lib().then(()=>tilesOnly()).catch(()=>{})}
 const isDay=e=>e&&e.date===today();
@@ -85,7 +87,7 @@ function dayBox(e){if(!ST.loaded||!isDay(e))return '';const cards=ST.cards||{},s
    <p class="meta" style="margin:0 0 6px">Goes live for everyone right away: scorecards, leaderboard, the live banner and every guest QR code.</p><div id="esGoQ"></div>`}
    <div class="es-stats"><div><strong>${scoring} of ${teamsOf().length}</strong>groups scoring</div><div><strong>${inn}</strong>players checked in</div></div>
    <div class="two" style="margin-top:10px">${hasCard(ST.id)?`<a class="btn ghost sq" href="${esc(scLink(ST.id,'board'))}">Leaderboard</a>`:'<span></span>'}
-    <button type="button" class="btn sq" data-esend>${closed?'Reopen the event':'End the event'}</button></div>
+    <button type="button" class="btn ${closed?'ghost ':''}sq" data-esend>${closed?'Reopen the event':'End the event'}</button></div>
    <div id="esEndQ"></div></div>`}
 const hasCard=id=>typeof SCORECARD_EVENTS!=='undefined'&&SCORECARD_EVENTS.includes(id);
 const scLink=(id,h)=>'scorecard/'+(id&&id!=='nov14'?'?ev='+encodeURIComponent(id):'')+'#/'+h;
@@ -97,10 +99,11 @@ const PANE={
  teams(){const t=teamsOf(),b=benchOf(),mv=ST.mv;
   if(ST.upl)return uploadPreview();
   return `<div class="es-pb">${t.length?'':dropZone()}
-   ${t.length?`<div class="es-sum"><b>${many(t.length,'group')} · ${many(np(),'player')}</b><span class="meta">Drag a name, or tap it then a group</span></div>
+   ${t.length?`<div class="es-sum"><b>${many(t.length,'group')} · ${many(np(),'player')}</b><span class="meta">${window.matchMedia&&matchMedia('(pointer:coarse)').matches?'Tap a name, then a group. Or hold it and drag':'Drag a name, or tap it then a group'}</span></div>
    <div class="es-bench" data-drop="bench"><b>Not on a team · ${b.length}</b><div class="es-ps">${b.map((p,j)=>chip('b',j,p)).join('')||'<span class="meta">Drag a player here to take them off a team</span>'}
      <button type="button" class="es-p add" data-esadd="b">+ Player</button></div></div>`:''}
    ${mv?`<div class="es-moving"><span>Moving <b>${esc(mv.n)}</b>: tap a group</span><span>${mv.g==='b'?'':'<button type="button" class="es-sm" data-esoff>Bench</button> '}<button type="button" class="es-sm" data-escx>Cancel</button></span></div>`:''}
+   ${ST.undo&&!mv?`<div class="es-moving"><span><b>${esc(ST.undo.n)}</b> ${esc(ST.undo.to)}</span><button type="button" class="es-sm" data-esundo>Undo</button></div>`:''}
    ${t.map((g,i)=>`<div class="es-grp${mv&&mv.g!==i?' target':''}" data-drop="${i}">
      <select class="es-hole" data-eshole="${i}" aria-label="Starting hole">${Array.from({length:18},(_,h)=>`<option ${h+1===g.start?'selected':''}>${h+1}</option>`).join('')}</select>
      <div style="min-width:0"><input class="es-tname" data-estn="${i}" maxlength="24" value="${esc(nameOf(g))}" placeholder="Team name, optional" aria-label="Team name">
@@ -125,7 +128,7 @@ const PANE={
    <button type="button" class="btn full sq" data-esinv style="width:100%;margin-top:14px"><i class="ph-bold ph-paper-plane-tilt"></i> Write the invite</button>
    <p class="meta">Opens the club message box with the invite written. You pick who gets it and tap Send.</p></div>
    ${typeof isPast==='function'&&!isPast(e.date)?`<div class="es-pf"><button type="button" class="linkbtn" data-gpqr="${esc(ST.id)}">Guest pass QR</button></div>`:''}`}};
-function chip(g,j,name){const mv=ST.mv,on=mv&&mv.g===g&&mv.j===j;return `<button type="button" class="es-p${on?' sel':''}" data-esp="${g}:${j}">${esc(name.name||name)}</button>`}
+function chip(g,j,name){const mv=ST.mv,on=mv&&mv.g===g&&mv.j===j;return `<button type="button" class="es-p${on?' sel':''}" style="touch-action:manipulation" data-esp="${g}:${j}">${esc(name.name||name)}</button>`}
 function detailFields(e,n){const sel=(k,v)=>+e.team===v;
   const chs=n?(C().mine?C().mine():[]).filter(c=>c!=='Club'):[];
   return `${n&&chs.length>1?`<div class="es-lbl" style="margin-top:0">Chapter</div><div class="es-g3">${chs.map(c=>`<button type="button" class="es-sm" data-esch="${c}" aria-pressed="${ST.newev.chapter===c}">${c}</button>`).join('')}</div>`:''}
@@ -177,27 +180,34 @@ async function saveTeamsFrom(ev,pl){const j=await call('/admin/field',{ev,teams:
 function take(src,j){return src==='b'?benchOf().splice(j,1)[0]:teamsOf()[src].players.splice(j,1)[0]}
 function move(src,j,dst){if(String(src)===String(dst)||(src==='b'&&dst==='bench'))return;
   if(dst!=='bench'&&teamsOf()[+dst].players.length>=6){say('That group is full: 6 players at most.');return}
-  const p=take(src,j);if(dst==='bench')benchOf().push(p);else teamsOf()[+dst].players.push(p);ST.mv=null;draw();
-  saveField().then(()=>say(dst==='bench'?p.name+' is off the team':p.name+' moved to hole '+teamsOf()[+dst].start),()=>say('Didn\'t save. Check your signal.'))}
+  const was={teams:JSON.stringify(teamsOf()),bench:JSON.stringify(benchOf())};
+  const p=take(src,j);if(dst==='bench')benchOf().push(p);else teamsOf()[+dst].players.push(p);ST.mv=null;
+  const u=Object.assign(was,{n:p.name,to:dst==='bench'?'is off the team':'moved to hole '+teamsOf()[+dst].start});
+  const saved=saveField();ST.undo=u;draw();saved.catch(()=>{})}
+/* A mouse drags right away. A finger has to hold a name for a third of a second first, so a swipe that starts on a name
+   scrolls the list and moves nobody. Every move leaves an Undo line. */
 let drag=null,justDragged=false;
-document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#es [data-esp]');if(!c||e.button>0)return;const [a,j]=c.dataset.esp.split(':');
-  drag={src:a==='b'?'b':+a,j:+j,el:c,x:e.clientX,y:e.clientY,on:false,ghost:null,over:null}});
-document.addEventListener('pointermove',e=>{if(!drag)return;
-  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.on=true;if(ST)ST.mv=null;drag.el.classList.add('dragging');
-    const g=document.createElement('div');g.className='es-ghost';g.textContent=drag.el.textContent;document.body.appendChild(g);drag.ghost=g}
+function lift(){if(!drag||drag.on)return;clearTimeout(drag.t);drag.on=true;if(ST)ST.mv=null;drag.el.classList.add('dragging');
+  const g=document.createElement('div');g.className='es-ghost';g.textContent=drag.el.textContent;g.style.left=drag.x+'px';g.style.top=drag.y+'px';document.body.appendChild(g);drag.ghost=g}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#es [data-esp]');if(!c||e.button>0)return;if(drag){clearTimeout(drag.t);if(drag.ghost)drag.ghost.remove()}const [a,j]=c.dataset.esp.split(':');
+  drag={src:a==='b'?'b':+a,j:+j,el:c,x:e.clientX,y:e.clientY,on:false,ghost:null,over:null,id:e.pointerId,t:e.pointerType==='mouse'?0:setTimeout(lift,330)}});
+document.addEventListener('touchmove',e=>{if(drag&&drag.on&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(drag&&drag.t)e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<(drag.t?10:6))return;if(drag.t){clearTimeout(drag.t);drag=null;return}lift()}
   e.preventDefault();drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
   const t=document.elementFromPoint(e.clientX,e.clientY),d=t&&t.closest('#es [data-drop]');
   if(drag.over&&drag.over!==d)drag.over.classList.remove('over');if(d){d.classList.add('over');drag.over=d}else drag.over=null;
   const sh=document.getElementById('sheet'),r=sh&&sh.getBoundingClientRect();if(r){if(e.clientY<r.top+60)sh.scrollTop-=14;else if(e.clientY>r.bottom-60)sh.scrollTop+=14}},{passive:false});
-document.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;justDragged=true;setTimeout(()=>{justDragged=false},60);
+document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;clearTimeout(d.t);if(!d.on)return;justDragged=true;setTimeout(()=>{justDragged=false},60);
   d.ghost.remove();d.el.classList.remove('dragging');if(d.over){d.over.classList.remove('over');move(d.src,d.j,d.over.dataset.drop)}});
-document.addEventListener('pointercancel',()=>{if(drag){if(drag.ghost)drag.ghost.remove();drag.el.classList.remove('dragging')}drag=null});
+document.addEventListener('pointercancel',()=>{if(drag){clearTimeout(drag.t);if(drag.ghost)drag.ghost.remove();drag.el.classList.remove('dragging')}drag=null});
 
 /* ---- one click handler for the sheet ---- */
 document.addEventListener('click',ev=>{const box=document.getElementById('es');if(!box||!box.contains(ev.target)||!ST)return;
   const q=s=>ev.target.closest(s);let b;const e=evOf(ST.id);
   if(justDragged){justDragged=false;return}
-  if(b=q('[data-est]')){if(ST.newev)return;ST.tile=b.dataset.est;ST.mv=null;draw();return}
+  if(b=q('[data-est]')){if(ST.newev)return;ST.tile=b.dataset.est;ST.mv=ST.undo=null;draw();return}
   /* teams */
   if(ST.mv&&!q('[data-esp]')&&(b=q('[data-drop]'))&&!q('button,select,input')){move(ST.mv.g,ST.mv.j,b.dataset.drop);return}
   if(b=q('[data-esp]')){const [a,j0]=b.dataset.esp.split(':'),g=a==='b'?'b':+a,j=+j0,mv=ST.mv;
@@ -205,6 +215,7 @@ document.addEventListener('click',ev=>{const box=document.getElementById('es');i
     ST.mv=mv&&mv.g===g&&mv.j===j?null:{g,j,n:(g==='b'?benchOf()[j]:teamsOf()[g].players[j]).name};draw();return}
   if(q('[data-esoff]')){move(ST.mv.g,ST.mv.j,'bench');return}
   if(q('[data-escx]')){ST.mv=null;draw();return}
+  if(q('[data-esundo]')){const u=ST.undo;F().teams=JSON.parse(u.teams);F().bench=JSON.parse(u.bench);const saved=saveField();draw();saved.then(()=>say('Undone'),()=>{});return}
   if(b=q('[data-esadd]')){const k=b.dataset.esadd;b.outerHTML=`<input class="es-newp" data-esnewp="${k}" maxlength="40" placeholder="Name, then Enter" aria-label="New player name">`;const i=box.querySelector('[data-esnewp]');if(i)i.focus();return}
   if(b=q('[data-esrm]')){teamsOf().splice(+b.dataset.esrm,1);draw();saveField().catch(()=>{});return}
   if(q('[data-esaddg]')){const t=teamsOf(),used=new Set(t.map(g=>g.id));let h=1;while(h<18&&t.some(g=>g.start===h))h++;
@@ -222,15 +233,16 @@ document.addEventListener('click',ev=>{const box=document.getElementById('es');i
   if(q('[data-esupx]')){ST.upl=null;if(ST.newev){const n=document.getElementById('esNewTeams');if(n)n.innerHTML=newTeamsBox()}else draw();return}
   if(b=q('[data-esupsave]')){b.disabled=true;const pl=placed();note('Saving...');
     saveTeamsFrom(ST.id,pl).then(r=>{ST.field=r.field||ST.field;ST.upl=null;note('✓ Saved');draw();say(r.left?`Teams saved. ${r.left} team name${r.left===1?'':'s'} didn't save.`:`${many(pl.teams.length,'group')} saved`)},
-      x=>{b.disabled=false;note('Didn\'t save. Check your signal.',1)});return}
+      x=>{b.disabled=false;note(why(x),1);say(why(x))});return}
   /* details */
   if(b=q('[data-essize]')){const v=+b.dataset.essize;if(ST.newev){ST.newev.team=v}else saveInfo({team:v}).catch(()=>{});box.querySelectorAll('[data-essize]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(b=q('[data-esch]')){ST.newev.chapter=b.dataset.esch;box.querySelectorAll('[data-esch]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
-  if(b=q('[data-escourse]')){const c=LIB.find(x=>x.id===b.dataset.escourse),w=c.name+', '+c.city+(c.st?' '+c.st:'');document.getElementById('esW').value=w;document.getElementById('esSug').innerHTML='';
+  if(b=q('[data-escourse]')){clearTimeout(T['info:where']);const c=LIB.find(x=>x.id===b.dataset.escourse),w=c.name+', '+c.city+(c.st?' '+c.st:'');document.getElementById('esW').value=w;document.getElementById('esSug').innerHTML='';
     const why=document.getElementById('esWhy');why.textContent='✓ '+c.name;why.classList.add('es-ok');
     if(ST.newev){ST.newev.where=w;ST.newev.course=c.id}else saveInfo({where:w,course:c.id}).catch(()=>{});return}
+  if(q('[data-esplace]')){const w=document.getElementById('esW').value.trim();saveInfo({where:w,course:''}).then(()=>draw()).catch(()=>{});return}
   if(q('[data-escancel]')){const z=document.getElementById('esCanQ'),on=e.status==='cancelled';z.hidden=false;
-    z.innerHTML=on?`<button type="button" class="btn sq" data-escan2="0" style="width:100%">Show it to members again</button>`:`<p><b>Cancel ${esc(e.name)}?</b> Members see it as cancelled.</p><div class="two"><button type="button" class="btn sq" data-escan2="1">Cancel it</button><button type="button" class="btn ghost sq" data-escanx>Keep it</button></div>`;return}
+    z.innerHTML=on?`<button type="button" class="btn sq" data-escan2="0" style="width:100%">Show it to members again</button>`:`<p><b>Cancel ${esc(e.name)}?</b> It comes off everyone's Events page, yours too. Nobody gets a message. You can bring it back in Chapter tools, Your events.${ST.live&&!ST.closed?' It is live now, so end the event first.':''}</p><div class="two"><button type="button" class="btn sq" data-escan2="1">Cancel it</button><button type="button" class="btn ghost sq" data-escanx>Keep it</button></div>`;return}
   if(q('[data-escanx]')){document.getElementById('esCanQ').hidden=true;return}
   if(b=q('[data-escan2]')){saveInfo({cancelled:b.dataset.escan2==='1'}).then(()=>{draw();say(b.dataset.escan2==='1'?'Event cancelled':'Event is back on')}).catch(()=>{});return}
   if(q('[data-esmake]')){makeEvent();return}
@@ -245,17 +257,17 @@ document.addEventListener('click',ev=>{const box=document.getElementById('es');i
   if(b=q('[data-espicx]')){const k=b.dataset.espicx;run(call('/admin/event-img',{ev:ST.id,kind:k,img:''})).then(j=>{C().took(ST.id,j.info);draw()}).catch(()=>{});return}
   /* event day */
   if(q('[data-esend]')){const z=document.getElementById('esEndQ'),closed=!!ST.closed;
-    z.innerHTML=closed?'':`<p><b>End the event?</b> Scores lock and the board says Final. You can still fix a score or reopen.</p><div class="two"><button type="button" class="btn sq" data-esend2>End it</button><button type="button" class="btn ghost sq" data-esendx>Not yet</button></div>`;
-    if(closed)endEvent(true);return}
+    z.innerHTML=closed?`<p><b>Reopen the event?</b> Phones can score again.</p><div class="two"><button type="button" class="btn sq" data-esopen2>Reopen it</button><button type="button" class="btn ghost sq" data-esendx>Leave it final</button></div>`:`<p><b>End the event?</b> Scores lock and the board says Final. You can still fix a score or reopen.</p><div class="two"><button type="button" class="btn sq" data-esend2>End it</button><button type="button" class="btn ghost sq" data-esendx>Not yet</button></div>`;return}
+  if(q('[data-esopen2]')){endEvent(true);return}
   if(q('[data-esendx]')){document.getElementById('esEndQ').innerHTML='';return}
   /* Start event (David, Nov 26 2026: "for event organizers let's have a start event button") */
   if(q('[data-esgo]')){const z=document.getElementById('esGoQ');if(z)z.innerHTML=`<p><b>Start the event now?</b> Every phone can score and the leaderboard goes live.</p><div class="two"><button type="button" class="btn sq" data-esgo2>Start it</button><button type="button" class="btn ghost sq" data-esgox>Not yet</button></div>`;return}
   if(q('[data-esgox]')){document.getElementById('esGoQ').innerHTML='';return}
   if(q('[data-esgo2]')){startEvent();return}
   if(q('[data-esend2]')){endEvent(false);return}});
-function startEvent(){run(call('/admin/event-start',{ev:ST.id})).then(j=>{ST.started=j.started||Date.now();ST.live=!!j.live;ST.closed=j.closed||null;draw();say('The event is live 🏴‍☠️');
+function startEvent(){run(call('/admin/event-start',{ev:ST.id})).then(j=>{ST.started=j.started||Date.now();ST.live=!!j.live;ST.closed=j.closed||null;C().ended(ST.id,j.closed);draw();say('The event is live 🏴‍☠️');
     try{if(window.RNGCLIVE&&RNGCLIVE.poll)RNGCLIVE.poll()}catch(x){}}).catch(x=>{const z=document.getElementById('esGoQ');if(z)z.innerHTML=`<p class="meta" style="color:#ff8a8a">${esc(x&&x.message||'Could not reach the club server. Try again.')}</p>`})}
-function endEvent(open){run(call('/event/close',open?{ev:ST.id,open:true}:{ev:ST.id})).then(j=>{ST.closed=open?null:(j.closed||Date.now());draw();say(open?'Event reopened':'Event ended. Scores are final.')}).catch(()=>{})}
+function endEvent(open){run(call('/event/close',open?{ev:ST.id,open:true}:{ev:ST.id})).then(j=>{ST.closed=open?null:(j.closed||Date.now());C().ended(ST.id,ST.closed);draw();say(open?'Event reopened':'Event ended. Scores are final.')}).catch(()=>{})}
 
 /* ---- typing: details save as you go; team names; new players; course search ---- */
 document.addEventListener('input',ev=>{const t=ev.target,box=document.getElementById('es');if(!box||!box.contains(t)||!ST)return;
@@ -266,12 +278,15 @@ document.addEventListener('input',ev=>{const t=ev.target,box=document.getElement
   if(t.dataset.estn!=null){const g=teamsOf()[+t.dataset.estn];if(!g)return;const v=t.value.trim();if(v&&v.length<2)return;
     later('tn:'+g.id,()=>call('/event/name',{ev:ST.id,team:g.id,name:v}).then(r=>{(ST.cards[g.id]||(ST.cards[g.id]={})).name=r.name;return r}));return}
   if(t.id==='esW'){const v=t.value.trim(),s=document.getElementById('esSug'),why=document.getElementById('esWhy');
-    if(ST.newev){ST.newev.where=t.value;ST.newev.course=''}else later('info:where',()=>C().saveInfo(ST.id,{where:t.value,course:''}).then(j=>{tilesOnly();return j}),900);
-    why.textContent='Pick it from the list so the scorecard knows the holes.';why.classList.remove('es-ok');
+    /* a saved course stays saved until another one is picked (or the leader says the place isn't on our list) */
+    const e=evOf(ST.id),has=!ST.newev&&e&&e.course;
+    if(ST.newev){ST.newev.where=t.value;ST.newev.course=''}else if(!has)later('info:where',()=>C().saveInfo(ST.id,{where:t.value,course:''}).then(j=>{tilesOnly();return j}),900);
+    if(has)why.textContent='✓ Still '+(courseName(e.course)||e.where)+' until you pick a new one.';
+    else{why.textContent='Pick it from the list so the scorecard knows the holes.';why.classList.remove('es-ok')}
     if(v.length<3){s.innerHTML='';return}
     lib().then(L=>{const w=low(v).split(' ').filter(Boolean),hit=L.filter(c=>{const h=low(c.name+' '+c.city+' '+c.st);return w.every(x=>h.includes(x))}).slice(0,6);
       if(document.getElementById('esW').value.trim()!==v)return;
-      s.innerHTML=hit.length?`<div class="es-sug">${hit.map(c=>`<button type="button" data-escourse="${esc(c.id)}">${esc(c.name)} <span class="meta">· ${esc(c.city)}${c.st?', '+esc(c.st):''}</span></button>`).join('')}</div>`:'<p class="meta">Not on our course list. It still saves as the place.</p>'}).catch(()=>{s.innerHTML=''})}});
+      s.innerHTML=hit.length?`<div class="es-sug">${hit.map(c=>`<button type="button" data-escourse="${esc(c.id)}">${esc(c.name)} <span class="meta">· ${esc(c.city)}${c.st?', '+esc(c.st):''}</span></button>`).join('')}</div>`:has?'<p class="meta">Not on our course list.</p><button type="button" class="linkbtn" data-esplace>Use it as the place, no live scorecard</button>':'<p class="meta">Not on our course list. It still saves as the place.</p>'}).catch(()=>{s.innerHTML=''})}});
 document.addEventListener('keydown',ev=>{const t=ev.target;if(!t.dataset||t.dataset.esnewp==null||ev.key!=='Enter')return;ev.preventDefault();addPlayer(t)});
 document.addEventListener('focusout',ev=>{const t=ev.target;if(t.dataset&&t.dataset.esnewp!=null&&t.value.trim())addPlayer(t)});
 function addPlayer(t){const v=t.value.replace(/[<>"`\\]/g,'').trim().slice(0,40),k=t.dataset.esnewp;delete t.dataset.esnewp;if(!v){draw();return}
