@@ -543,24 +543,61 @@ const keeperOf=t=>{const rk=SYNC&&REMOTE&&REMOTE[t.id]&&REMOTE[t.id].keeper;if(r
    taps Keep score here on their own phone and picks their name; it's saved on the group's card, so the old scorekeeper's phone
    locks within 10 seconds. Scores merge per hole on the server, so nothing is lost in a switch. */
 const myDev=()=>{if(!S.dev||!/^[a-z0-9]{8,32}$/.test(S.dev)){S.dev=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,24);save()}return S.dev};
+/* One scorer per team (David, Dec 24 2026: "only make if someone's logged in ... each team to only have one person ... lock it down
+   if somebody's already on it on one team"). The club server holds the lock: the first signed-in person to tap Keep score has it,
+   and it refuses everybody else's scores. They can let it go, sign in on another phone and carry on there, or an event leader
+   frees it up. The other phones watch. A leader fixes a score on purpose with Fix a score. */
+let FIXT='',CLAIMING=false,GUEST_OK=false,LOCKED_BY='';
+const cardOf=t=>(SYNC&&t&&REMOTE&&REMOTE[t.id])||{};
+const taken=t=>{const c=cardOf(t);return !!(c.taken||c.kdev)};
+const pacDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+const evToday=()=>ISLIVE||!!STARTED||EV().day===pacDay();
+const scOwn=t=>!!((S.own&&S.own[t.id])||(S.claim&&S.claim.t===t.id&&S.claim.d===pacDay()));
+const scMine=t=>{const c=cardOf(t);return taken(t)?!!c.mine&&(!c.kdev||c.kdev===S.dev):scOwn(t)};
+const maySco=()=>scSigned()||GUEST_OK;   /* keeping score takes a club sign-in */
+const kName=t=>{const c=cardOf(t),p=c.keeper&&ids(t).includes(c.keeper)&&PEOPLE()[c.keeper];return p?esc(first(p.name)):'Someone else'};
+function dropClaim(t){delete S.claim;for(const k of ['own','held'])if(S[k])delete S[k][t.id];save()}
+/* what this phone may do with the group's card, in one line */
+function whoLine(t){const c=cardOf(t);if(scMine(t))return 'You keep score for your group.';
+  if(c.mine)return 'You keep score on your other phone.';if(taken(t))return kName(t)+' keeps score for your group.';
+  return maySco()?'One person per group keeps score.':'A signed-in member keeps score.'}
+const keepBtn=(t,id)=>{const c=cardOf(t);if(CLOSED||scMine(t))return'';if(taken(t)&&!c.mine)return ADMIN?`<button class="btn small ghost" data-free style="white-space:nowrap">Free it up</button>`:'';
+  return maySco()?`<button class="btn small" id="${id}" style="white-space:nowrap">Keep score${c.mine?' here':''}</button>`:`<a class="btn small" href="/" target="_top" data-again style="white-space:nowrap;text-decoration:none">Sign in</a>`};
+function wireKeep(id){const b=$('#'+id);if(b)b.onclick=()=>takeKeep();document.querySelectorAll('[data-free]').forEach(b=>b.onclick=()=>freeKeep(myTeam()))}
+function freeKeep(t){if(!t)return;const mine=scMine(t);if(mine&&scDiff().n){scSend();return note('Still sending scores. Try again in a moment.')}
+  if(!confirm(mine?'Let someone else in your group keep score?':'Free up scoring for this group? '+kName(t).replace(/&#39;/g,"'")+' stops keeping score.'))return;
+  scCall('/event/keeper',{team:t.id,release:true}).then(()=>{const c=REMOTE[t.id]||{};for(const k of ['keeper','kdev','taken','mine'])delete c[k];dropClaim(t);note('Anyone signed in can keep score now');route()})
+   .catch(()=>note('Not changed. Check your signal and try again.'))}
+/* a player swapped into the scorer's spot takes the name, not the lock */
 function setKeeper(t,pid,here){S.keeper[t.id]=pid;if(here!==false)S.me=pid;save();
-  const nm=first(PEOPLE()[pid].name);
-  if(!SYNC){note(nm+' keeps score now');return}
-  const c=REMOTE[t.id]||(REMOTE[t.id]={}),dev=here===false&&c.kdev?c.kdev:myDev();c.keeper=pid;c.kdev=dev;
-  scCall('/event/keeper',{team:t.id,keeper:pid,dev}).then(()=>note(here===false?nm+' is on the card':'This phone keeps score now'))
-   .catch(st=>note(st===401?'Sign in, or open your guest pass link, to keep score.':'Not switched for the other phones yet. Check your signal.'))}
-function keeperSheet(){const t=myTeam();if(!t)return;const k=keeperOf(t),ps=players(t);
-  $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">Keep score on this phone</h2>
-   <p class="muted" style="margin:4px 0 10px">Tap your name. ${esc(first(PEOPLE()[k].name))}'s phone stops entering scores. Scores already in stay put.</p>
+  if(!SYNC){note(first(PEOPLE()[pid].name)+' keeps score now');return}
+  if(here!==false){FIXT='';S.claim={t:t.id,d:pacDay()};save();return scClaim(true)}
+  const c=cardOf(t);if(!c.kdev)return;scCall('/event/keeper',{team:t.id,keeper:pid,dev:c.kdev}).then(()=>{c.keeper=pid}).catch(()=>note('Not switched for the other phones yet. Check your signal.'))}
+/* asks the club server for the spot: on the tap, then again with every board pull until there is an answer (no signal at the first tee) */
+function scClaim(say){if(!SYNC||CLAIMING||CLOSED)return;const t=myTeam();if(!t||FIXT===t.id||!maySco())return;const c=cardOf(t);
+  if(taken(t)){if(!c.mine){if(scOwn(t))dropClaim(t);return}if(c.kdev===S.dev||!scOwn(t)&&!say)return}
+  if(!scOwn(t)||!say&&!evToday()&&!(S.own&&S.own[t.id]))return;
+  CLAIMING=true;const keeper=ids(t).includes(S.me)?S.me:keeperOf(t),dev=myDev();
+  scCall('/event/keeper',{team:t.id,keeper,dev}).then(j=>{const c=j.card||REMOTE[t.id]||{};REMOTE[t.id]=Object.assign(c,{keeper,kdev:dev,taken:true,mine:true});(S.held||(S.held={}))[t.id]=1;KEEP_AT=Date.now();scFillMine(0);save();if(say)note('You keep score now');scSend();   /* the group's scores so far land first, then ours go out */
+    if(/^#\/hole/.test(location.hash)&&!$('#sheet.on'))route()})
+   .catch(st=>{if(st===409||st===403||st===401){dropClaim(t);if(st===409)scPull();note(st===409?'Someone else already keeps score for this group.':'Sign in to keep score.');if(/^#\/(hole|team|event)/.test(location.hash)&&!$('#sheet.on'))route()}
+     else if(say)note('No signal. Keep scoring, it all sends when signal is back.')})
+   .finally(()=>{CLAIMING=false})}
+let KEEP_AT=0;
+function takeKeep(then){const t=myTeam();if(!t)return;if(!SYNC)return keeperSheet();if(S.named===t.id&&ids(t).includes(S.me)){setKeeper(t,S.me);buzz();return then?then():route()}keeperSheet(then)}
+function keeperSheet(then){const t=myTeam();if(!t)return;const ps=players(t);
+  $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">Which one are you?</h2>
+   ${SYNC?'<p class="muted" style="margin:4px 0 10px">You keep score for the group. The other phones watch.</p>':`<p class="muted" style="margin:4px 0 10px">Tap your name. ${esc(first(PEOPLE()[keeperOf(t)].name))}'s phone stops entering scores. Scores already in stay put.</p>`}
    <div style="display:grid;gap:8px">${ps.map(p=>`<button class="btn ghost block" data-kp="${p.id}">${esc(p.name)}</button>`).join('')}</div>
    <button class="btn ghost block" style="margin-top:12px" id="closeSheet">Cancel</button>`;
   $('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#closeSheet').onclick=closeSheet;
-  document.querySelectorAll('#sheet [data-kp]').forEach(b=>b.onclick=()=>{closeSheet();setKeeper(t,b.dataset.kp);buzz();route()})}
+  document.querySelectorAll('#sheet [data-kp]').forEach(b=>b.onclick=()=>{closeSheet();if(SYNC)S.named=t.id;setKeeper(t,b.dataset.kp);buzz();if(then)then();else route()})}
 const teamOf=pid=>TEAMS.find(t=>ids(t).includes(pid));
 const myTeam=()=>TEAMS.find(t=>t.id===S.team);
 const idx=pid=>{const v=S.hcp[pid];if(v!=null)return v;const p=PEOPLE()[pid];return p?p.hcp:0};
 const first=n=>String(n).split(' ')[0];
-const canScore=()=>{if(CLOSED&&!ADMIN)return false;const t=myTeam();if(!t)return false;if(ADMIN)return true;const c=SYNC&&REMOTE&&REMOTE[t.id];if(c&&c.kdev)return c.kdev===S.dev;return S.me===keeperOf(t)};
+const canScore=()=>{if(CLOSED&&!ADMIN)return false;const t=myTeam();if(!t)return false;return SYNC?canSend(t):ADMIN||S.me===keeperOf(t)};
+const canSend=t=>scMine(t)&&maySco()||(ADMIN&&FIXT===t.id);
 const canTeam=canScore;
 const canHcp=pid=>canTeam()||S.me===pid;
 
@@ -594,7 +631,7 @@ function myScores(){const k=scoreKey(S.team);return S.scores[k]||(S.scores[k]={}
 const mySc=(who,h)=>{const m=myScores()[who];return m?m[h]:undefined};
 function advToast(h,v){let d=document.getElementById('advt');if(d)d.remove();d=document.createElement('div');d.id='advt';d.className='advt';d.setAttribute('role','status');
   d.innerHTML=`<span>Hole ${h} saved: <b>${v}</b></span><button type="button">Back to ${h}</button>`;d.querySelector('button').onclick=()=>{d.remove();location.hash='#/hole/'+h};document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
-function setSc(who,h,v){const m=myScores();(m[who]||(m[who]={}))[h]=v;if(S.au)delete S.au[who+':'+h];save()}
+function setSc(who,h,v){const m=myScores();(m[who]||(m[who]={}))[h]=v;if(S.au)delete S.au[who+':'+h];if(SYNC&&S.team&&FIXT!==S.team)(S.own||(S.own={}))[S.team]=1;save()}
 
 /* ===================== SHARED EVENT SCORES (club server, Nov 12 2026) =====================
    Each phone that keeps score sends only the holes that changed; every phone pulls the whole board every 10 seconds.
@@ -613,7 +650,7 @@ const authCard=()=>{if(!SYNC||!SC_AUTH)return'';const m=scSigned();
 /* the sign-in server says the old sign-in is dead: drop it, then open the club app's sign-in screen (live.js knows #signin) */
 document.addEventListener('click',e=>{const a=e.target.closest('[data-again]');if(!a)return;e.preventDefault();const go=()=>{try{if(parent!==window&&typeof parent.openSignIn==='function')return parent.openSignIn()}catch(x){}window.top.location.href='/#signin'};let t='';try{t=localStorage.getItem('rngc-auth-token')||''}catch(x){}
   Promise.race([fetch(SC_API.replace(/\/club$/,'/auth')+'/auth/me',{headers:{Authorization:'Bearer '+t},cache:'no-store'}).then(r=>{if(r.status===401)localStorage.removeItem('rngc-auth-token')}).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]).then(go,go)});
-let REMOTE={},REMOTE_AT=0,SC_ERR=0,SC_SENT={},SC_SIDE={},scT=null,SC_BUSY=false;
+let REMOTE={},REMOTE_AT=0,SC_ERR=0,SC_SENT={},SC_SIDE={},scT=null,SC_BUSY=false,SC_DONE=0;
 function scAuth(){const h={'Content-Type':'application/json'},b={ev:S.event};
   try{const t=localStorage.getItem('rngc-auth-token');if(t)h.Authorization='Bearer '+t;const gp=JSON.parse(localStorage.getItem('rngc-guest-pass')||'null');if(gp&&gp.token)b.pass=gp.token}catch(e){}
   return{h,b}}
@@ -629,20 +666,28 @@ function scDiff(){const e=F().entry,cur=S.scores[scoreKey(S.team)]||{},out={},si
     for(const h in seen)if(seen[h]&&!(src[h]&&src[h].pid&&src[h][unit]>0)&&!(side[kind]&&h in side[kind])){(side[kind]||(side[kind]={}))[h]=null;n++}}
   return{n,body:{team:S.team,scores:{[e]:out},ctp:side.ctp||{},ld:side.ld||{}}}}
 function scPush(){if(!SYNC||!S.team)return;clearTimeout(scT);scT=setTimeout(scSend,1200)}
-function scSend(){if(!SYNC||!S.team||SC_BUSY)return;const d=scDiff();if(!d.n)return;SC_BUSY=true;
+function scSend(){if(!SYNC||!S.team||SC_BUSY)return;const mt=myTeam();if(!mt||!canSend(mt))return;if(scMine(mt)&&!taken(mt))return scClaim();const d=scDiff();if(!d.n)return;SC_BUSY=true;d.body.dev=myDev();if(!scMine(mt))d.body.fix=true;
   scCall('/event/card',d.body).then(()=>{const sc=d.body.scores[F().entry];
     for(const w in sc)for(const h in sc[w]){if(sc[w][h]==null)delete SC_SENT[w+':'+h];else SC_SENT[w+':'+h]=sc[w][h]}
     for(const[kind,unit]of[['ctp','ft'],['ld','yd']]){const seen=SC_SIDE[kind]||(SC_SIDE[kind]={});for(const h in d.body[kind]){const v=d.body[kind][h];if(v)seen[h]=JSON.stringify({pid:v.pid,[unit]:v[unit]});else delete seen[h]}}
-    SC_ERR=0;SC_BUSY=false;scAuthSet(false);if(scDiff().n)scPush()}).catch(st=>{SC_ERR++;SC_BUSY=false;if(st===401)scAuthSet(true)})}
+    SC_ERR=0;SC_BUSY=false;SC_DONE=Date.now();scAuthSet(false);if(scDiff().n)scPush()}).catch(st=>{SC_ERR++;SC_BUSY=false;if(st===401)scAuthSet(true);if(st===409)scPull()})}
 /* a phone that joins a group late (or a new phone) picks up the holes already sent for its group */
-function scFillMine(){if(!S.team||SC_BUSY||scT&&scDiff().n)return;const c=REMOTE[S.team];if(!c)return;const e=F().entry,rs=(c.scores||{})[e]||{};let ch=false;
+function scFillMine(t0){const mt=myTeam();if(!mt||SC_BUSY)return;const mine=canSend(mt);if(mine&&scT&&scDiff().n)return;const c=REMOTE[S.team];if(!c)return;const e=F().entry,rs=(c.scores||{})[e]||{};let ch=false;
   const m=S.scores[scoreKey(S.team)]||(S.scores[scoreKey(S.team)]={});
-  for(const w in rs)for(const h in rs[w]){SC_SENT[w+':'+h]=rs[w][h];if(!(m[w]&&m[w][h]!=null)){(m[w]||(m[w]={}))[h]=rs[w][h];ch=true}}
+  for(const w in rs)for(const h in rs[w]){const k=w+':'+h,v=rs[w][h],was=SC_SENT[k],l=m[w]?m[w][h]:null;SC_SENT[k]=v;
+    /* blank here, or this phone only watches, or a leader fixed a hole this phone had already sent: the club server's number wins */
+    if(l==null||l!==v&&(!mine||was===l&&t0>SC_DONE||was===undefined&&S.au&&S.au[k])){(m[w]||(m[w]={}))[h]=v;if(S.au)delete S.au[k];ch=true}}
+  if(!mine)for(const w in m)for(const h in m[w]){const k=w+':'+h;if(m[w][h]!=null&&!(rs[w]&&rs[w][h]!=null)&&(k in SC_SENT||S.au&&S.au[k])){delete m[w][h];delete SC_SENT[k];if(S.au)delete S.au[k];ch=true}}
   for(const[kind,unit]of[['ctp','ft'],['ld','yd']]){const seen=SC_SIDE[kind]||(SC_SIDE[kind]={});for(const h in c[kind]||{}){const v=c[kind][h];seen[h]=JSON.stringify({pid:v.pid,[unit]:v[unit]});if(!(S[kind]&&S[kind][h])){(S[kind]||(S[kind]={}))[h]=v;ch=true}}}
-  if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
-function scPull(){if(!SYNC)return;const mt=S.team&&TEAMS.find(x=>x.id===S.team);scCall('/event/board',mt&&S.me&&ids(mt).includes(S.me)?{team:S.team,me:S.me}:null).then(j=>{const na=j.admin&&!ADMIN;if(j.admin)ADMIN=true;const cs0=canScore();const fch=applyField(j.field||null);REMOTE=j.cards||{};gNames();const clch=(j.closed||null)!==CLOSED||(j.started||null)!==STARTED;CLOSED=j.closed||null;STARTED=j.started||null;ISLIVE=!!j.live;if(clch&&!$('#sheet.on'))setTimeout(route,0);let hch=false;try{hch=hereSet(j)}catch(e){}
-  if(cs0!==canScore()&&/^#\/(hole|team)/.test(location.hash)&&!$('#sheet.on')){const mt=myTeam();note(canScore()?'This phone keeps score':first(PEOPLE()[keeperOf(mt)].name)+' keeps score now');route()}REMOTE_AT=Date.now();SC_ERR=0;scAuthSet(false);scFillMine();scSend();setTimeout(rateMaybe,50);const h=location.hash;if(hch&&!fch&&h.startsWith('#/field')&&!$('#sheet.on'))fieldPage();if((fch&&!/^#\/(hole|setup|field|card|team|bets)/.test(h))||(na&&!/^#\/hole/.test(h))||(!ADMIN&&/^#\/(setup|field)/.test(h)))route()}).catch(st=>{SC_ERR++;if(st===401)scAuthSet(true);if(!ADMIN&&/^#\/(setup|field)/.test(location.hash))route()})}
+  if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    if(/^#\/(hole|event|card)/.test(location.hash)&&!$('#sheet.on')&&!canScore()&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName)){const y=scrollY;route();scrollTo(0,y)}}}
+function scPull(){if(!SYNC)return;const t0=Date.now();const mt=S.team&&TEAMS.find(x=>x.id===S.team);scCall('/event/board',mt&&S.me&&ids(mt).includes(S.me)?{team:S.team,me:S.me}:null).then(j=>{GUEST_OK=!!j.guestScore;const na=j.admin&&!ADMIN;if(j.admin)ADMIN=true;const cs0=canScore();const fch=applyField(j.field||null);const kt=myTeam(),kc=kt&&REMOTE[kt.id];REMOTE=j.cards||{};
+  if(kt&&kc&&kc.mine&&t0<=KEEP_AT)Object.assign(REMOTE[kt.id]||(REMOTE[kt.id]={}),{keeper:kc.keeper,kdev:kc.kdev,taken:true,mine:true});   /* an answer from before the tap */
+  if(kt&&S.held&&S.held[kt.id]&&!(cardOf(kt).mine&&(!cardOf(kt).kdev||cardOf(kt).kdev===S.dev)))dropClaim(kt);   /* a leader freed it up, or the same person moved to another phone */
+  if(kt&&scMine(kt)&&taken(kt)&&!(S.held&&S.held[kt.id])){(S.held||(S.held={}))[kt.id]=1;save()}gNames();const clch=(j.closed||null)!==CLOSED||(j.started||null)!==STARTED;CLOSED=j.closed||null;STARTED=j.started||null;ISLIVE=!!j.live;if(clch&&!$('#sheet.on'))setTimeout(route,0);let hch=false;try{hch=hereSet(j)}catch(e){}
+  if(cs0!==canScore()&&/^#\/(hole|team|event)/.test(location.hash)&&!$('#sheet.on')){const mt=myTeam();if(!CLOSED&&mt)note(whoLine(mt).replace(/&#39;/g,"'"));route()}REMOTE_AT=Date.now();SC_ERR=0;scAuthSet(false);scClaim();scFillMine(t0);scSend();setTimeout(rateMaybe,50);const h=location.hash;if(hch&&!fch&&h.startsWith('#/field')&&!$('#sheet.on'))fieldPage();if((fch&&!/^#\/(hole|setup|field|card|team|bets)/.test(h))||(na&&!/^#\/hole/.test(h))||(!ADMIN&&/^#\/(setup|field)/.test(h)))route()}).catch(st=>{SC_ERR++;if(st===401)scAuthSet(true);if(!ADMIN&&/^#\/(setup|field)/.test(location.hash))route()})}
 const remoteOf=t=>REMOTE[t.id]||{};
+if(SYNC&&S.team&&!S.own){S.own={};const t=myTeam(),m=(t&&S.scores[scoreKey(t.id)])||{};if(t&&S.me===keeperOf(t)&&Object.values(m).some(h=>Object.values(h||{}).some(v=>v!=null)))S.own[t.id]=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* who is on the round (David, Nov 14 2026: "on the group set up i want to be able to see who has logged into the app, also on the
    leader boards we can show a icon who is connected"). Each phone says its group and player with every board pull; the club server
    keeps the first and last time. On now = that player's phone pulled the board in the last 15 minutes. */
@@ -783,17 +828,21 @@ function start(){const e=EV(),c=CO(),t=TEE(),cfg=CFG(),me=myTeam();$('#app').cla
    ${!CASUAL?`<p class="note" style="margin-top:10px"><i class="ph-bold ph-info"></i><span>${esc(F().desc||'')}${/shotgun/i.test(e.start||'')?' Shotgun start: every group tees off at the same time, each on its own hole.':''}</span></p>`:''}
    ${contestLine()?`<p class="note" style="margin-top:10px"><i class="ph-bold ph-trophy"></i><span>${esc(contestLine())}</span></p>`:''}
    ${ADMIN||CASUAL?`<a class="btn ghost block" style="margin-top:12px" href="#/setup"><i class="ph-bold ph-sliders-horizontal"></i> ${CASUAL?'Change the game':'Edit the event · groups, game, start'}</a>`:''}</section>
-  ${!pick?teamCard(me):`
+  ${!pick?teamCard(me)+(SYNC&&!CLOSED?`<p class="note"><i class="ph-bold ph-pencil-simple-line"></i><span>${whoLine(me)}${scMine(me)?'':' You can watch here.'}</span></p>`:''):`
   <div class="lbl">Which group are you in?</div>
   <div class="teams">${TEAMS.map(x=>`<button class="card team" data-team="${x.id}" aria-pressed="${x.id===S.team}"><div class="hn"><small>START</small>${REAL_FIELD&&!CASUAL?esc(/^g\d/.test(x.id)?x.id.slice(1):x.name.replace('Group ','')):x.start}</div><div class="nm"><b>${x.dflt&&x.name!==x.dflt?esc(x.name)+': ':''}${esc(players(x).map(p=>p.name).join(', '))}</b></div>${tagFor(x.club)}</button>`).join('')}</div>
   <p class="note"><i class="ph-bold ph-info"></i><span>One person per group keeps score, like the paper card. Every tap saves right away, so a dead spot on the course loses nothing.</span></p>`}
-  <div class="stick">${me&&!pick?`<button class="btn block" id="go">${Object.keys(myScores()).length?'Keep scoring':'Start on hole '+me.start} <i class="ph-bold ph-arrow-right"></i></button>`:'<button class="btn block" disabled>Pick your group</button>'}</div>`;
-  document.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const t=TEAMS.find(x=>x.id===b.dataset.team);S.team=t.id;if(!ids(t).includes(S.me))S.me=keeperOf(t);save();buzz();if(location.hash===HOME||(CASUAL&&location.hash===''))start();else location.hash=HOME});
-  const go=$('#go');if(go)go.onclick=()=>{const t=myTeam(),ord=order(t.start);const next=ord.find(h=>!holeDone(h))||ord[0];location.hash='#/hole/'+next};
+  <div class="stick">${me&&!pick&&SYNC?goBtns(me):me&&!pick?`<button class="btn block" id="go">${Object.keys(myScores()).length?'Keep scoring':'Start on hole '+me.start} <i class="ph-bold ph-arrow-right"></i></button>`:'<button class="btn block" disabled>Pick your group</button>'}</div>`;
+  document.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const t=TEAMS.find(x=>x.id===b.dataset.team);S.team=t.id;if(!ids(t).includes(S.me))S.me=keeperOf(t);if(SYNC){if(S.named!==t.id)delete S.named;scFillMine(0)}save();buzz();if(location.hash===HOME||(CASUAL&&location.hash===''))start();else location.hash=HOME});
+  const go=$('#go');if(go)go.onclick=()=>{const t=myTeam(),ord=order(t.start),open=()=>{const next=ord.find(h=>!holeDone(h))||ord[0];location.hash='#/hole/'+next};if(go.dataset.claim)takeKeep(()=>{const t0=Date.now(),w=()=>CLAIMING&&Date.now()-t0<2500?setTimeout(w,80):canScore()||!taken(t)?open():route();w()});else open()};
   if(location.hash.includes('pick'))return;
   wireTeamCard()}
 
-function teamCard(t){const k=keeperOf(t);
+function goBtns(t){const b=(l,c)=>`<button class="btn block" id="go"${c?' data-claim="1"':''}>${l} <i class="ph-bold ph-arrow-right"></i></button>`;
+  if(CLOSED||taken(t)&&!cardOf(t).mine)return b('See your card');if(scMine(t))return b(Object.keys(myScores()).length?'Keep scoring':'Start on hole '+t.start);
+  return maySco()?b(cardOf(t).mine?'Keep score on this phone':'Keep score for my group',1)+'<a class="btn ghost block" style="margin-top:8px" href="#/board">Just watch</a>'
+   :'<a class="btn block" href="/" target="_top" data-again style="text-decoration:none">Sign in to keep score</a><button class="btn ghost block" style="margin-top:8px" id="go">Just watch</button>'}
+function teamCard(t){const k=SYNC?(taken(t)?cardOf(t).keeper:''):keeperOf(t);
   return `<div class="lbl">Your group · starts on hole ${t.start}</div>
   <section class="card tcard">${players(t).map(p=>`<div class="trow"><div><b>${esc(p.name)}${p.id===k?' <span class="tag rngc">Scorekeeper</span>':''}${p.id===S.me?' <span class="tag">This phone</span>':''}</b>
     ${REAL_FIELD&&!CASUAL&&!CFG().hcp?'':`<span class="muted">Index ${idx(p.id)} · course ${courseHcp(idx(p.id))}${CFG().hcp&&F().entry!=='team'?' · plays '+playHcp(idx(p.id)):''}</span>`}</div></div>`).join('')}
@@ -803,7 +852,7 @@ function teamCard(t){const k=keeperOf(t);
 function wireTeamCard(){const c=$('#changeGroup');if(c)c.onclick=()=>{location.hash='#/pick'}}
 
 /* ---------- team page: scorekeeper, players, handicaps ---------- */
-function teamPage(){const t=myTeam(),k=keeperOf(t),ps=players(t);$('#app').className='wrap';
+function teamPage(){const t=myTeam(),k=SYNC&&!taken(t)?'':keeperOf(t),ps=players(t);$('#app').className='wrap';
   const edit=canTeam();
   const dn=t.dflt||t.name;
   $('#app').innerHTML=bar('Team and handicaps',t.name+' · hole '+t.start,boardBtn())+`
@@ -813,8 +862,8 @@ function teamPage(){const t=myTeam(),k=keeperOf(t),ps=players(t);$('#app').class
   <div class="chips2" role="group" aria-label="This phone belongs to">${ps.map(p=>`<button class="chip2" data-me="${p.id}" aria-pressed="${p.id===S.me}">${esc(first(p.name))}</button>`).join('')}</div>
   <p class="note"><i class="ph-bold ph-info"></i><span>Preview only. In the real app each player signs in, so this is automatic.</span></p>
   <div class="lbl">Scorekeeper</div>
-  <section class="card tcard"><div class="trow"><div><b>${esc(PEOPLE()[k].name)}</b><span class="muted">${canScore()?'This phone enters the scores. To hand off, the new scorekeeper taps Keep score here on their phone.':'Enters the scores for your group.'}</span></div>
-   ${canScore()&&!ADMIN?'':'<button class="btn small" id="takeKeep2" style="white-space:nowrap">Keep score here</button>'}</div></section>
+  <section class="card tcard"><div class="trow"><div><b>${SYNC?whoLine(t):esc(PEOPLE()[k].name)}</b><span class="muted">${SYNC?(scMine(t)?'Other phones are locked out until you hand it over.':taken(t)&&!cardOf(t).mine?'They can hand it over, or an event leader can free it up.':''):canScore()?'This phone enters the scores. To hand off, the new scorekeeper taps Keep score here on their phone.':'Enters the scores for your group.'}</span></div>
+   ${SYNC?(scMine(t)&&taken(t)?'<button class="btn small ghost" id="letGo" style="white-space:nowrap">Hand it over</button>':keepBtn(t,'takeKeep2')):canScore()&&!ADMIN?'':'<button class="btn small" id="takeKeep2" style="white-space:nowrap">Keep score here</button>'}</div></section>
   <div class="lbl">Players</div>
   <section class="card tcard">${ps.map(p=>{const i=idx(p.id),ch=courseHcp(i);return `<div class="trow">
     <div><b>${esc(p.name)}${p.id===k?' <span class="tag rngc">Scorekeeper</span>':''}</b>
@@ -823,10 +872,10 @@ function teamPage(){const t=myTeam(),k=keeperOf(t),ps=players(t);$('#app').class
     <label class="idxbox"><span>Index</span><input class="field idx" type="number" inputmode="decimal" step="0.1" min="-5" max="54" value="${i}" data-hcp="${p.id}" ${canHcp(p.id)?'':'disabled'} aria-label="${esc(p.name)} handicap"></label></div>`}).join('')}
    ${edit&&ps.length<4?`<button class="btn ghost block" style="margin-top:10px" id="addP"><i class="ph-bold ph-user-plus"></i> Add a player</button>`:''}</section>
   ${F().entry==='team'&&CFG().hcp?`<p class="note"><i class="ph-bold ph-users-three"></i><span>Team handicap ${teamHcp(t)}: 25% of the lowest course handicap, then 20, 15 and 10%.</span></p>`:''}
-  <p class="note"><i class="ph-bold ph-lock-simple"></i><span>${edit?'You keep score for this group, so you can swap players and fix anyone\'s handicap.':'Only '+esc(first(PEOPLE()[k].name))+'\'s phone can swap players. You can fix your own handicap.'}</span></p>
+  <p class="note"><i class="ph-bold ph-lock-simple"></i><span>${edit?'You keep score for this group, so you can swap players and fix anyone\'s handicap.':(SYNC?'Only the scorekeeper':'Only '+esc(first(PEOPLE()[k].name))+'\'s phone')+' can swap players. You can fix your own handicap.'}</span></p>
   <div class="stick"><a class="btn block" href="${HOME}">Done</a></div>`;
-  document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{S.me=b.dataset.me;save();teamPage()});
-  {const tk=$('#takeKeep2');if(tk)tk.onclick=keeperSheet}
+  document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{S.me=b.dataset.me;if(SYNC)S.named=t.id;save();teamPage()});
+  {wireKeep('takeKeep2');const lg=$('#letGo');if(lg)lg.onclick=()=>freeKeep(t)}
   document.querySelectorAll('[data-hcp]').forEach(inp=>inp.onchange=()=>{let v=parseFloat(inp.value);if(isNaN(v))return;v=Math.max(-5,Math.min(54,Math.round(v*10)/10));S.hcp[inp.dataset.hcp]=v;save();teamPage()});
   document.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>openPicker(b.dataset.swap));
   const ap=$('#addP');if(ap)ap.onclick=()=>openPicker(null);
@@ -881,7 +930,7 @@ let STRIP_ALT=false,STRIP_N=0,QP=null,HOLE_AT=0;
 /* a second tap right after the hole changed was meant for the hole before */
 const tooSoon=()=>Date.now()-HOLE_AT<600;
 /* what Next (or Review card) saves for the scores left blank: the real numbers, free strokes included */
-function blankTxt(n){const ws=entryWhos().filter(w=>mySc(w,n)==null);if(!ws.length)return'';const v=ws.map(w=>dfl(w,n));
+function blankTxt(n){if(SYNC&&FIXT===S.team)return'';const ws=entryWhos().filter(w=>mySc(w,n)==null);if(!ws.length)return'';const v=ws.map(w=>dfl(w,n));
   if(ws.length===1&&entryWhos().length===1)return 'Blank saves '+v[0];
   const P=PEOPLE();return ws.length>1&&v.every(x=>x===v[0])?`${ws.length===entryWhos().length?'Blanks save':'The '+ws.length+' blanks save'} as ${v[0]}`:'Blank saves '+ws.map((w,i)=>esc(first((P[w]||{name:'?'}).name))+'&nbsp;'+v[i]).join(', ')}
 function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.now()}const t=myTeam(),c=CO(),tee=TEE(),f=F(),ord=order(t.start),idx_=ord.indexOf(n),par=c.par[n-1];S.hole=n;wake();
@@ -923,7 +972,7 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.
    <div class="hhead"><button class="hnum hpick" id="hpick" aria-label="Hole ${n}. Tap to pick another hole"><small>HOLE <i class="ph-bold ph-caret-down"></i></small>${n}</button>
     <div class="hmeta"><div><span>Par</span><b>${par}</b></div><div><span>Yards</span><b>${tee.y[n-1]||'-'}</b></div><div><span>Hole rank</span><b>${c.si[n-1]}<small class="of18">/18</small></b></div></div>
     <div class="run"><b class="${tot.c}">${tot.txt==='E'?'Even':tot.txt}</b><span>${tot.who&&players(t).length>1?esc(tot.who)+' · ':''}${f.points?'points · ':useNet()?'with handicap · ':''}${tot.thru} played</span><div class="saved" id="saved" style="justify-content:flex-end;margin-top:4px"><i class="ph-bold ph-cloud-check"></i><span>Saved</span></div></div></div>
-   ${CLOSED&&!ADMIN?`<div class="card lock"><i class="ph-bold ph-flag-checkered"></i><span>The event is over. Scores are final.</span></div>`:ro&&!(LIVE&&LIVE.follow)?`<div class="card lock"><i class="ph-bold ph-lock-simple"></i><span>${esc(first(PEOPLE()[k].name))} keeps score for your group.</span><button class="btn small" id="takeKeep" style="margin-left:auto;white-space:nowrap">Keep score here</button></div>`:''}
+   ${CLOSED&&!ADMIN?`<div class="card lock"><i class="ph-bold ph-flag-checkered"></i><span>The event is over. Scores are final.</span></div>`:ro&&SYNC?`<div class="card lock" style="flex-wrap:wrap"><i class="ph-bold ph-lock-simple"></i><span style="flex:1 1 ${ADMIN&&taken(t)?'80%':'150px'}">${whoLine(t)}</span>${keepBtn(t,'takeKeep')}${ADMIN?'<button class="btn small ghost" id="fixSc" style="white-space:nowrap">Fix a score</button>':''}</div>`:ro&&!(LIVE&&LIVE.follow)?`<div class="card lock"><i class="ph-bold ph-lock-simple"></i><span>${esc(first(PEOPLE()[k].name))} keeps score for your group.</span><button class="btn small" id="takeKeep" style="margin-left:auto;white-space:nowrap">Keep score here</button></div>`:''}
    ${ro?'':authCard()}
    ${entry}
    ${holeTop(n)}${typeof wxStrip==='function'?wxStrip(n):''}${typeof ballCard==='function'?ballCard(n):''}${typeof trSoloLine==='function'&&CASUAL&&players(t).length===1?trSoloLine(n):''}${typeof trLiveCard==='function'?trLiveCard(idx_):''}${typeof trBoardCard==='function'?trBoardCard():''}
@@ -946,7 +995,7 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.
   document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{if(autoOn&&tooSoon())return;const w=b.dataset.set,grp=b.classList.contains('sc');if(grp)QP=QP===w&&mySc(w,n)!=null?null:w;if(mySc(w,n)==null){set(w,dfl(w,n));if(!grp)adv()}else if(grp)hole(n);else adv()});
   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(autoOn&&tooSoon())return;QP=null;set(b.dataset.qw||'team',+b.dataset.q);adv()});
   const hp=$('#hpick');if(hp)hp.onclick=()=>{const sh=$('#sheet');sh.setAttribute('aria-label','Pick a hole');sh.innerHTML=`<h3 style="margin:6px 0 4px">Pick a hole</h3><p class="muted" style="margin:0 0 12px;font-size:14px">Holes you scored show your score.</p><div class="strip hgrid">${strip([...Array(18)].map((_,i)=>i+1))}</div><button class="btn ghost block" style="margin-top:14px" id="closeSheet">Close</button>`;$('#scrim').classList.add('on');sh.classList.add('on');$('#closeSheet').onclick=closeSheet;sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeSheet();location.hash='#/hole/'+b.dataset.go})};
-  {const tk=$('#takeKeep');if(tk)tk.onclick=keeperSheet}
+  {wireKeep('takeKeep');const fx=$('#fixSc');if(fx)fx.onclick=()=>{FIXT=t.id;note('Tap the right score. It saves for everyone.');hole(n)}}
   const ap=$('#allPar');if(ap)ap.onclick=()=>{if(!canScore())return;for(const p of players(t))if(mySc(p.id,n)==null)setSc(p.id,n,dfl(p.id,n));buzz();hole(n)};
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash='#/hole/'+b.dataset.go);
   document.querySelectorAll('[data-ctp]').forEach(b=>b.onclick=()=>{S.ctp[n]=b.dataset.ctp?{pid:b.dataset.ctp,ft:(S.ctp[n]||{}).ft||''}:{};save();hole(n);const i=$('#ctpFt');if(i&&!i.value)i.focus()});
@@ -954,7 +1003,7 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.
   const cf=$('#ctpFt');if(cf)cf.onchange=()=>{S.ctp[n].ft=Math.max(0,parseFloat(cf.value)||0);save()};
   const ly=$('#ldYd');if(ly)ly.onchange=()=>{S.ld[n].yd=Math.max(0,parseInt(ly.value)||0);save()};
   $('#prev').onclick=()=>prev&&(location.hash='#/hole/'+prev);
-  $('#next').onclick=()=>{if(tooSoon())return;if(!ro)for(const w of entryWhos())if(mySc(w,n)==null){setSc(w,n,dfl(w,n));(S.au||(S.au={}))[w+':'+n]=1;save()}   /* scrambles too: a par left untouched used to vanish (Fat Friday, Nov 27 2026) */
+  $('#next').onclick=()=>{if(tooSoon())return;if(!ro&&!(SYNC&&FIXT===t.id))for(const w of entryWhos())if(mySc(w,n)==null){setSc(w,n,dfl(w,n));(S.au||(S.au={}))[w+':'+n]=1;save()}   /* scrambles too: a par left untouched used to vanish (Fat Friday, Nov 27 2026) */
   location.hash=last?'#/card':'#/hole/'+next};
   const hi=$('#hinfo');if(hi)hi.onclick=()=>window.RNGCHOLEMAP?bigHole(n):openHole(n);holeYardsWire(n);
   wireSun();wireStat(n);{const lb=$('#liveBtn'),lc=$('#liveCard');if(lb)lb.onclick=trShareLive;if(lc)lc.onclick=trShareLive}{const cb=$('#chBoard');if(cb)cb.onclick=trBoardToggle}
