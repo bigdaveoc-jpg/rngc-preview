@@ -35,15 +35,23 @@ function load(more){if(!tok()||BUSY)return Promise.resolve();BUSY=true;LAST=Date
   return call('/feed'+(more&&NEXT?'?before='+NEXT:'')).then(j=>{const got=j.items||[];
       ITEMS=more?ITEMS.concat(got.filter(x=>!ITEMS.some(y=>y.key===x.key))):got;MORE=!!j.more;NEXT=j.next||0;LEAD=!!j.lead;HELD=j.held||0;LOADED=true;ERR='';if(LEAD&&!SOC)socLoad().then(rerender).catch(()=>{});
       if(onPage()&&!more){NEW=0;call('/feed/seen',{}).catch(()=>{})}})
-    .catch(x=>{ERR=errMsg(x);LOADED=true}).finally(()=>{BUSY=false;rerender()})}
+    .catch(x=>{ERR=errMsg(x);LOADED=true}).finally(()=>{BUSY=false;rerender();fun()})}
+/* the small animations (fun.js), only while someone is looking at the feed */
+function fun(){if(LOADED&&onPage()&&window.RNGCFUN)setTimeout(()=>{if(onPage())RNGCFUN.check(ITEMS,window.RNGCCLUBHOUSE&&RNGCCLUBHOUSE.today?RNGCCLUBHOUSE.today():[])},500)}
 function poll(){if(!tok())return;call('/feed/new').then(j=>{if(j.new!==NEW){NEW=j.new;rerender()}}).catch(()=>{})}
 
-/* one card in the stream */
-function reactBar(x){const n=Object.values(x.reacts||{}).reduce((a,b)=>a+b,0),c=(x.cmts||[]).length;
-  return `<div class="fdbar">${REACT.map(([k,e,l])=>`<button type="button" class="fdr${x.me===k?' on':''}" data-fdr="${esc(x.key)}|${k}" aria-pressed="${x.me===k}" aria-label="${l}${x.reacts&&x.reacts[k]?', '+x.reacts[k]:''}">${e}${x.reacts&&x.reacts[k]?`<small>${x.reacts[k]}</small>`:''}</button>`).join('')}
-   ${x.t!=='post'||x.mine?`<button type="button" class="fdr" data-fdshare="${esc(x.key)}" aria-label="Share to your social media"><i class="ph-bold ph-share-fat"></i></button>`:''}
-   ${LEAD?`<button type="button" class="fdr" data-fdclub="${esc(x.key)}" aria-label="Send to the club Facebook and Instagram"><i class="ph-bold ph-megaphone"></i></button>`:''}
-   <button type="button" class="fdr fdc" data-fdopen="${esc(x.key)}"><i class="ph-bold ph-chat-circle"></i>${c?`<small>${c}</small>`:''}<span class="sr">Comments</span></button></div>`}
+/* one card in the stream. Everything you can do to it sits in one drop-down (David, Dec 25 2026: "the little boxy icons ...
+   in a drop down for something that they pick"); what people picked shows as plain counts beside it. */
+let MENU='';
+function reactBar(x){const c=(x.cmts||[]).length,mine=REACT.find(r=>r[0]===x.me),open=MENU===x.key,k=esc(x.key);
+  const got=REACT.filter(([r])=>x.reacts&&x.reacts[r]).map(([r,e,l])=>`<span aria-label="${l}, ${x.reacts[r]}">${e} ${x.reacts[r]}</span>`).join('');
+  const row=(at,ic,t,on)=>`<button type="button" ${at}${on!=null?` aria-pressed="${on}"`:''}>${ic}<span>${t}</span>${on?'<i class="ph-bold ph-check"></i>':''}</button>`;
+  return `<div class="fdbar"><button type="button" class="fdpick${mine?' on':''}" data-fdmenu="${k}" aria-expanded="${open}">${mine?mine[1]+' '+mine[2]:'React'}<i class="ph-bold ph-caret-down"></i></button>
+   <span class="fdgot">${got}</span>
+   <button type="button" class="fdtalk" data-fdopen="${k}">${c?(c===1?'1 comment':c+' comments'):'Comment'}</button>
+   ${open?`<div class="fddd">${REACT.map(([r,e,l])=>row(`data-fdr="${k}|${r}"`,`<em>${e}</em>`,l,x.me===r)).join('')}
+    ${x.t!=='post'||x.mine?row(`class="fdsep" data-fdshare="${k}"`,'<em><i class="ph-bold ph-share-fat"></i></em>','Share'):''}
+    ${LEAD?row(`data-fdclub="${k}"`,'<em><i class="ph-bold ph-megaphone"></i></em>','Club pages'):''}</div>`:''}</div>`}
 function cmtsHTML(x){const all=x.cmts||[],open=OPEN.has(x.key),list=open?all:all.slice(-2);
   return `<div class="fdcm">${!open&&all.length>2?`<button type="button" class="fdmore" data-fdopen="${esc(x.key)}">View all ${all.length} comments</button>`:''}
    ${list.map(k=>`<div class="fdk${k.held?' held':''}">${av(k)}<div><p><b>${esc(k.name)}</b> ${esc(k.body)}</p>
@@ -52,7 +60,7 @@ function cmtsHTML(x){const all=x.cmts||[],open=OPEN.has(x.key),list=open?all:all
      ${k.can?` · <button type="button" data-fddel="c|${k.id}">Take down</button>`:''}
      ${!k.mine?` · <button type="button" data-more="${esc(['comment',k.id,k.pid||'',k.name].join('|'))}">Report</button>`:''}</span></div></div>`).join('')}
    ${open||all.length?`<form class="fdadd" data-fdcm="${esc(x.key)}"><input class="field" maxlength="500" placeholder="Add a comment" value="${esc(DRAFT[x.key]||'')}" aria-label="Add a comment">
-     <button class="btn small" type="submit" aria-label="Send comment"><i class="ph-bold ph-paper-plane-right"></i></button></form>`:''}</div>`}
+     <button class="btn small" type="submit" aria-label="Send comment"><i class="ph-bold ph-paper-plane-tilt"></i></button></form>`:''}</div>`}
 function itemHTML(x){
   let head='',body='';
   if(x.t==='post'){
@@ -72,7 +80,8 @@ function itemHTML(x){
     body=(x.cap?`<p class="fdtext">${esc(x.cap)}</p>`:'')+`<div class="fdgrid n${Math.min(x.ids.length,4)}">${x.ids.slice(0,4).map((id,i)=>`<button type="button" data-ph="${id}" aria-label="Open photo"><img src="${api()}/photos/img?id=${id}&t=1" alt="" loading="lazy">${i===3&&x.n>4?`<span>+${x.n-4}</span>`:''}</button>`).join('')}</div>
       ${x.ev?`<button type="button" class="fdmore" data-phev="${esc(x.ev)}">See the whole album</button>`:''}`;
   }else if(x.t==='shot'){
-    head=`<span class="av fdico">${SHOT[x.kind]||'⛳'}</span><div class="fdwho"><b>${esc(x.title)}</b><span class="fdmeta">${esc(evName(x.ev))} · ${ago(x.at)}</span></div>`;
+    const fun={ace:'trophy|Hole in one!',eagle:'eagle|Eagle!',albatross:'eagle|Albatross!'}[x.kind];
+    head=`${fun?`<button type="button" class="av fdico fdplay" data-fun="${fun}" aria-label="Play it again">${SHOT[x.kind]}</button>`:`<span class="av fdico">${SHOT[x.kind]||'⛳'}</span>`}<div class="fdwho"><b>${esc(x.title)}</b><span class="fdmeta">${esc(evName(x.ev))} · ${ago(x.at)}</span></div>`;
     body=x.body?`<p class="fdtext">${esc(x.body)}</p>`:'';
   }
   return `<article class="card fdi fd-${x.t}${x.held?' held':''}"><div class="fdhead">${head}</div>${body}${reactBar(x)}${cmtsHTML(x)}</article>`}
@@ -83,13 +92,12 @@ function composer(){const m=typeof S!=='undefined'&&S.authMe;
 /* the Club feed page */
 function html(){
   if(!tok())return (typeof pageHead==='function'?pageHead('Club feed'):'')+'<div class="card empty fd"><i class="ph-bold ph-users-three"></i>Sign in to see the club feed and post with the members.</div>';
-  if(!BUSY&&Date.now()-LAST>30000)setTimeout(()=>load(),0);
+  if(!BUSY&&Date.now()-LAST>30000)setTimeout(()=>load(),0);else fun();
   const body=!LOADED?'<p class="meta">Loading the club feed...</p>'
     :ERR&&!ITEMS.length?`<div class="card empty"><i class="ph-bold ph-wifi-slash"></i>${esc(ERR)}<div class="acts"><button class="btn small ghost" data-fdreload>Try again</button></div></div>`
     :!ITEMS.length?'<div class="card empty"><i class="ph-bold ph-chat-circle-dots"></i>Nothing here yet. Be the first to post.</div>'
     :ITEMS.map(itemHTML).join('')+(MORE?`<button type="button" class="btn ghost fdload" data-fdmore>${BUSY?'Loading...':'Show older posts'}</button>`:'<p class="meta fdend">That\'s everything.</p>');
-  return (typeof pageHead==='function'?pageHead('Club feed','Posts from the members, club news, photos and big shots.'):'')
-    +`<div class="fd rise">${LEAD?`<div class="row" style="margin:0 0 10px"><button type="button" class="btn small ghost" data-fdqueue><i class="ph-bold ph-megaphone"></i> Club pages${CLUBQ?' ('+CLUBQ+' waiting)':''}</button></div>`:''}${LEAD&&HELD?`<p class="fdhold"><i class="ph-bold ph-flag"></i> ${HELD} on hold from reports. Look for the gray cards below.</p>`:''}${composer()}${body}</div>`}
+  return `<h2 class="sr">Club feed</h2><div class="fd fdpage rise">${LEAD&&CLUBQ?`<button type="button" class="btn ghost fdload" data-fdqueue><i class="ph-bold ph-megaphone"></i> Club pages${CLUBQ?': '+CLUBQ+' waiting for an OK':''}</button>`:''}${LEAD&&HELD?`<p class="fdhold"><i class="ph-bold ph-flag"></i> ${HELD} on hold from reports. Look for the gray cards below.</p>`:''}${composer()}${body}${LEAD&&!CLUBQ?`<button type="button" class="btn ghost fdload" data-fdqueue><i class="ph-bold ph-megaphone"></i> Club pages${CLUBQ?': '+CLUBQ+' waiting for an OK':''}</button>`:''}</div>`}
 
 /* Home overview: newest two, new count */
 function peek(){if(!tok())return '';if(!LOADED&&!BUSY)setTimeout(()=>load(),0);
@@ -186,17 +194,23 @@ function react(key,kind){const x=find(key);if(!x)return;const was=x.me;
   x.reacts=Object.assign({},x.reacts);if(was){x.reacts[was]--;if(!x.reacts[was])delete x.reacts[was]}
   x.me=was===kind?'':kind;if(x.me)x.reacts[x.me]=(x.reacts[x.me]||0)+1;rerender();   /* show it now, the server confirms */
   call('/feed/react',{key,kind}).catch(e=>{say(errMsg(e));load()})}
+const shutMenu=focus=>{const k=MENU;if(!k)return;MENU='';rerender();if(focus){const b=document.querySelector(`[data-fdmenu="${CSS.escape(k)}"]`);if(b)b.focus()}};
+document.addEventListener('keydown',e=>{if(!MENU)return;if(e.key==='Escape'){e.preventDefault();shutMenu(true);return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){const L=[...document.querySelectorAll('.fddd button')],i=L.indexOf(document.activeElement);if(L.length){e.preventDefault();L[(i+(e.key==='ArrowDown'?1:i<0?0:-1)+L.length)%L.length].focus()}}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)return;
   let b;
+  if((b=t.closest('[data-fdmenu]'))){e.preventDefault();const k=b.dataset.fdmenu;MENU=MENU===k?'':k;rerender();
+    const n=document.querySelector(`[data-fdmenu="${CSS.escape(k)}"]`);if(n){n.focus({preventScroll:true});const d=n.parentNode.querySelector('.fddd');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
+  if(MENU){const inside=t.closest('.fddd');if(!inside){shutMenu(false)}else{const k=MENU;MENU='';setTimeout(()=>{const n=document.querySelector(`[data-fdmenu="${CSS.escape(k)}"]`);if(n&&document.activeElement===document.body)n.focus({preventScroll:true})},60)}}
   if(t.closest('[data-fdpost]')){e.preventDefault();openPost();return}
   if((b=t.closest('[data-fdr]'))){e.preventDefault();const [k,kind]=b.dataset.fdr.split('|');react(k,kind);return}
-  if((b=t.closest('[data-fdclub]'))){e.preventDefault();openClub(b.dataset.fdclub);return}
+  if((b=t.closest('[data-fdclub]'))){e.preventDefault();openClub(b.dataset.fdclub);rerender();return}
   if(t.closest('[data-fdqueue]')){e.preventDefault();openQueue();return}
   if((b=t.closest('[data-socok],[data-socretry],[data-socdrop]'))){e.preventDefault();const d=b.dataset,path=d.socok?'/social/ok':d.socretry?'/social/retry':'/social/drop',id=+(d.socok||d.socretry||d.socdrop);
     if(d.socok&&!confirm('Post this on the club Facebook and Instagram now?'))return;
     call(path,{id}).then(r=>{say(d.socdrop?'Stopped':r.status==='sent'?'Posted to the club pages':r.status==='failed'?'It didn\'t go out.':'OK given. It goes out once the club pages are connected.');
       return socLoad().then(()=>{const q=document.getElementById('fdQ');if(q)q.innerHTML=socList();rerender()})}).catch(x=>say(errMsg(x)));return}
-  if((b=t.closest('[data-fdshare]'))){e.preventDefault();share(b.dataset.fdshare);return}
+  if((b=t.closest('[data-fdshare]'))){e.preventDefault();share(b.dataset.fdshare);rerender();return}
   if((b=t.closest('[data-fdopen]'))){e.preventDefault();const k=b.dataset.fdopen;OPEN.add(k);rerender();
     setTimeout(()=>{const i=document.querySelector(`.fdadd[data-fdcm="${CSS.escape(k)}"] input`);if(i)i.focus()},30);return}
   if((b=t.closest('[data-fdzoom]'))){e.preventDefault();openSheet(`<img class="zoomimg" src="${esc(b.dataset.fdzoom)}" alt=""><div class="acts" style="margin-top:10px"><button class="btn ghost" data-zoomclose>Close</button></div>`);return}
@@ -239,11 +253,21 @@ const css=`.fd .card{border-radius:6px}
 .fd .fdgrid.n3 button:first-child{grid-row:span 2;aspect-ratio:auto}
 .fd .fdgrid img{width:100%;height:100%;object-fit:cover;display:block}
 .fd .fdgrid span{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);font-size:22px;font-weight:700;color:#fff}
-.fd .fdbar{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
-.fd .fdr{min-width:52px;height:40px;padding:0 10px;border:1px solid var(--line);background:var(--panel-2);color:var(--silver);border-radius:4px;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}
-.fd .fdr small{font-size:13px;font-weight:700}
-.fd .fdr.on{border-color:var(--silver);background:#2a2f37}
-.fd .fdc{margin-left:auto}
+.fd .fdbar{position:relative;display:flex;align-items:center;gap:12px;margin-top:8px;min-height:44px}
+.fd .fdpick,.fd .fdtalk{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--silver);font:600 15px/1 var(--body);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.fd .fdpick i{font-size:14px;color:var(--muted)}
+.fd .fdpick[aria-expanded="true"] i{transform:rotate(180deg)}
+.fd .fdtalk{margin-left:auto}
+.fd .fdgot{display:flex;flex-wrap:wrap;gap:2px 10px;min-width:0;font-size:15px;color:var(--silver-2)}
+.fd .fddd{position:absolute;left:0;top:44px;z-index:20;width:210px;max-width:100%;padding:6px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:#1b1f25;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.fd .fddd button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--text);font:600 16px/1 var(--body);text-align:left;cursor:pointer}
+.fd .fddd button:hover,.fd .fddd button[aria-pressed="true"]{background:rgba(255,255,255,.08)}
+.fd .fddd em{width:26px;font-style:normal;font-size:20px;text-align:center}
+.fd .fddd button>i{margin-left:auto}
+.fd .fddd .fdsep{margin-top:6px;border-top:1px solid rgba(255,255,255,.14);border-radius:0 0 6px 6px}
+.fd .fdi:has(.fddd){position:relative;z-index:5;overflow:visible}
+.fd .fdplay{border:0;padding:0;cursor:pointer}
+.fd.fdpage{margin-top:14px}
 .fd .fdcm{margin-top:4px}
 .fd .fdk{display:flex;gap:8px;margin-top:10px}
 .fd .fdk .av{width:30px;height:30px;font-size:12px;flex:none}

@@ -124,5 +124,5 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&onHome()&&Date.now()-LAST>30000)load()});
 if(typeof window.signedIn==='function'){const orig=window.signedIn;window.signedIn=function(){const r=orig.apply(this,arguments);B=null;setTimeout(load,600);return r}}
 setInterval(()=>{if(document.visibilityState==='visible'&&onHome())load()},60000);
-window.RNGCCLUBHOUSE={peek,load,openPost};
+window.RNGCCLUBHOUSE={today:()=>B&&B.today||[],peek,load,openPost};
 })();
