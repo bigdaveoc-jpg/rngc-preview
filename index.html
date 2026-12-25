@@ -1638,9 +1638,21 @@ document.addEventListener('submit',e=>{
      .then(r=>r.json().then(j=>({ok:r.ok,j})))
      .then(({ok,j})=>{if(!ok||!j.url)throw new Error(j.error||'');S.joinCh=d.chapter;save();msg.textContent='';rngcPay(j,()=>{btn.disabled=false},{api:JOIN_API,email:d.email})})
      .catch(err=>{btn.disabled=false;msg.textContent=err.message||'That did not go through. Check your connection and try again.'})}
-  if(e.target.id==='leadMsgForm'){e.preventDefault();const L=LEAD_X[e.target.dataset.lead];if(!$('#lmText').value.trim())return;closeSheet();toast('Message sent to '+L.first+'. Preview only, nothing sent yet.')}
-  if(e.target.id==='sponForm'){e.preventDefault();if(!$('#spName').value.trim()||!$('#spEmail').value.trim()){toast('Add a business name and email');return}closeSheet();toast('Sent to Ross. Preview only, nothing sent yet.')}
+  if(e.target.id==='leadMsgForm'||e.target.id==='sponForm'){e.preventDefault();sendContact(e.target)}
 });
+const contactWho=()=>{const m=S.authMe;return (m&&m.email?`<p class="help" style="margin:6px 0 0">From ${esc(m.name)}, ${esc(m.email)}</p>`
+  :`<label for="ctName">Your name</label><input class="field" id="ctName" name="who" maxlength="60" autocomplete="name">
+   <label for="ctEmail">Email</label><input class="field" id="ctEmail" name="email" type="email" maxlength="80" autocomplete="email">`)
+  +'<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><p class="si-msg bad" role="status"></p>'};
+function sendContact(f){
+  const lead=f.id==='leadMsgForm',L=LEAD_X[lead?f.dataset.lead:'ross'],me=S.authMe||{},v=n=>((f.elements[n]||{}).value||'').trim(),msg=f.querySelector('.si-msg'),b=f.querySelector('button[type=submit]');
+  const d={kind:lead?'leader':'sponsor',to:L.id,name:v('who')||me.name||'',email:v('email')||me.email||'',phone:v('phone'),business:v('biz'),text:v('text'),website:v('website')};
+  const bad=!lead&&!d.business?'Add your business name.':lead&&!d.text?'Type your message.':!d.name?'Add your name.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)?'Check the email address.':'';
+  if(bad){msg.textContent=bad;return}
+  b.disabled=true;msg.textContent='Sending...';
+  authCall('/club/contact',d).then(()=>{
+    openSheet(`<h3>Sent to ${esc(L.first)}</h3><p class="help" style="font-size:15px">Expect a reply by email at ${esc(d.email)}.</p><button class="btn full" data-zoomclose>Close</button>`)})
+   .catch(err=>{b.disabled=false;msg.textContent=err.status&&err.status!==404?err.message:'That did not go through. Check your connection and tap Send again.'})}
 /* questions first: the old free request to the chapter president, no payment */
 document.addEventListener('click',e=>{const b=e.target.closest('#joinAsk');if(!b)return;
   const d=joinVals(),msg=$('#joinMsg');if(d.website)return;if(!joinCheck(d,msg,true))return;
@@ -1663,7 +1675,7 @@ function openLeader(id){
    <h4 class="minihead">Bio</h4><p class="biotext">Bio coming soon: how ${esc(L.first)} got into the club, home course and favorite Raiders memory.</p>
    <h4 class="minihead">Contact</h4>
    <p class="help" style="margin:0 0 6px">Messages go to ${esc(L.first)}'s club inbox. Phone and email stay private until they reply.</p>
-   <form id="leadMsgForm" data-lead="${L.id}"><label for="lmText">Message ${esc(L.first)}</label><textarea class="field" id="lmText" maxlength="500" required placeholder="Questions about the chapter, events or sponsorship"></textarea>
+   <form id="leadMsgForm" data-lead="${L.id}" novalidate><label for="lmText">Message ${esc(L.first)}</label><textarea class="field" id="lmText" name="text" maxlength="500" placeholder="Questions about the chapter, events or sponsorship"></textarea>${contactWho()}
    <button class="btn full" type="submit"><i class="ph-bold ph-paper-plane-tilt"></i> Send to ${esc(L.first)}</button></form>
    ${chs.length?`<button class="btn ghost full" data-sub="home|join" data-joinch="${chs[chs.length-1]}"><i class="ph-bold ph-identification-badge"></i> Join ${esc(L.first)}'s chapter</button>`:''}`);
 }
@@ -1710,10 +1722,9 @@ function sponsorsHTML(){
    <div class="card sponcta"><div><b>Sponsor the club</b><p>Put your brand in front of Raiders fans at every scramble, the Raider Cup and on the club channels.</p></div><button class="btn" id="sponBtn"><i class="ph-bold ph-handshake"></i> Talk to Ross</button></div>`;
 }
 document.addEventListener('click',e=>{if(e.target.closest('#sponBtn'))openSheet(`<h3>Sponsor the club</h3><p class="help" style="margin:0 0 4px">This goes to Ross Ricks, club president.</p>
-  <form id="sponForm"><label for="spName">Business name</label><input class="field" id="spName" maxlength="60" required>
-  <label for="spWho">Your name</label><input class="field" id="spWho" maxlength="40">
-  <label for="spEmail">Email</label><input class="field" id="spEmail" type="email" maxlength="80" required>
-  <label for="spMsg">What do you have in mind?</label><textarea class="field" id="spMsg" maxlength="500" placeholder="Event sponsor, hole sponsor, Raider Cup, gear"></textarea>
+  <form id="sponForm" novalidate><label for="spName">Business name</label><input class="field" id="spName" name="biz" maxlength="60" autocomplete="organization">
+  <label for="spMsg">What do you have in mind?</label><textarea class="field" id="spMsg" name="text" maxlength="500" placeholder="Event sponsor, hole sponsor, Raider Cup, gear"></textarea>
+  <label for="spPhone">Phone (optional)</label><input class="field" id="spPhone" name="phone" type="tel" maxlength="20" autocomplete="tel">${contactWho()}
   <button class="btn full" type="submit">Send to Ross</button></form>`)});
 
 
