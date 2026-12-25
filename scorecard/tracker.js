@@ -1146,8 +1146,11 @@ function trJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'
 {const jq=new URLSearchParams(location.search).get('join');if(jq&&!CASUAL)setTimeout(()=>trJoin(jq),400)}
 
 /* history rows and round pages show each round in its own currency (dollars or Raider Bucks) */
-{const _row=trRow;trRow=function(r,p){const pc=window.__cur;window.__cur=r.cur||'usd';try{return _row(r,p)}finally{window.__cur=pc}};
- const _rd=trRound;trRound=function(id){const r=G.rounds.find(x=>x.id===id);window.__cur=(r&&r.cur)||'usd';return _rd(id)}}
+/* while Raider Bucks are hidden (bucks.js), an old round played for Bucks shows its golf and leaves the Bucks out */
+const noBucks=(r,draw)=>{if(!r||r.cur!=='rb'||!(window.RNGCBUCKS&&RNGCBUCKS.hidden))return draw();
+  const k={money:r.money,bets:r.bets,skins:r.skins};r.money={};r.bets=[];r.skins=null;try{return draw()}finally{Object.assign(r,k)}};
+{const _row=trRow;trRow=function(r,p){const pc=window.__cur;window.__cur=r.cur||'usd';try{return noBucks(r,()=>_row(r,p))}finally{window.__cur=pc}};
+ const _rd=trRound;trRound=function(id){const r=G.rounds.find(x=>x.id===id);window.__cur=(r&&r.cur)||'usd';return noBucks(r,()=>_rd(id))}}
 /* a round with scores on this course from the last day: its card stays as it was until the round is saved */
 const trStarted=id=>Object.values(G.live||{}).some(l=>l.course===id&&Date.now()-l.date<864e5&&Object.values((trRoundState(l.id)||{}).scores||{}).some(g=>Object.values(g||{}).some(h=>Object.values(h||{}).some(v=>v!=null))))||(!CASUAL&&XEV===S.event&&EV().course===id&&evStarted());
 /* saved library courses pick up new hole maps quietly when there's signal (a course is kept on the phone when picked) */

@@ -369,7 +369,7 @@ document.write('<div style="min-height:100vh;display:flex;align-items:center;jus
 <div class="wrap" id="app"></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Team card"></div>
-<script src="../bucks.js?v=club3-api"></script>
+<script src="../bucks.js?v=club4-api"></script>
 <script src="holes-chimera.js?v=28"></script>
 <script src="hole3d.js?v=2"></script>
 <script src="upload.js?v=2"></script>
@@ -1355,8 +1355,8 @@ function settleUp(led){const P=PEOPLE(),pos=[],neg=[],tx=[];for(const[pid,v]of O
   return tx}
 function betsPage(){const t=myTeam(),P=PEOPLE(),list=field(),bets=myBets(),ps=ids(t);$('#app').className='wrap';
   /* Raider Bucks are for signed-in members; guests on a pass keep cash tallies */
-  const RBOK=!!window.RNGCBUCKS&&(()=>{try{return !!localStorage.getItem('rngc-auth-token')}catch(e){return false}})();
-  if(!RBOK&&S.betCur==='rb'){S.betCur='usd';save()}
+  const RBOK=!!window.RNGCBUCKS&&!RNGCBUCKS.hidden&&(()=>{try{return !!localStorage.getItem('rngc-auth-token')}catch(e){return false}})();
+  if(!RBOK&&S.betCur==='rb'&&!bets.length){S.betCur='usd';save()}
   if(RBOK){RNGCBUCKS.ensureWelcome();if(!S.betCur&&!bets.length){S.betCur='rb';save()}}const RB=curNow()==='rb';
   const res=bets.map(b=>({b,r:settleBet(b,list)}));const led={};for(const{r}of res)for(const[k,v]of Object.entries(r.led))led[k]=(led[k]||0)+v;
   const inGroup=res.filter(x=>x.b.type!=='team'),teamBets=res.filter(x=>x.b.type==='team'),inLed={};for(const{b,r}of inGroup)for(const[k,v]of Object.entries(r.led))inLed[k]=(inLed[k]||0)+v;
@@ -1521,7 +1521,7 @@ function tellClub(){try{if(window.parent!==window){window.parent.postMessage({go
 addEventListener('hashchange',tellClub);tellClub();fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=56-api"></script>
+<script src="tracker.js?v=57-api"></script>
 <script src="weather.js?v=2"></script>
 <script src="balls.js?v=4"></script>
 <script src="bag.js?v=1"></script>

@@ -47,7 +47,7 @@ const catOf=n=>/hat|cap|beanie|visor/i.test(n)?'hats':/polo|tee\b|t-shirt|shirt|
 const uniq=a=>[...new Set(a.filter(Boolean))];
 const pimg=u=>`<img src="${esc(u)}" alt="" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;background:#fff;display:block">`;
 function liveHTML(){
-  const list=LIVE.filter(p=>cat==='all'||catOf(p.name)===cat),rbOn=!!window.RNGCBUCKS&&typeof S!=='undefined'&&S.member;
+  const list=LIVE.filter(p=>cat==='all'||catOf(p.name)===cat),rbOn=!!window.RNGCBUCKS&&!RNGCBUCKS.hidden&&typeof S!=='undefined'&&S.member;
   return `<div class="rgx"><h3 class="shophead">The club collection</h3>
    <div class="card mock"><i class="ph-bold ph-package"></i><span><b>Made to order</b> by our print partner and shipped to your door. Buy checks out on the club store${rbOn?'; members can also trade Raider Bucks':''}.</span></div>
    <div class="cats" role="tablist">${CATS.map(([k,t])=>`<button class="chip" data-rgcat="${k}" aria-pressed="${cat===k}">${t}</button>`).join('')}</div>
@@ -57,7 +57,7 @@ function liveHTML(){
 const lv=()=>{const p=LIVE.find(x=>x.id===lsel.id);const v=p.variants.find(x=>(x.color||'')===(lsel.c||'')&&(x.size||'')===(lsel.z||''))||null;return {p,v}};
 function lsheet(){
   const {p,v}=lv(),colors=uniq(p.variants.map(x=>x.color)),sizes=uniq(p.variants.filter(x=>(x.color||'')===(lsel.c||'')).map(x=>x.size));
-  const rbOn=!!window.RNGCBUCKS&&S.member,bal=rbOn?RNGCBUCKS.balance():0,img=(v&&v.image)||p.image,usd=v?v.usd:p.usd,rb=v?v.rb:p.rb;
+  const rbOn=!!window.RNGCBUCKS&&!RNGCBUCKS.hidden&&S.member,bal=rbOn?RNGCBUCKS.balance():0,img=(v&&v.image)||p.image,usd=v?v.usd:p.usd,rb=v?v.rb:p.rb;
   openSheet(`<div class="rgsheet"><div class="art">${pimg(img)}</div><h3>${esc(p.name)}</h3>
    ${colors.length>1?`<div class="lbl">Color${lsel.c?': '+esc(lsel.c):''}</div><div class="opt">${colors.map(k=>`<button class="chip" data-rlc="${esc(k)}" aria-pressed="${lsel.c===k}">${esc(k)}</button>`).join('')}</div>`:''}
    ${sizes.length>1?`<div class="lbl">Size</div><div class="opt">${sizes.map(z=>`<button class="chip" data-rlz="${esc(z)}" aria-pressed="${lsel.z===z}">${esc(z)}</button>`).join('')}</div>`:''}

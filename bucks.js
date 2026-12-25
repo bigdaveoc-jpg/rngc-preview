@@ -84,7 +84,11 @@ function redeem(id,now){
   (w.orders=w.orders||[]).unshift({id:oid,item:it.id,n:it.n,b:it.b,at:now,status:'requested'});
   store(w);return {ok:true,order:oid,bal:bal(w)};
 }
-window.RNGCBUCKS={KEY,EARN,STORE,fmt,fmtN,load,post,earn,bet,redeem,redeemAsync,ensureWelcome,sync,flush,club,api,remote,
+/* HIDDEN (David, Dec 25 2026: "Let's hide the Raider Bucks. From everything right now."): true takes Raider Bucks off every screen: the Home
+   card, shop prices and trades, side bets, the club rules sheet and the footer link. Wallets, history and earning are untouched,
+   so false brings everything back as it was. */
+const HIDDEN=true;
+window.RNGCBUCKS={hidden:HIDDEN,KEY,EARN,STORE,fmt,fmtN,load,post,earn,bet,redeem,redeemAsync,ensureWelcome,sync,flush,club,api,remote,
   balance(){if(remote()){const c=jget(CACHE,null);return c&&typeof c.bal==='number'?c.bal:0}return bal(load())},
   /* the scorecard's money() asks which currency a bet is in */
   cur(){return window.__cur||'usd'}};
@@ -116,7 +120,7 @@ const B=window.RNGCBUCKS;
 .rbs .bar{height:6px;border-radius:3px;background:var(--panel-2);overflow:hidden}.rbs .bar i{display:block;height:100%;background:var(--silver-2)}
 `;document.head.appendChild(s)})();
 
-window.bucksCard=function(){B.ensureWelcome();return `<button class="card rbcard" data-rbopen><i class="ph-fill ph-coins big"></i><div><b>${B.fmtN(B.balance())} RB</b><span>Raider Bucks: earn them golfing, play side bets, trade for club gear</span></div><i class="ph-bold ph-caret-right go"></i></button>`};
+window.bucksCard=function(){if(B.hidden)return '';B.ensureWelcome();return `<button class="card rbcard" data-rbopen><i class="ph-fill ph-coins big"></i><div><b>${B.fmtN(B.balance())} RB</b><span>Raider Bucks: earn them golfing, play side bets, trade for club gear</span></div><i class="ph-bold ph-caret-right go"></i></button>`};
 let tab='wallet';
 function sheetHTML(){
   const w=B.load(),b=B.balance(),seg=(k,t)=>`<button class="chip" data-rbtab="${k}" aria-pressed="${tab===k}">${t}</button>`;
