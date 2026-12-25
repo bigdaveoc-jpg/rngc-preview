@@ -2043,10 +2043,12 @@ const FANTASY_ON=false;   /* club fantasy league, hidden for now (David, Dec 25 
 function renderGames(){
   const v=$('#v-games');
   const chip=(k,ic,t)=>`<button class="chip" data-gv="${k}" aria-pressed="${S.gview===k}"><i class="ph-bold ph-${ic}"></i> ${t}</button>`;
-  const seg=evTop('games')+`<div class="seg" role="tablist" aria-label="Games">${chip('sched','calendar-dots','Schedule')}${chip('news','newspaper','Player news')}${FANTASY_ON?chip('ff','trophy','Fantasy'):''}</div>`;
+  const seg=evTop('games')+`<div class="seg" role="tablist" aria-label="Games">${chip('sched','calendar-dots','Schedule')}${chip('tail','map-pin','Tailgate')}${chip('news','newspaper','Player news')}${FANTASY_ON?chip('ff','trophy','Fantasy'):''}</div>`;
   loadSchedule();loadAllPred();
   if(S.gview==='ff'&&!FANTASY_ON)S.gview='sched';
   if(S.gview==='ff'){v.innerHTML=seg+ffHTML();return}
+  document.body.classList.toggle('tgon',S.gview==='tail');
+  if(S.gview==='tail'){if(window.RNGCTAIL)RNGCTAIL.render(v,seg);else v.innerHTML=seg;return}
   if(S.gview==='news'){v.innerHTML=seg+'<div id="gnews"></div>';loadNews();fillNews();return}
   v.innerHTML=seg+`<div class="gwrap"><div class="gside"><div class="mapbox" id="gmap" aria-label="Map of 2026 Raiders stadiums"></div>
    <div class="gkey"><span><i class="k k-star"></i>Allegiant</span><span><i class="k k-ball"></i>Stadium</span><span><i class="k k-mem"></i>Member</span><span><i class="k k-flag"></i>Club course</span></div>
@@ -2924,7 +2926,7 @@ function setTab(t){
   S.tab=t;
   if(window.riseReady&&riseFrom!==t){const h=document.documentElement;h.classList.add('rise-go');clearTimeout(window.riseT);window.riseT=setTimeout(()=>h.classList.remove('rise-go'),800)}
   window.riseReady=true;
-  const lit=navOf(t);if(window.RNGCCHAT)RNGCCHAT.leave(t);
+  const lit=navOf(t);if(window.RNGCCHAT)RNGCCHAT.leave(t);document.body.classList.toggle('tgon',t==='games'&&S.gview==='tail');
   document.querySelectorAll('.tab[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===lit));
   if(t!=='golf')document.body.classList.remove('golffull');
   if(locked(t)){showGate(t);return}
@@ -2979,7 +2981,7 @@ const SUBNAV={
  members:[['Members','dir'],['Tickets','tix'],['Alumni & Hall of Fame','alumni']]
 };
 /* the side menu on a computer lists what sits inside each page too: Games inside Events, my profile and settings inside Members */
-const sideOf=t=>t==='events'?[...SUBNAV.events,...(noGames()?[]:[['Raiders games','in:games:sched'],['Player news','in:games:news']])]
+const sideOf=t=>t==='events'?[...SUBNAV.events,...(noGames()?[]:[['Raiders games','in:games:sched'],['Tailgate','in:games:tail'],['Player news','in:games:news']])]
   :t==='members'?[...SUBNAV.members,...SUBNAV.settings.map(([l,k])=>[l,'in:settings:'+k])]:SUBNAV[t]||[];
 const SUB={};
 function subNow(t){
@@ -3019,7 +3021,8 @@ function goSub(t,k){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;const i=b.dataset.sub.indexOf('|');goSub(b.dataset.sub.slice(0,i),b.dataset.sub.slice(i+1))});
 document.addEventListener('click',e=>{if(e.target.closest('[data-ev],[data-gv],[data-mv],[data-board]'))setTimeout(renderSubnav,0)});
 /* links in emails, texts and phone alerts: /#/messages (and the older /#/members/inbox) */
-function hashGo(){if(!/^#\/(messages|members\/inbox)$/.test(location.hash))return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}closeSheet();setTab('messages')}
+function hashGo(){if(location.hash==='#/tailgate'&&!noGames()){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}closeSheet();S.gview='tail';save();setTab('games');return}
+  if(!/^#\/(messages|members\/inbox)$/.test(location.hash))return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}closeSheet();setTab('messages')}
 addEventListener('hashchange',hashGo);
 $('#tabProfile').addEventListener('click',()=>$('#btnProfile').click());
 document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='home')S.hpage='overview';if(b.dataset.tab==='golf'&&(S.tab==='golf'||S.tab==='courses'))S.golfv='me';if(b.dataset.tab==='members'){S.mview='dir';save()}setTab(b.dataset.tab)}));
@@ -3490,8 +3493,9 @@ syncTop();
 <script src="terms.js?v=ross4-api"></script>
 <script src="suggest.js?v=3-api"></script>
 <script src="menus.js?v=9"></script>
-<script src="chat.js?v=1"></script>
-<script src="live.js?v=10"></script>
+<script src="chat.js?v=2"></script>
+<script src="tailgate.js?v=1"></script>
+<script src="live.js?v=11"></script>
 <script src="scorecard/upload.js?v=2"></script>
 <script src="evsetup.js?v=4"></script>
 <script src="pay.js?v=10"></script>

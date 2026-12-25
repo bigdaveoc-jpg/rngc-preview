@@ -224,7 +224,7 @@ function names(){const el=box.querySelector('.cpick');if(!el||!C.pick)return;con
    +(DIR.items?P.map(m=>row(`data-cto="${esc(m.id)}"`,avOf(Object.assign({},m,{hof:null})),m.name,chapLine(m)+(m.app===false?', not on the app yet':''))).join(''):'<p class="meta" style="padding:12px 16px">Loading names...</p>')
    +(DIR.items&&!P.length&&q?'<p class="meta" style="padding:12px 16px">Nobody by that name is on the app.</p>':'')+(ld&&!q?'<div class="acts" style="padding:14px 16px"><button type="button" class="btn ghost small" data-connadd="1">Add a member</button><button type="button" class="btn ghost small" id="msgLink">Send a sign-up link</button></div>':'')+'</div>'}
 /* open the conversation with this member, from anywhere in the app */
-function to(pid){const m=mem(pid)||{};if(S.tab!=='messages')setTab('messages');open('p:'+pid,{name:m.name||'Member'})}
+function to(pid,name){const m=mem(pid)||{};if(S.tab!=='messages')setTab('messages');open('p:'+pid,{name:m.name||name||'Member'})}
 function news(o){shut();setTimeout(()=>openCompose(o),330)}
 
 /* ---------- more: report, block, put away ---------- */
