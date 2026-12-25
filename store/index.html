@@ -162,6 +162,7 @@ function done(id,k,tries){let txn='',res=null;try{txn=sessionStorage.getItem('rn
 /* paid sign-up (Dec 4 2026): a paid membership comes back with the new member's own sign-in link */
 function memberBox(m){if(!m)return'';
   if(m.link)return`<div class="welcome"><b>You're in the club.</b><p class="muted">Last step: pick a password for the club app. Takes 10 seconds. We emailed this link too.</p><a class="btn" href="${esc(m.link)}">Set up my app sign-in</a>${m.duesTo?`<p class="muted" style="margin:10px 0 0;font-size:14px">Membership good through ${esc(fmtDay(m.duesTo))}.</p>`:''}</div>`;
+  if(m.emailed||m.need_link)return`<div class="welcome"><b>Dues paid, thanks.</b><p class="muted">${m.emailed?'Your app sign-in link is in the email we just sent you.':'Ask your chapter president for your app sign-in link.'}</p></div>`;
   if(m.test)return`<div class="welcome"><b>Test order</b><p class="muted">Test checkouts don't add anyone to the club list.</p></div>`;
   if(m.pending)return`<div class="welcome"><b>You're in the club.</b><p class="muted">Your app sign-in link is on its way by email. Your chapter president has your details.</p></div>`;
   return`<div class="welcome"><b>Dues paid, thanks.</b><p class="muted">${m.duesTo?'Membership good through '+esc(fmtDay(m.duesTo))+'. ':''}Sign in to the club app like always.</p></div>`}
