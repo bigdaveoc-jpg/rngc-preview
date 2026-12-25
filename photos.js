@@ -115,5 +115,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)r
 
 /* after the first screen is up (speed pass, Nov 27) */
 (window.requestIdleCallback||function(f){setTimeout(f,1200)})(()=>load(),{timeout:2500});
-window.RNGCPHOTOS={html,evRow,load,openAdd,openAlbum};
+/* one button for the event card; adding a photo is one tap further, inside the album */
+const evBtn=e=>{if(!started(e))return '';const n=of(e.id).length;return `<button class="btn small ghost" data-phev="${esc(e.id)}"><i class="ph-bold ph-images"></i> Photos${n?' ('+n+')':''}</button>`};
+const evAdd=e=>started(e)&&tok()?`<button class="btn small ghost" data-phadd="${esc(e.id)}"><i class="ph-bold ph-camera-plus"></i> Add photos</button>`:'';
+window.RNGCPHOTOS={html,evRow,evBtn,addBtn:evAdd,load,openAdd,openAlbum};
 })();

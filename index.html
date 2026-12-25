@@ -1092,6 +1092,28 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 .es-pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .es-pic{border:1px dashed var(--line);border-radius:6px;min-height:120px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:14px;padding:10px;width:100%;margin:0;cursor:pointer;text-transform:none;letter-spacing:0}
 .es-pic.on{border-style:solid;padding:4px}.es-pic img{max-width:100%;max-height:180px;border-radius:4px}
+/* events, said once and lined up (Dec 25 2026) */
+#v-events .toptabs .chip.chip{align-items:center}#v-events .toptabs .chip i{line-height:1;transform:none}
+#v-events .evtabs.evtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;padding-top:0;margin-bottom:12px}
+#v-events .evtabs .chip.chip{justify-content:center;align-items:center;min-height:48px;padding:0}#v-events .evtabs .chip i{line-height:1}
+.evc.evc{display:block;padding:14px}
+.evh{display:flex;gap:12px;align-items:stretch}
+.evc .evh .date{flex:none;width:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border-radius:8px;align-self:flex-start;height:72px}
+.evc .evh .date b{font-size:28px}.evc .evh .date span{font-size:13px;color:var(--silver)}
+.evt{flex:1;min-width:0;align-self:center}
+.evc .evt h3{font-size:22px;overflow-wrap:anywhere}
+.evc .evt .where{margin:3px 0 0;font-size:15px;line-height:1.3;color:var(--silver-2)}
+.evwhen{margin:3px 0 0;font-size:15px;font-weight:700;color:var(--text)}
+.evlive{display:inline-flex;align-items:center;gap:6px;color:#ff8a8f}.evlive i{width:9px;height:9px;border-radius:50%;background:#ff4c55}
+.evth{flex:none;width:58px;height:72px;border-radius:8px;overflow:hidden;padding:0;position:relative;background:var(--panel)}
+.evth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.evc .note{margin:12px 0 0;font-size:15px;line-height:1.45;color:#c3c9d2}
+.evrules summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.evrules .meta{white-space:pre-line}
+.evb{display:grid;font-size:15px;grid-template-columns:repeat(auto-fit,minmax(max(7.8em,34%),1fr));gap:8px;margin-top:12px}
+.evb .btn.btn{width:100%;min-width:0;min-height:48px;padding:0 8px;font-size:15px}
+.evb>:last-child:nth-child(odd):not(.wide){grid-column:1/-1}
+.evb .wide{grid-column:1/-1}.evb .wide~:last-child:nth-child(odd){grid-column:auto}.evb .wide~:last-child:nth-child(even){grid-column:1/-1}
+.evb.evlead{padding-top:12px;border-top:1px solid var(--line)}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
 <noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}</style></noscript>
@@ -1752,26 +1774,60 @@ const openSponsor=()=>openSheet(`<h3>Sponsor the club</h3><p class="help" style=
 
 
 /* ---------- events ---------- */
+/* event cards (David, Dec 25 2026: "clean up this whole area, spacing, extra verbiage repeating itself"): say each thing once.
+   Leaders type names like "FALL OF THE TITANS - BLIND DRAW - BEST BALL TOURNAMENT": the first part is the title, the rest is
+   the format, and whatever the notes repeat is left out. Nothing saved on the event changes, only how the card reads. */
+const loud=t=>{const l=String(t).replace(/[^a-z]/gi,'');return l.length>3&&l===l.toUpperCase()};
+const calm=t=>{t=String(t||'').trim();if(!loud(t))return t;t=t.toLowerCase();return t[0].toUpperCase()+t.slice(1)};
+const calmPlace=t=>{t=String(t||'').trim();if(loud(t))t=t.toLowerCase().replace(/(^|[\s(-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Nv|Ca|Az|Ut)\b/g,m=>m.toUpperCase());return t.replace(/ - /g,', ')};
+const evWords=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!/^(and|the|a|of|with|tournament|event)$/.test(w));
+function evSay(e){
+  const parts=String(e.name||'').split(' - ').map(x=>x.trim()).filter(Boolean),title=parts.shift()||'';
+  const fmt=calm(parts.join(', ').replace(/\s*\btournament\b/i,'')),said=new Set(evWords(e.name));
+  const lines=String(e.note||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const time=/^\d{1,2}(:\d\d)?\s*[ap]\.?m\b/i.test(lines[0]||'')&&lines[0].length<=40?lines.shift():'';
+  const rest=lines.map(l=>/\./.test(l)?l:l.split(/,\s*/).filter(x=>!evWords(x).every(w=>said.has(w))).join(', ')).filter(Boolean).map(calm);
+  const size=/blind draw/i.test(e.name+' '+e.note)?(e.cap?e.cap+' players max':''):String(e.spots||'').replace(/^Singles · /,'');
+  return {title,time,text:[fmt,...rest,size].filter(Boolean).map(x=>x.replace(/[.\s]+$/,'')+'.').join(' ')}}
+const evCash=e=>(String(e.price||'').match(/\$[\d,]+/)||[''])[0];
+/* two buttons to a row, one bright one, and an odd last button takes the whole row */
+const evBtns=(a,c='')=>{a=a.filter(Boolean);return a.length?`<div class="evb ${c}">${a.join('')}</div>`:''};
 function evCard(e){
-  const f=fmtDate(e.date),past=isPast(e.date),going=!!S.rsvp[e.id];
-  const live=!past&&window.RNGCLIVE&&RNGCLIVE.isLive(e.id);
-  return `<article class="card ev ${past?'past':''}" id="ev-${esc(e.id)}"><div class="date"><b>${f.d}</b><span>${f.m}</span></div>
-   <div><h3>${esc(e.name)}</h3><div class="where">${esc(e.where)}</div><div class="note">${esc(e.note)}</div>${e.flyer?`<button class="evfly" data-zoom="${esc(e.flyer)}" aria-label="Open the flyer for ${esc(e.name)}"><img src="${esc(e.flyer)}" alt="Flyer for ${esc(e.name)}" loading="lazy"></button>`:''}${e.rules?`<details class="evrules" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Event rules</summary><p class="meta" style="white-space:pre-line;margin-top:6px">${esc(e.rules)}</p></details>`:''}
-   <div class="row">${live?'<span class="rl-pill"><i></i>LIVE NOW</span>':e.closed&&!past?'<span class="pill">Final</span>':''}<span class="pill">${esc(e.chapter)}</span><span class="pill">${esc(e.price)}</span>${e.spots&&!past?`<span class="pill hot">${esc(e.spots)}</span>`:''}${past?'<span class="pill">Past event</span>':`<span class="grow"></span>
-   <button class="btn small ghost ${going?'on':''}" data-rsvp="${esc(e.id)}" aria-pressed="${going}">${going?'<i class="ph-bold ph-check"></i> Interested':'<i class="ph-bold ph-star"></i> Interested'}</button>
-   ${e.url&&!(e.zelle&&/\/store\//.test(e.url))?`<a class="btn small" href="${safeUrl(e.url)}" ${ext}>Register and pay</a>`:''}${e.zelle?`<button class="btn small sq" data-zelle="${esc(e.id)}"><i class="ph-bold ph-qr-code"></i> Pay with Zelle</button>`:''}${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canInfo(e)?`<button class="btn small ghost" data-evinfo="${esc(e.id)}"><i class="ph-bold ph-gear-six"></i> Event setup</button>`:''}`}</div>
-   ${!past&&SCORECARD_EVENTS.includes(e.id)?`<div class="row" style="margin-top:8px">${e.date===ptToday()&&!live&&!e.closed&&window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canInfo(e)?`<button class="btn small" data-evgo="${esc(e.id)}"><i class="ph-bold ph-play"></i> Start event</button>`:''}<a class="btn small ghost" href="${esc(scUrl(e.id,'event'))}"><i class="ph-bold ph-pencil-simple-line"></i> Live scorecard</a><a class="btn small ghost" href="${esc(scUrl(e.id,'board'))}"><i class="ph-bold ph-ranking"></i> Leaderboard</a>${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canEdit(e.chapter)?`<a class="btn small ghost" href="${esc(scUrl(e.id,'setup'))}"><i class="ph-bold ph-pencil-simple"></i> Edit event</a>`:''}${typeof passBtn==='function'?passBtn(e):''}</div>`:''}
-   ${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(e)?`<div class="row" style="margin-top:8px"><button class="btn small ghost sq" data-evpic="${esc(e.id)}"><i class="ph-bold ph-image"></i> ${e.flyer?'Change picture':'Add picture'}</button></div>`:''}
-   ${window.RNGCPHOTOS?RNGCPHOTOS.evRow(e):''}
-   </div></article>`;
+  const f=fmtDate(e.date),past=isPast(e.date),going=!!S.rsvp[e.id],w=evSay(e),id=esc(e.id),C=window.RNGCCHAPTER&&S.authMe?RNGCCHAPTER:null;
+  const live=!past&&window.RNGCLIVE&&RNGCLIVE.isLive(e.id),today=e.date===ptToday(),card=!past&&SCORECARD_EVENTS.includes(e.id);
+  const near=live||new Date(e.date)-new Date(ptToday())<=864e5;   /* scoring shows from the day before, not weeks ahead */
+  const start=card&&today&&!live&&!e.closed&&C&&C.canInfo(e),setup=!past&&C&&C.canInfo(e);
+  const cash=evCash(e),zel=!past&&e.zelle,reg=!past&&e.url&&!(e.zelle&&/\/store\//.test(e.url));
+  const b=(cls,at,ic,t)=>`<button class="btn small ${cls}" ${at}><i class="ph-bold ph-${ic}"></i> ${t}</button>`,l=(cls,h,ic,t)=>`<a class="btn small ${cls}" href="${esc(scUrl(e.id,h))}"><i class="ph-bold ph-${ic}"></i> ${t}</a>`;
+  const score=card&&near&&!e.closed,day=today||live;
+  const extra=[past?'':e.chapter&&e.chapter!=='National'?e.chapter+' chapter.':'',past||zel||reg?'':esc(e.price)].filter(Boolean).join(' ');
+  return `<article class="card ev evc ${past?'past':''}" id="ev-${id}">
+   <div class="evh"><div class="date"><span>${f.m}</span><b>${f.d}</b></div>
+    <div class="evt"><h3>${esc(w.title)}</h3><p class="where">${esc(calmPlace(e.where))}</p>${live||e.closed&&!past||w.time?`<p class="evwhen">${live?'<span class="evlive"><i></i>Live now</span>':e.closed?'Final':esc(w.time)}</p>`:''}</div>
+    ${e.flyer?`<button class="evth" data-zoom="${esc(e.flyer)}" aria-label="Open the flyer for ${esc(w.title)}"><img src="${esc(e.flyer)}" alt="" loading="lazy"></button>`:''}</div>
+   ${past?'':`<p class="note">${esc([w.text,extra].filter(Boolean).join(' '))}</p>`}
+   ${e.rules&&!past?`<details class="evrules"><summary>Event rules</summary><p class="meta">${esc(e.rules)}</p></details>`:''}
+   ${past?evBtns([window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e),window.RNGCPHOTOS&&RNGCPHOTOS.addBtn(e),C&&C.canPic&&C.canPic(e)&&b('ghost',`data-evpic="${id}"`,'image',e.flyer?'Change picture':'Add picture')])
+    :evBtns([start&&b('',`data-evgo="${id}"`,'play','Start event').replace('btn small','btn small wide'),
+     score&&l(start||!day?'ghost':'','event','pencil-simple-line','Keep score'),(score||card&&e.closed)&&l('ghost','board','ranking','Leaderboard'),
+     zel&&b(day?'ghost':'',`data-zelle="${id}"`,'qr-code',cash?'Pay '+cash:'Pay with Zelle'),
+     reg&&`<a class="btn small ${day||zel?'ghost':''}" href="${safeUrl(e.url)}" ${ext}><i class="ph-bold ph-arrow-square-out"></i> ${cash&&!zel?'Pay '+cash:'Register'}</a>`,
+     !day&&`<button class="btn small ghost ${going?'on':''}" data-rsvp="${id}" aria-pressed="${going}"><i class="ph-bold ph-${going?'check':'star'}"></i> Interested</button>`,
+     day&&window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e)])
+    +evBtns([card&&typeof passBtn==='function'&&passBtn(e).replace('Guest pass QR','Guest pass'),setup&&b('ghost',`data-evinfo="${id}"`,'gear-six','Event setup'),
+     !setup&&card&&C&&C.canEdit(e.chapter)&&l('ghost','setup','pencil-simple','Edit event'),
+     !setup&&C&&C.canPic&&C.canPic(e)&&b('ghost',`data-evpic="${id}"`,'image',e.flyer?'Change picture':'Add picture')],'evlead')}
+  </article>`;
 }
+/* the page's tabs, evenly spread; leaders get New event on the same line */
+const evTabs=()=>subChips('events').replace('chips subchips','chips subchips evtabs').replace(/<\/div>$/,(window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canLead()?'<button class="chip" data-evnew aria-label="New event"><i class="ph-bold ph-plus"></i> New</button>':'')+'</div>');
 function renderEvents(){
   if(!S.eview||S.eview==='list')S.eview='up';
   const pg=S.eview,v=$('#v-events');
   const list=EVENTS.filter(e=>!e.status&&(inChapter(e.chapter)||e.chapter==='National'));
   const up=list.filter(e=>!isPast(e.date)).sort((a,b)=>a.date<b.date?-1:1),past=list.filter(e=>isPast(e.date)).sort((a,b)=>a.date<b.date?1:-1);
   if(pg==='cup'){const rc=EVENTS.find(e=>e.id==='rc27'),old=EVENTS.find(e=>e.id==='rc26'),going=!!S.rsvp.rc27;
-    v.innerHTML=evTop('events')+subChips('events')+pageHead('Raider Cup','The club\'s signature trip. 2027 heads to Monterey Bay.')+`<div class="cupgrid rise">
+    v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Raider Cup</h2>'+`<div class="cupgrid rise">
      <div><img class="cupflyer" src="${esc(rc.img)}" alt="Raider Cup 2027 flyer: May 28th to 30th, Monterey Bay, captains Mike Haynes and Mervyn Fernandez, $975 per hacker" loading="lazy">${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(rc)?`<button class="btn small ghost sq" data-evpic="rc27" style="margin-top:8px"><i class="ph-bold ph-image"></i> Change picture</button>`:''}</div>
      <div class="stack">
       <div class="card"><div class="row"><span class="pill">2027</span><span class="pill hot">${esc(rc.spots)}</span></div><h3 class="cardh">May 28th-30th, Monterey Bay</h3>
@@ -1782,9 +1838,9 @@ function renderEvents(){
       <a class="btn ghost" href="${safeUrl(old.url)}" ${ext}><i class="ph-bold ph-arrow-square-out"></i> Raider Cup page on the club site</a>
      </div></div>`;return}
   if(pg==='past'){const live=new Set([...up,...past].map(e=>stemOf(e.img)));
-    v.innerHTML=evTop('events')+subChips('events')+pageHead('Past events')+`<div class="evgrid rise">${past.length?past.map(evCard).join(''):'<div class="card empty"><i class="ph-bold ph-calendar-x"></i>No past events for this chapter yet.</div>'}</div>
+    v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Past events</h2>'+`<div class="evgrid rise">${past.length?past.map(evCard).join(''):'<div class="card empty"><i class="ph-bold ph-calendar-x"></i>No past events for this chapter yet.</div>'}</div>
      <h3 class="shophead">Flyers from past events</h3><p class="sub" style="margin-top:0">Every club event back to 2022. Tap one to see it big.</p><div class="flyerwall">${FLYERS.filter(f=>!live.has(f)).map(f=>`<button class="zoomtile" data-zoom="assets/old-site/flyers/${f}.webp" aria-label="Open event flyer"><img src="assets/old-site/flyers/${f}-sm.webp" alt="Event flyer" loading="lazy"></button>`).join('')}</div>`;return}
-  v.innerHTML=evTop('events')+subChips('events')+pageHead('Upcoming events')+(window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canLead()?'<div class="acts" style="margin:0 0 12px"><button class="btn" data-evnew><i class="ph-bold ph-plus"></i> New event</button></div>':'')+`<div class="evgrid rise">${up.length?up.map(evCard).join(''):'<div class="card empty"><i class="ph-bold ph-calendar-x"></i>No dates for this chapter yet. More get posted here as they are set.</div>'}</div>
+  v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Upcoming events</h2>'+`<div class="evgrid rise">${up.length?up.map(evCard).join(''):'<div class="card empty"><i class="ph-bold ph-calendar-x"></i>No dates for this chapter yet. More get posted here as they are set.</div>'}</div>
    ${up.length&&up.every(e=>e.chapter==='Nevada')&&S.chapter!=='Nevada'?'<p class="sub" style="margin-top:10px">Only Nevada has a date posted right now. SoCal and NorCal chapter events show up here as soon as they are set.</p>':''}`;
 }
 document.addEventListener('click',e=>{
@@ -2047,7 +2103,7 @@ function renderGames(){
   loadSchedule();loadAllPred();
   if(S.gview==='ff'&&!FANTASY_ON)S.gview='sched';
   if(S.gview==='ff'){v.innerHTML=seg+ffHTML();return}
-  document.body.classList.toggle('tgon',S.gview==='tail');
+  document.body.classList.toggle('tgon',S.tab==='events'||S.gview==='tail');
   if(S.gview==='tail'){if(window.RNGCTAIL)RNGCTAIL.render(v,seg);else v.innerHTML=seg;return}
   if(S.gview==='news'){v.innerHTML=seg+'<div id="gnews"></div>';loadNews();fillNews();return}
   v.innerHTML=seg+`<div class="gwrap"><div class="gside"><div class="mapbox" id="gmap" aria-label="Map of 2026 Raiders stadiums"></div>
@@ -2926,7 +2982,7 @@ function setTab(t){
   S.tab=t;
   if(window.riseReady&&riseFrom!==t){const h=document.documentElement;h.classList.add('rise-go');clearTimeout(window.riseT);window.riseT=setTimeout(()=>h.classList.remove('rise-go'),800)}
   window.riseReady=true;
-  const lit=navOf(t);if(window.RNGCCHAT)RNGCCHAT.leave(t);document.body.classList.toggle('tgon',t==='games'&&S.gview==='tail');
+  const lit=navOf(t);if(window.RNGCCHAT)RNGCCHAT.leave(t);document.body.classList.toggle('tgon',t==='events'||t==='games'&&S.gview==='tail');
   document.querySelectorAll('.tab[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===lit));
   if(t!=='golf')document.body.classList.remove('golffull');
   if(locked(t)){showGate(t);return}
@@ -2975,7 +3031,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e
 const SUBNAV={
  home:[['Club feed','feed'],['About and media','about'],['Photos','photos'],['Join a chapter','join'],['Invite a friend','invite'],['Club leaders','leaders'],['Club news','news'],['Club shop','shop'],['Sponsors','sponsors']],
  golf:[['My golf','me'],['Play log','log'],['Groups','groups'],['Club events','events'],['Courses','c-list']],
- events:[['Upcoming','up'],['Raider Cup','cup'],['Past events','past']],
+ events:[['Upcoming','up'],['Raider Cup','cup'],['Past','past']],
  courses:[['Our courses','list'],['Find a course','find']],
  forum:[['All posts','All'],['Tournaments','Tournaments'],['Game Day','Game Day'],['Golf Tips','Golf Tips'],['Travel','Travel'],['Gear','Gear']],
  members:[['Members','dir'],['Tickets','tix'],['Alumni & Hall of Fame','alumni']]
@@ -3497,13 +3553,13 @@ syncTop();
 <script src="tailgate.js?v=1"></script>
 <script src="live.js?v=11"></script>
 <script src="scorecard/upload.js?v=2"></script>
-<script src="evsetup.js?v=4"></script>
+<script src="evsetup.js?v=5"></script>
 <script src="pay.js?v=10"></script>
 <script src="chapter.js?v=18-api"></script>
 <script src="courseedit.js?v=2-api"></script>
 <script src="feed.js?v=5-api"></script>
 <script src="clubhouse.js?v=2-ev"></script>
-<script src="photos.js?v=4-api"></script>
+<script src="photos.js?v=5-api"></script>
 <script src="fantasy.js?v=3"></script>
 <script src="guestpass.js?v=club20"></script>
 <script src="bright.js?v=5"></script>

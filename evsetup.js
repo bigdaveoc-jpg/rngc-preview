@@ -119,7 +119,7 @@ const PANE={
    <div class="es-lbl">Closest to pin${pr.length?' · dots are par 3s':''}</div>${holes('ctp',h=>ctp.includes(h))}
    <div class="es-lbl">Long drive</div>${holes('ld',h=>ld===h)}
    <div class="es-lbl">Skins</div><div class="es-g3">${['off','gross','net'].map(k=>`<button type="button" class="es-sm" data-essk="${k}" aria-pressed="${(c.skins||'off')===k}">${k==='off'?'Off':k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
-   ${hasCard(ST.id)?'':'<p class="meta" style="margin-top:12px">The live scorecard for this course is the next piece we build. Your game is saved for it.</p>'}</div>`},
+   ${hasCard(ST.id)?'':'<p class="meta" style="margin-top:12px">The live scorecard for this course is the next piece we build. Your game is saved for it.</p>'}</div>${hasCard(ST.id)?`<div class="es-pf"><a class="linkbtn" href="${esc(scLink(ST.id,'setup'))}">Tees and start time</a></div>`:''}`},
  share(e){const pic=(k,label,src)=>`<div><label class="es-pic${src?' on':''}" for="es${k}In">${src?`<img src="${esc(src)}" alt="${label}">`:`<span>Tap to add the ${label==='Flyer'?'flyer':label}</span>`}</label>
      <input type="file" id="es${k}In" accept="image/*" hidden data-espic="${k==='Fly'?'flyer':'zelle'}">${src?`<button type="button" class="linkbtn" data-espicx="${k==='Fly'?'flyer':'zelle'}">Remove</button>`:''}</div>`;
   return `<div class="es-pb"><div class="es-pics">${pic('Fly','Flyer',e.flyer)}${pic('Zel','Zelle QR',e.zelle)}</div><p class="meta" id="esPicMsg" role="status"></p>
