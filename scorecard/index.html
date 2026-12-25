@@ -70,6 +70,8 @@ h1,h2,.disp{font-family:var(--display);text-transform:uppercase;letter-spacing:.
 .seg button[aria-pressed="true"]{color:var(--text)}
 .seg button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--silver)}
 .teams{display:grid;gap:8px}
+.gpick{padding:4px 12px 12px;margin-bottom:8px}.gph{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left}.gph b{font-size:17px}.gph span{color:var(--muted);font-size:14px;margin-left:auto}
+.gpn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gpn button{min-height:52px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);font-weight:700;font-size:16px;line-height:1.15;overflow-wrap:anywhere}.gpn button[aria-pressed="true"]{background:var(--silver);color:var(--on-silver)}
 .team{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;width:100%}
 .team .hn{width:44px;height:44px;border-radius:8px;background:var(--panel-2);display:grid;place-items:center;font-family:var(--display);font-size:20px;font-weight:800;flex:none;line-height:1}
 .team .hn small{display:block;font-size:9px;letter-spacing:.08em;color:var(--muted);font-family:var(--body);font-weight:700}
@@ -362,7 +364,7 @@ function ok(){try{if(/^#\/tv(\/|$)/.test(location.hash))return true;if(localStor
 /* leaving the TV board, or a pass that ran out, lands on the members-only screen; never in the middle of a hole */
 addEventListener('hashchange',function(){if(!ok()&&!/^#\/(hole|card)/.test(location.hash))location.reload();else if(!ok()&&!window.__wasIn)location.reload()});
 if(ok()){window.__wasIn=!/^#\/tv/.test(location.hash);return}
-document.write('<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif;background:#0b0b0c;color:#e9e9ea"><div style="max-width:420px;width:100%"><div style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#a7a9ac">Raider Nation Golf Club</div><h1 style="font-size:30px;text-transform:uppercase;margin:10px 0">Members only</h1><p style="color:#a7a9ac;line-height:1.5;margin:0 0 18px">Golf opens for club members. Sign in on the club site, or join the club. Playing an event as a guest? Scan the event QR code.</p><a href="/" target="_top" style="display:flex;align-items:center;justify-content:center;min-height:52px;font-size:17px;font-weight:700;border-radius:6px;background:#e9e9ea;color:#0b0b0c;text-decoration:none">Sign in or join</a></div></div><plaintext style="display:none">');})();
+document.write('<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif;background:#0b0b0c;color:#e9e9ea"><div style="max-width:420px;width:100%"><div style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#a7a9ac">Raider Nation Golf Club</div><h1 style="font-size:30px;text-transform:uppercase;margin:10px 0">Members only</h1><p style="color:#a7a9ac;line-height:1.5;margin:0 0 18px">Members: sign in. Guests: scan the event QR code.</p><a href="/#signin" target="_top" style="display:flex;align-items:center;justify-content:center;min-height:52px;font-size:17px;font-weight:700;border-radius:6px;background:#e9e9ea;color:#0b0b0c;text-decoration:none">Sign in</a></div></div><plaintext style="display:none">');})();
 </script>
 <div class="wrap" id="app"></div>
 <div class="scrim" id="scrim"></div>
@@ -821,18 +823,23 @@ const contestLine=()=>{const c=CFG(),a=[];if(c.ctp&&c.ctp.length)a.push('Closest
 const hcpLine=()=>{const c=CFG();if(!c.hcp)return 'No handicaps, lowest score wins';return F().entry==='team'&&!F().count?'Net, team handicap 25/20/15/10%':'Net, '+c.allow+'% of course handicap'};
 
 function start(){const e=EV(),c=CO(),t=TEE(),cfg=CFG(),me=myTeam();$('#app').className='wrap';
-  const pick=!me||location.hash.includes('pick');
+  const pick=!me||location.hash.includes('pick'),nm=SYNC&&pick;   /* event day: tap your name, nothing else in the way */
   $('#app').innerHTML=bar('Live scorecard',e.date,boardBtn())+authCard()+`
   <section class="card ev"><span class="tag">${CASUAL?'Your round':'Event day'}</span><h1>${esc(e.name)}</h1><div class="muted">${esc(c.name)}${c.city?', '+esc(c.city):''}${e.start?' · '+esc(e.start):''}</div>
-   <div class="facts"><div><b>${esc(F().name)}</b><span>${esc(hcpLine())}</span></div><div><b>${esc(t.name)}</b><span>${t.y.reduce((a,b)=>a+b,0)?t.y.reduce((a,b)=>a+b,0).toLocaleString()+' yds':'No yardages yet'}</span></div><div><b>Par ${c.par.reduce((a,b)=>a+b,0)}</b><span>Rating ${t.rating} · slope ${t.slope}</span></div></div>
-   ${!CASUAL?`<p class="note" style="margin-top:10px"><i class="ph-bold ph-info"></i><span>${esc(F().desc||'')}${/shotgun/i.test(e.start||'')?' Shotgun start: every group tees off at the same time, each on its own hole.':''}</span></p>`:''}
-   ${contestLine()?`<p class="note" style="margin-top:10px"><i class="ph-bold ph-trophy"></i><span>${esc(contestLine())}</span></p>`:''}
+   ${nm?'':`<div class="facts"><div><b>${esc(F().name)}</b><span>${esc(hcpLine())}</span></div><div><b>${esc(t.name)}</b><span>${t.y.reduce((a,b)=>a+b,0)?t.y.reduce((a,b)=>a+b,0).toLocaleString()+' yds':'No yardages yet'}</span></div><div><b>Par ${c.par.reduce((a,b)=>a+b,0)}</b><span>Rating ${t.rating} · slope ${t.slope}</span></div></div>`}
+   ${!CASUAL&&!nm?`<p class="note" style="margin-top:10px"><i class="ph-bold ph-info"></i><span>${esc(F().desc||'')}${/shotgun/i.test(e.start||'')?' Shotgun start: every group tees off at the same time, each on its own hole.':''}</span></p>`:''}
+   ${contestLine()&&!nm?`<p class="note" style="margin-top:10px"><i class="ph-bold ph-trophy"></i><span>${esc(contestLine())}</span></p>`:''}
    ${ADMIN||CASUAL?`<a class="btn ghost block" style="margin-top:12px" href="#/setup"><i class="ph-bold ph-sliders-horizontal"></i> ${CASUAL?'Change the game':'Edit the event · groups, game, start'}</a>`:''}</section>
-  ${!pick?teamCard(me)+(SYNC&&!CLOSED?`<p class="note"><i class="ph-bold ph-pencil-simple-line"></i><span>${whoLine(me)}${scMine(me)?'':' You can watch here.'}</span></p>`:''):`
+  ${!pick?teamCard(me)+(SYNC&&!CLOSED?`<p class="note"><i class="ph-bold ph-pencil-simple-line"></i><span>${whoLine(me)}${scMine(me)?'':' You can watch here.'}</span></p>`:''):nm?`
+  <div class="lbl">Tap your name</div>
+  ${TEAMS.map(x=>`<section class="card gpick"><button class="gph" data-team="${x.id}"><b>${esc(x.name)}</b><span>Starts on hole ${x.start}</span><i class="ph-bold ph-caret-right"></i></button>
+   <div class="gpn">${players(x).map(p=>`<button data-pl="${p.id}" data-tm="${x.id}" aria-pressed="${x.id===S.team&&p.id===S.me&&S.named===x.id}">${esc(p.name)}</button>`).join('')}</div></section>`).join('')}
+  <p class="note"><i class="ph-bold ph-info"></i><span>Name not here? Tap your group.</span></p>`:`
   <div class="lbl">Which group are you in?</div>
   <div class="teams">${TEAMS.map(x=>`<button class="card team" data-team="${x.id}" aria-pressed="${x.id===S.team}"><div class="hn"><small>START</small>${REAL_FIELD&&!CASUAL?esc(/^g\d/.test(x.id)?x.id.slice(1):x.name.replace('Group ','')):x.start}</div><div class="nm"><b>${x.dflt&&x.name!==x.dflt?esc(x.name)+': ':''}${esc(players(x).map(p=>p.name).join(', '))}</b></div>${tagFor(x.club)}</button>`).join('')}</div>
   <p class="note"><i class="ph-bold ph-info"></i><span>One person per group keeps score, like the paper card. Every tap saves right away, so a dead spot on the course loses nothing.</span></p>`}
-  <div class="stick">${me&&!pick&&SYNC?goBtns(me):me&&!pick?`<button class="btn block" id="go">${Object.keys(myScores()).length?'Keep scoring':'Start on hole '+me.start} <i class="ph-bold ph-arrow-right"></i></button>`:'<button class="btn block" disabled>Pick your group</button>'}</div>`;
+  ${nm?'':`<div class="stick">${me&&!pick&&SYNC?goBtns(me):me&&!pick?`<button class="btn block" id="go">${Object.keys(myScores()).length?'Keep scoring':'Start on hole '+me.start} <i class="ph-bold ph-arrow-right"></i></button>`:'<button class="btn block" disabled>Pick your group</button>'}</div>`}`;
+  document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{S.team=b.dataset.tm;S.me=b.dataset.pl;S.named=S.team;scFillMine(0);save();buzz();if(location.hash===HOME)start();else location.hash=HOME;scrollTo(0,0)});
   document.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const t=TEAMS.find(x=>x.id===b.dataset.team);S.team=t.id;if(!ids(t).includes(S.me))S.me=keeperOf(t);if(SYNC){if(S.named!==t.id)delete S.named;scFillMine(0)}save();buzz();if(location.hash===HOME||(CASUAL&&location.hash===''))start();else location.hash=HOME});
   const go=$('#go');if(go)go.onclick=()=>{const t=myTeam(),ord=order(t.start),open=()=>{const next=ord.find(h=>!holeDone(h))||ord[0];location.hash='#/hole/'+next};if(go.dataset.claim)takeKeep(()=>{const t0=Date.now(),w=()=>CLAIMING&&Date.now()-t0<2500?setTimeout(w,80):canScore()||!taken(t)?open():route();w()});else open()};
   if(location.hash.includes('pick'))return;
@@ -860,7 +867,6 @@ function teamPage(){const t=myTeam(),k=SYNC&&!taken(t)?'':keeperOf(t),ps=players
   <p class="muted" id="gNameMsg" role="status" style="margin:6px 0 0;font-size:13px">Everyone sees it on the leaderboard. Leave it blank for ${esc(dn)}.</p>`:''}
   <div class="lbl">Who's holding this phone?</div>
   <div class="chips2" role="group" aria-label="This phone belongs to">${ps.map(p=>`<button class="chip2" data-me="${p.id}" aria-pressed="${p.id===S.me}">${esc(first(p.name))}</button>`).join('')}</div>
-  <p class="note"><i class="ph-bold ph-info"></i><span>Preview only. In the real app each player signs in, so this is automatic.</span></p>
   <div class="lbl">Scorekeeper</div>
   <section class="card tcard"><div class="trow"><div><b>${SYNC?whoLine(t):esc(PEOPLE()[k].name)}</b><span class="muted">${SYNC?(scMine(t)?'Other phones are locked out until you hand it over.':taken(t)&&!cardOf(t).mine?'They can hand it over, or an event leader can free it up.':''):canScore()?'This phone enters the scores. To hand off, the new scorekeeper taps Keep score here on their phone.':'Enters the scores for your group.'}</span></div>
    ${SYNC?(scMine(t)&&taken(t)?'<button class="btn small ghost" id="letGo" style="white-space:nowrap">Hand it over</button>':keepBtn(t,'takeKeep2')):canScore()&&!ADMIN?'':'<button class="btn small" id="takeKeep2" style="white-space:nowrap">Keep score here</button>'}</div></section>
@@ -930,7 +936,7 @@ let STRIP_ALT=false,STRIP_N=0,QP=null,HOLE_AT=0;
 /* a second tap right after the hole changed was meant for the hole before */
 const tooSoon=()=>Date.now()-HOLE_AT<600;
 /* what Next (or Review card) saves for the scores left blank: the real numbers, free strokes included */
-function blankTxt(n){if(SYNC&&FIXT===S.team)return'';const ws=entryWhos().filter(w=>mySc(w,n)==null);if(!ws.length)return'';const v=ws.map(w=>dfl(w,n));
+function blankTxt(n){if(SYNC&&FIXT===S.team)return'';const ws=entryWhos().filter(w=>mySc(w,n)==null);if(!ws.length)return'';if(!CFG().hcp)return 'Not tapped = par';const v=ws.map(w=>dfl(w,n));
   if(ws.length===1&&entryWhos().length===1)return 'Blank saves '+v[0];
   const P=PEOPLE();return ws.length>1&&v.every(x=>x===v[0])?`${ws.length===entryWhos().length?'Blanks save':'The '+ws.length+' blanks save'} as ${v[0]}`:'Blank saves '+ws.map((w,i)=>esc(first((P[w]||{name:'?'}).name))+'&nbsp;'+v[i]).join(', ')}
 function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.now()}const t=myTeam(),c=CO(),tee=TEE(),f=F(),ord=order(t.start),idx_=ord.indexOf(n),par=c.par[n-1];S.hole=n;wake();
@@ -957,9 +963,9 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.
       const extra=v==null?(st>0?`<i class="xw">Gets </i>${st} stroke${st>1?'s':''}<i class="xw"> here</i>`:''):(f.points?`${stbl(nt,par)} pt${stbl(nt,par)===1?'':'s'}`:(CFG().hcp?'net '+nt:word(v-par)));
       return `<div class="prow"><div class="who"><b>${esc(first(p.name))}${st>0?`<span class="dots" title="${st} shot${st>1?'s':''} here">${'<i></i>'.repeat(st)}</span>`:''}</b><span>${extra}${counting.includes(p.id)?' <em class="cnt">counts</em>':''}</span></div>
       <button class="pm" data-step="-1" data-who="${p.id}" aria-label="${esc(p.name)} one less" ${dis}><i class="ph-bold ph-minus"></i></button>
-      <button class="sc ${v==null?'ghost':''}" data-set="${p.id}" data-dflt="${par+st}" aria-label="${esc(p.name)} ${v??par+st}, tap for one-tap scores" aria-expanded="${QP===p.id}" ${dis}>${v??par+st}${v==null?`<small class="parlab">${st?'net par':'par'}<br>if blank</small>`:''}</button>
+      <button class="sc ${v==null?'ghost':''}" data-set="${p.id}" data-dflt="${par+st}" aria-label="${esc(p.name)} ${v??par+st}, tap for one-tap scores" aria-expanded="${QP===p.id}" ${dis}>${v??par+st}${v==null?`<small class="parlab">${st?'net par<br>if blank':CFG().hcp?'par<br>if blank':'par'}</small>`:''}</button>
       <button class="pm" data-step="1" data-who="${p.id}" aria-label="${esc(p.name)} one more" ${dis}><i class="ph-bold ph-plus"></i></button></div>${QP===p.id&&!ro?`<div class="quick qpick" role="group" aria-label="${esc(first(p.name))}'s score">${[-1,0,1,2,3].filter(x=>par+x>=1).map(x=>`<button data-q="${par+x}" data-qw="${p.id}" aria-pressed="${v===par+x}"><b>${par+x}</b><span>${word(x)}</span></button>`).join('')}</div>`:''}`}).join('')}
-  ${ro?'':`<p class="muted qphint">Tap a score number for one-tap birdie to triple.</p>`}</div>`}
+  ${ro?'':`<p class="muted qphint">${CFG().hcp?'Tap a score number for one-tap birdie to triple.':'Not tapped = par. Picked up? Tap + to a high score.'}</p>`}</div>`}
   const strip=rows=>rows.map(h=>{const d=holeDone(h);let lab='<b>·</b>';
     if(d){const all=entryWhos(),ws=f.entry!=='team'&&S.me&&all.includes(S.me)?[S.me]:all,sc=ws.reduce((a,w)=>a+mySc(w,h),0),df=sc-c.par[h-1]*ws.length-(f.entry!=='team'&&!f.points&&useNet()?ws.reduce((a,w)=>a+strokesOn(playHcp(idx(w)),h),0):0);lab=`<b class="${df<0?'u':df>0?'o':''}">${f.entry==='team'?sc:toPar(df)}</b>`}
     const mark=(CFG().ctp||[]).includes(h)||CFG().ld===h;
@@ -1155,12 +1161,12 @@ function review(){const t=myTeam(),f=F();$('#app').className='wrap';
   <div class="sumrow">${box}</div>
   <div class="card paper" id="revCard">${paperTable(rows)}</div>
   ${done?'':(()=>{const n=rows.reduce((a,r)=>a+order(t.start).filter(h=>r.id&&S.au&&S.au[r.id+':'+h]&&r.get(h)!=null).length,0);return `<p class="note"><i class="ph-bold ph-hand-tap"></i><span>Tap any hole on the card to fix it.${n?` A dot means it was left blank and saved as par${useNet()?' after your free strokes':''} (${n} score${n>1?'s':''}).`:''}</span></p>`})()}
-  ${done?`<div class="card done-banner"><i class="ph-fill ph-seal-check"></i><div><b>Card turned in</b><div class="muted" style="font-size:14px">Locked. The event admin can fix a mistake from the clubhouse.</div></div></div>`:
+  ${done?`<div class="card done-banner"><i class="ph-fill ph-seal-check"></i><div><b>Card turned in</b><div class="muted" style="font-size:14px">Something wrong? Tell the event leader.</div></div></div>`:
    missing.length?`<p class="note"><i class="ph-bold ph-warning"></i><span>Still blank: hole${missing.length>1?'s':''} ${missing.join(', ')}.</span></p>`:''}
   ${done?'':betWinPrompt()}
   <div class="stick">${done&&SYNC&&!CASUAL&&rated()!=='done'?`<button class="btn ghost block" id="rateApp" style="margin-bottom:8px"><i class="ph-bold ph-star"></i> Rate the app</button>`:''}${done?`<a class="btn block" href="#/board"><i class="ph-bold ph-ranking"></i> Live leaderboard</a>`:
    `${CASUAL?`<button class="btn block" id="finish" ${18-missing.length<9?'disabled':''}>Finish and save the round</button>`:`<button class="btn block" id="submit" ${missing.length||!canScore()?'disabled':''}>Turn in card</button>`}<div style="height:8px"></div><button class="btn ghost block" id="back"><i class="ph-bold ph-pencil-simple"></i> Fix a hole</button>`}</div>`;
-  const sb=$('#submit');if(sb)sb.onclick=()=>{if(confirm('Turn in this card? Have one other player in your group check it first. It locks after this.')){S.submitted[scoreKey(t.id)]=true;save();logEvent();review();setTimeout(rateMaybe,600)}};
+  const sb=$('#submit');if(sb)sb.onclick=()=>{if(confirm('Turn in this card? Check it with your group first.')){S.submitted[scoreKey(t.id)]=true;save();logEvent();review();setTimeout(rateMaybe,600)}};
   const fn=$('#finish');if(fn)fn.onclick=finishRound;
   const ra=$('#rateApp');if(ra)ra.onclick=rateSheet;
   if(!done)$('#revCard').querySelectorAll('table').forEach(tb=>{const hs=[...tb.querySelectorAll('thead th')].map(th=>+th.textContent||0);tb.querySelectorAll('thead th').forEach((th,i)=>{if(hs[i])th.classList.add('hl')});tb.onclick=e=>{const c=e.target.closest('td,th');if(!c)return;const h=hs[c.cellIndex];if(h>=1&&h<=18)location.hash='#/hole/'+h}});
@@ -1229,7 +1235,7 @@ const hasScores=id=>{const c=REMOTE[id];return !!(c&&Object.values(c.scores||{})
 const RKEY=()=>'rngc-rated:'+S.event;
 const rated=()=>{try{return localStorage.getItem(RKEY())||''}catch(e){return''}};
 let RATE_ASKED=false;
-function groupDone(){const t=myTeam();if(!t)return false;return !!S.submitted[scoreKey(t.id)]||order(t.start).every(h=>holeDone(h))}
+function groupDone(){const t=myTeam();if(!t)return false;return !!S.submitted[scoreKey(t.id)]||!(SYNC&&scMine(t))&&order(t.start).every(h=>holeDone(h))}   /* the scorer is asked after turning the card in, never before */
 function rateMaybe(){if(CASUAL||!SYNC||RATE_ASKED||rated()||!groupDone())return;
   if($('#sheet.on')||/^#\/(hole|setup|field|tv)/.test(location.hash))return;RATE_ASKED=true;rateSheet()}
 function rateSend(stars,note0){const t=myTeam(),me=t&&ids(t).includes(S.me)?S.me:'';const p=me&&PEOPLE()[me];
@@ -1520,7 +1526,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 <script src="balls.js?v=3"></script>
 <script src="bag.js?v=1"></script>
 <script src="holemap.js?v=1"></script>
-<script src="../live.js?v=9"></script>
+<script src="../live.js?v=10"></script>
 <script>
 /* quiet updates (../autoupdate.js): not while a sheet is open or a score is still on its way to the club server */
 window.rngcSafe=function(){if(document.querySelector('#sheet.on,#bigh.on'))return false;if(SC_BUSY)return false;try{if(SYNC&&S.team&&scDiff().n)return false}catch(e){return false}return true};
