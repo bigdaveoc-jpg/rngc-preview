@@ -7,12 +7,13 @@ chapters by area, the Raider Cup, events, interviews and the club itself.
 Facts here come only from the club app's own data (PLANS, EVENTS, LEAD_X, SPONS_X, INTERVIEWS).
 Change a fact there and here together. Run: python3 build_seo.py
 """
-import json, re, html, os
+import datetime, json, re, html, os
 
 SITE = "https://raidernationgolfclub.com"
 JOIN = "/?join=1&utm_source=google&utm_medium=organic&utm_campaign="
 LOGO = SITE + "/assets/logo/ross-ball-static.svg"
 HERO = SITE + "/assets/old-site/2026/06/IMG_5442-hero.webp"
+MAIL = "ross@raidernationgolfclub.com"   # the address already public on the policy pages
 SAME_AS = ["https://www.instagram.com/raidernationgolfclub",
            "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]
 ORG = {"@type": "SportsOrganization", "@id": SITE + "/#club", "name": "Raider Nation Golf Club",
@@ -52,7 +53,7 @@ EVENTS = [  # newest first; mirrors EVENTS in index.html
     dict(name="Raider Cup 2027", start="2027-05-28", end="2027-05-30", when="May 28 to 30, 2027",
          where="Monterey Bay, California", courses="Carmel Valley Ranch, Poppy Hills (Pebble Beach) and Bayonet Black Horse",
          price="$975 per player", chapter="National",
-         note="4 rounds, 3 polos, a hat and prizes. The field is capped at 24 players.", url="/raider-cup/",
+         note="4 rounds, 3 polos, a hat and prizes. The field is capped at 32 players.", url="/raider-cup/",
          geo=("Monterey", "CA")),
     dict(name="RNGC vs The 12th Man Golf Club", start="2026-11-14", when="November 14, 2026",
          where="Chimera Golf Club, Henderson, Nevada", price="$175 per player ($700 per foursome)", chapter="Nevada",
@@ -170,12 +171,21 @@ def event_card(ev):
 
 
 built = []
-UPCOMING = [ev for ev in EVENTS if ev["start"] >= "2026-12-17"]
-PAST = [ev for ev in EVENTS if ev["start"] < "2026-12-17"]
+TODAY = datetime.date.today().isoformat()   # rebuild after an event so it moves to Past events
+UPCOMING = [ev for ev in EVENTS if ev.get("end", ev["start"]) >= TODAY]
+PAST = [ev for ev in EVENTS if ev not in UPCOMING]
+
+
+def event_lists(chapters):
+    out = ""
+    for head, evs in (("Coming up", UPCOMING), ("Past events", PAST)):
+        cards = "".join(event_card(ev) for ev in evs if ev["chapter"] in chapters)
+        out += f"<h2>{head}</h2>\n{cards}\n" if cards else ""
+    return out.rstrip("\n")
+
 
 # chapter pages (old site addresses that Google already knows)
 for c in CHAPTERS:
-    evs = [ev for ev in EVENTS if ev["chapter"] in (c["short"], "National")]
     faq = [
         (f"How much does it cost to join the {c['name']} chapter?",
          f"Chapter membership is ${c['price']} a year."),
@@ -192,8 +202,7 @@ for c in CHAPTERS:
 <p>Raiders fans who golf, in {e(c['area'])}. Live somewhere else? The <a href="/national/">National membership</a> is $75 a year.</p>
 <h2>Chapter leader</h2>
 {lead_card(c['lead'])}
-<h2>Events</h2>
-{''.join(event_card(ev) for ev in evs)}
+{event_lists((c['short'], 'National'))}
 <h2>Questions</h2>
 {''.join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in faq)}
 <p><a class="cta" href="{JOIN}{c['slug']}">Join the {e(c['short'])} chapter</a></p>"""
@@ -223,14 +232,14 @@ body = f"""<img class="hero" src="/assets/flyers/raider-cup-2027.jpg" alt="Raide
 <div class="lead"><p>The Raider Cup is the club's signature golf trip. Raider Cup 2027 is May 28 to 30, 2027 in Monterey Bay, California. The Raider Cup's presenting sponsor is Woodson Bourbon Whiskey.</p></div>
 <h2>Raider Cup 2027 at a glance</h2>
 <ul><li><b>Dates:</b> May 28 to 30, 2027</li><li><b>Courses:</b> Carmel Valley Ranch, Poppy Hills in Pebble Beach, and Bayonet Black Horse</li>
-<li><b>Entry:</b> $975 per player</li><li><b>Includes:</b> 4 rounds, 3 polos, a hat and prizes</li><li><b>Field:</b> capped at 24 players</li></ul>
+<li><b>Entry:</b> $975 per player</li><li><b>Includes:</b> 4 rounds, 3 polos, a hat and prizes</li><li><b>Field:</b> capped at 32 players</li></ul>
 <p><a class="cta" href="{JOIN}raider-cup">Join the club to play</a><a class="cta ghost" href="/events/">All events</a></p>
 <h2>Past Raider Cups</h2>
 {event_card(EVENTS[3])}
 <h2>Presenting sponsor</h2>
 <p><a href="https://woodsonwhiskey.com">Woodson Bourbon Whiskey</a>. Want your brand in front of Raider Nation? See <a href="/about/#sponsors">sponsors</a>.</p>"""
 built.append(page("raider-cup", "Raider Cup 2027 Golf Trip | Monterey Bay, May 28-30 | Raider Nation Golf Club",
-                  "Raider Cup 2027: May 28-30 in Monterey Bay at Carmel Valley Ranch, Poppy Hills (Pebble Beach) and Bayonet Black Horse. $975 includes 4 rounds, 3 polos, a hat and prizes. 24 players.",
+                  "Raider Cup 2027: May 28-30 in Monterey Bay at Carmel Valley Ranch, Poppy Hills (Pebble Beach) and Bayonet Black Horse. $975 includes 4 rounds, 3 polos, a hat and prizes. 32 players.",
                   "Raider Cup 2027", body, [event_ld(rc)], img=SITE + "/assets/flyers/raider-cup-2027.jpg"))
 
 # events
@@ -243,7 +252,7 @@ body = f"""<div class="lead"><p>Golf tournaments, rivalry scrambles and trips fo
 {''.join(event_card(ev) for ev in PAST)}"""
 built.append(page("events", "Raiders Fan Golf Tournaments and Events | Raider Nation Golf Club",
                   "Golf tournaments and trips for Raiders fans: the Raider Cup 2027 in Monterey Bay and rivalry scrambles at Chimera Golf Club in Henderson, Las Vegas.",
-                  "Club events and tournaments", body, [event_ld(rc)]))
+                  "Club events and tournaments", body, [event_ld(ev) for ev in UPCOMING if ev.get("geo")]))
 
 # interviews (old address Google already knows)
 vids = "".join(f'<a href="https://www.youtube.com/watch?v={v}"><img src="https://i.ytimg.com/vi/{v}/hqdefault.jpg" alt="{e(t)}" loading="lazy"><b>{e(t)}</b></a>' for v, t in INTERVIEWS)
@@ -265,9 +274,11 @@ body = f"""<div class="lead"><p>We are a national club for everything Raiders, t
 <ul><li><a href="/so-cal/">Southern California</a></li><li><a href="/nor-cal/">Northern California</a></li><li><a href="/nevada/">Las Vegas and Nevada</a></li><li><a href="/national/">National (anywhere)</a></li></ul>
 <h2>Club leaders</h2>
 {lead_card('ross')}{lead_card('duran')}{lead_card('garrison')}
+<p>Questions? Email <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2 id="sponsors">Sponsors and partners</h2>
-{sp}
-<p class="muted">Interested in sponsoring? Reach the club through the app or on <a href="https://www.instagram.com/raidernationgolfclub">Instagram</a>.</p>"""
+<p><a class="cta" href="/?sponsor=1">Sponsor the club</a></p>
+<p>Or email <a href="mailto:{MAIL}?subject=Sponsoring%20Raider%20Nation%20Golf%20Club">{MAIL}</a>.</p>
+{sp}"""
 built.append(page("about", "About Raider Nation Golf Club | Raiders, Travel and Golf Since 2019",
                   "Raider Nation Golf Club is a national golf club for Raiders fans, est. 2019, with chapters in SoCal, NorCal and Nevada, the Raider Cup, celebrity interviews and club sponsors.",
                   "About the club", body, []))

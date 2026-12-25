@@ -4,7 +4,28 @@
    scores, store and maps calls go straight to the network and are never saved here. */
 const CACHE = 'rngc-v2';
 /* Dec 11 2026: the club server now lives at /api/ on this same address; those calls always go straight to the network, never saved. */   /* Dec 9 2026: .json data (course list, cards) also checks the network first, so a new course shows on the next open */
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/assets/app/icon-192.png']).catch(() => {}))); });
+/* The first open saves what the next one needs with no signal: the home page, the golf screen, and the scripts, styles, fonts
+   and logo each of them loads. The list is read from the pages themselves, so it always matches their ?v= tags. A file
+   already saved is skipped. It runs after the page has loaded, and gives up waiting after 25 seconds. */
+const start = async () => {
+  const c = await caches.open(CACHE), here = u => new URL(u).origin === location.origin;
+  const add = async u => { if (here(u) && !await c.match(u)) await c.add(u).catch(() => {}); };
+  await add(location.origin + '/assets/app/icon-192.png');
+  for (const p of ['/', '/scorecard/']) {
+    try {
+      const page = location.origin + p, res = await fetch(page, { cache: 'no-cache' });
+      if (!res.ok) continue;
+      const html = await res.clone().text();
+      await c.put(page, res);
+      const files = [...html.matchAll(/<(?:script|link|img)\b[^<>]*?\s(?:src|href)="([^"$?]+\.(?:js|css|webmanifest|svg|webp)(?:\?v=[^"$]*)?)"/g)].map(m => new URL(m[1], page).href);
+      await Promise.all([...new Set(files)].map(add));
+      const fonts = (css, base) => Promise.all([...css.matchAll(/url\(['"]?([^'"()]+\.woff2)/g)].map(m => add(new URL(m[1], base).href)));
+      await fonts(html, page);
+      for (const f of files.filter(f => /\.css(\?|$)/.test(f))) { const css = await c.match(f); if (css) await fonts(await css.text(), f); }
+    } catch (x) {}
+  }
+};
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(Promise.race([start(), new Promise(ok => setTimeout(ok, 25000))]).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'rngc-photos').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 /* live event alerts (Nov 13 2026): the club server sends big shots, trash talk and "we're live" */
 self.addEventListener('push', e => {
@@ -23,7 +44,7 @@ self.addEventListener('notificationclick', e => {
   }));
 });
 /* Speed pass (Nov 27 2026): files the page loads with a version tag (?v=) never change under that tag, so the phone uses
-   its saved copy at once and only goes to the network for a new tag; old tags of the same file are dropped. Fonts work the
+   its saved copy and only goes to the network for a new tag; old tags of the same file are dropped. Fonts work the
    same way. Pictures show the saved copy at once and refresh it in the background. The page itself still checks the
    network first, so a new version (new tags) shows on the next open. Rule: every edit to a script or style bumps its ?v=. */
 const keep = (cache, r, res) => {
@@ -44,8 +65,9 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const hit = await cache.match(r);
+      if (hit && !pic) return hit;   /* a saved ?v= file or font is final: no network at all */
       const net = fetch(r).then(res => { keep(cache, r, res); return res; });
-      if (hit) { if (pic) e.waitUntil(net.catch(() => {})); else net.catch(() => {}); return hit; }
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
       return net;
     })());
     return;

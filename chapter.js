@@ -58,7 +58,11 @@ function applyInfo(items){Object.entries(items||{}).forEach(([id,f])=>{let e=evs
 function keep(j){try{localStorage.setItem('rngc-evinfo',JSON.stringify(j))}catch(e){}}
 let INFO={events:[],items:{}};
 try{const c=JSON.parse(localStorage.getItem('rngc-evinfo')||'null');if(c&&c.items){INFO=c;SRV_EVS=c.events||[];applyInfo(c.items);setTimeout(rerender,0)}}catch(e){}
+/* e.closed: today's event was ended by its leader, so its card doesn't offer Start event again */
+const pacDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+function ended(id,t){const e=evs().find(x=>x.id===id);if(!e||!!e.closed===!!t)return;e.closed=t||null;rerender()}
 function loadInfo(){return call('/events/info').then(j=>{INFO={events:j.events||[],items:j.items||{}};SRV_EVS=INFO.events;keep(INFO);applyInfo(INFO.items);rerender();
+  if(tok())evs().filter(e=>e.date===pacDay()&&SRV_EVS.includes(e.id)).forEach(e=>call('/live/feed?ev='+encodeURIComponent(e.id)).then(l=>ended(e.id,l.closed)).catch(()=>{}));
   try{if(window.RNGCLIVE)RNGCLIVE.poll()}catch(e){}}).catch(()=>{})}   /* today's app-made event may be live: check now, not on the next tick */
 function saveInfo(id,fields){return call('/admin/event-info',Object.assign({ev:id},fields)).then(j=>{INFO.items[id]=j.info;keep(INFO);applyInfo({[id]:j.info});rerender();return j})}
 const hasCard=id=>typeof SCORECARD_EVENTS!=='undefined'&&SCORECARD_EVENTS.includes(id);
@@ -364,5 +368,5 @@ function openFromLink(){let id='';try{id=new URLSearchParams(location.search).ge
 load();loadInfo().then(openFromLink);
 /* the tile sheet hands back what the server saved: keep it, show it everywhere */
 function took(id,info,isNew){if(!info)return;INFO.items[id]=info;if(isNew&&!INFO.events.includes(id))INFO.events.push(id);SRV_EVS=INFO.events;keep(INFO);applyInfo({[id]:info});rerender()}
-window.RNGCCHAPTER={took,openPic,canPic:canInfo,mine,shrinkTo,html,wire,load,canLead,canEdit,canInfo,saveInfo,openInfo,openUpload,invite,openNew,openPost,postTools,shrink,openZelle,club:call,api};
+window.RNGCCHAPTER={took,ended,openPic,canPic:canInfo,mine,shrinkTo,html,wire,load,canLead,canEdit,canInfo,saveInfo,openInfo,openUpload,invite,openNew,openPost,postTools,shrink,openZelle,club:call,api};
 })();

@@ -50,7 +50,7 @@ function cmtsHTML(x){const all=x.cmts||[],open=OPEN.has(x.key),list=open?all:all
      <span class="fdmeta">${ago(k.at)}${k.held?' · on hold, '+k.reports+' reports':''}
      ${k.held&&LEAD?` · <button type="button" data-fdkeep="c|${k.id}">Keep</button>`:''}
      ${k.can?` · <button type="button" data-fddel="c|${k.id}">Take down</button>`:''}
-     ${!k.mine?` · <button type="button" data-fdrep="c|${k.id}">Report</button>`:''}</span></div></div>`).join('')}
+     ${!k.mine?` · <button type="button" data-more="${esc(['comment',k.id,k.pid||'',k.name].join('|'))}">Report</button>`:''}</span></div></div>`).join('')}
    ${open||all.length?`<form class="fdadd" data-fdcm="${esc(x.key)}"><input class="field" maxlength="500" placeholder="Add a comment" value="${esc(DRAFT[x.key]||'')}" aria-label="Add a comment">
      <button class="btn small" type="submit" aria-label="Send comment"><i class="ph-bold ph-paper-plane-right"></i></button></form>`:''}</div>`}
 function itemHTML(x){
@@ -58,7 +58,7 @@ function itemHTML(x){
   if(x.t==='post'){
     head=`${av(x)}<div class="fdwho"><b>${esc(x.name)}</b><span class="fdmeta">${ago(x.at)}</span></div>
       <div class="fdmenu">${x.can?`<button type="button" data-fddel="p|${x.id}" aria-label="Take down this post"><i class="ph-bold ph-trash"></i></button>`:''}
-      ${!x.mine?`<button type="button" data-fdrep="p|${x.id}" aria-label="Report this post"><i class="ph-bold ph-flag"></i></button>`:''}</div>`;
+      ${!x.mine?moreBtn('post',x.id,x.pid,x.name):''}</div>`;
     body=(x.held?`<p class="fdhold"><i class="ph-bold ph-eye-slash"></i> On hold: ${x.reports?x.reports+' members reported it':'members reported it'}. ${LEAD?'Only leaders and the poster see it.':'Only you and the club leaders see it.'}
         ${LEAD?`<button type="button" class="btn small ghost" data-fdkeep="p|${x.id}">Keep it</button>`:''}</p>`:'')
       +(x.body?`<p class="fdtext">${esc(x.body)}</p>`:'')
@@ -66,7 +66,7 @@ function itemHTML(x){
   }else if(x.t==='news'){
     head=`<span class="av fdico"><i class="ph-bold ph-megaphone"></i></span><div class="fdwho"><b>Club news</b><span class="fdmeta">${esc(x.chapter||'')} · ${esc(x.name||'')} · ${ago(x.at)}</span></div>`;
     body=`<h3 class="fdtitle">${esc(x.title)}</h3><p class="fdtext fdclip">${esc(x.body)}</p>`
-      +(x.img?`<button type="button" class="fdimg" data-fdzoom="${api()}/news/img?id=${x.id}"><img src="${api()}/news/img?id=${x.id}" alt="" loading="lazy"></button>`:'');
+      +(x.img?`<button type="button" class="fdimg" data-fdzoom="${api()}/news/img?id=${x.id}"><img src="${api()}/news/img?id=${x.id}" alt="Picture for ${esc(x.title||'club news')}" loading="lazy"></button>`:'');
   }else if(x.t==='photos'){
     head=`<span class="av fdico"><i class="ph-bold ph-images"></i></span><div class="fdwho"><b>${esc(x.name||'A member')} added ${x.n} photo${x.n===1?'':'s'}</b><span class="fdmeta">to ${esc(evName(x.ev))} · ${ago(x.at)}</span></div>`;
     body=(x.cap?`<p class="fdtext">${esc(x.cap)}</p>`:'')+`<div class="fdgrid n${Math.min(x.ids.length,4)}">${x.ids.slice(0,4).map((id,i)=>`<button type="button" data-ph="${id}" aria-label="Open photo"><img src="${api()}/photos/img?id=${id}&t=1" alt="" loading="lazy">${i===3&&x.n>4?`<span>+${x.n-4}</span>`:''}</button>`).join('')}</div>
@@ -203,9 +203,6 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)r
   if((b=t.closest('[data-fddel]'))){e.preventDefault();const [kind,id]=b.dataset.fddel.split('|');
     if(!confirm(kind==='p'?'Take this post down? It leaves the feed for everyone.':'Take this comment down?'))return;
     call('/feed/delete',{kind,id:+id}).then(()=>{say('Taken down');return load()}).catch(x=>say(errMsg(x)));return}
-  if((b=t.closest('[data-fdrep]'))){e.preventDefault();const [kind,id]=b.dataset.fdrep.split('|');
-    const why=prompt(kind==='p'?'Report this post to the club leaders. What\'s wrong with it? (optional)':'Report this comment to the club leaders. What\'s wrong with it? (optional)','');
-    if(why===null)return;call('/feed/report',{kind,id:+id,why}).then(r=>{say(r.held?'Reported. It\'s on hold for the leaders.':'Reported to the club leaders. Thanks.');return load()}).catch(x=>say(errMsg(x)));return}
   if((b=t.closest('[data-fdkeep]'))){e.preventDefault();const [kind,id]=b.dataset.fdkeep.split('|');
     call('/feed/keep',{kind,id:+id}).then(()=>{say('Kept. It\'s back for everyone.');return load()}).catch(x=>say(errMsg(x)));return}
   if(t.closest('[data-fdmore]')){e.preventDefault();load(true);return}
@@ -229,6 +226,7 @@ const css=`.fd .card{border-radius:6px}
 .fd .fdmenu{display:flex;gap:2px}
 .fd .fdmenu button{background:none;border:0;color:var(--muted);width:40px;height:40px;border-radius:4px;font-size:18px;cursor:pointer}
 .fd .fdmenu button:hover{background:var(--panel-2);color:var(--silver)}
+.fd .fdmenu .morebtn{margin:0;display:grid;font-size:22px}
 .fd .fdtitle{margin:10px 0 0;font-size:18px}
 .fd .fdtext{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
 .fd .fdclip{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}

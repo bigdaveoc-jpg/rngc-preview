@@ -160,6 +160,7 @@ html.rise-go .rise > *{animation:rise .5s var(--ease) both}
 .spons{display:flex;flex-wrap:wrap;gap:10px}
 .foot{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
 .foot a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--silver)}
+.cinfo{margin:8px 0 0;color:var(--muted);font-size:14px}.cinfo a{display:inline-block;padding:10px 8px;color:var(--silver);text-decoration:underline}
 
 /* events */
 .month{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--silver-2);margin:22px 0 8px}
@@ -596,6 +597,7 @@ body.thread-open .fab{display:none!important}
 .si-full{width:100%;margin-top:12px}
 .si-msg{min-height:0;margin:10px 0 0;color:var(--silver-2);font-size:14px;line-height:1.4}
 .si-msg:empty{margin:0}
+.si-msg.bad{color:#ffb3b5;font-weight:600}
 .si-links{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.si-mark{animation:none}}
 
@@ -647,7 +649,6 @@ textarea.field{min-height:110px;resize:vertical}
 .leadbio{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center;margin-bottom:6px}
 .leadbio img{width:110px;height:110px;object-fit:contain}
 .minihead{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--silver-2);margin:18px 0 6px}
-.biotext{color:var(--muted);font-size:15px;line-height:1.5}
 .sheet form .btn.full{width:100%;margin-top:14px}
 .sheet .btn.ghost.full{width:100%;margin-top:10px}
 .shophead{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--silver-2);margin:22px 0 10px}
@@ -657,7 +658,7 @@ textarea.field{min-height:110px;resize:vertical}
 .simg{aspect-ratio:1/1;background:#000;display:grid;place-items:center;overflow:hidden}
 .simg img{width:100%;height:100%;object-fit:cover}
 .simg.contain img{object-fit:contain;padding:10px}
-.simg.top img{object-position:top}
+.simg.fit-top img{object-position:top}
 .sbody{padding:12px 14px 14px;display:grid;gap:4px;flex:1}
 .sbody b{font-family:var(--display);font-size:20px;text-transform:uppercase;line-height:1.05}
 .sprice{font-family:var(--display);font-size:24px;font-weight:800;margin-top:4px}
@@ -729,7 +730,7 @@ a.sponcard:hover{border-color:var(--silver-2)}a.sponcard:active{transform:scale(
 .setrow > span:first-child{display:grid;gap:2px;min-width:0}
 .setrow b{font-weight:700}
 .setrow small{color:var(--muted);font-size:13px;font-weight:500}
-.field.sm{min-height:40px;padding:8px 10px;width:auto;max-width:240px;font-size:14px}
+.field.sm{min-height:40px;padding:8px 10px;width:auto;max-width:240px;font-size:16px}
 .inrow{display:flex;gap:8px;align-items:center}
 .inrow .field{flex:1}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:5px;background:var(--panel-2);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .2s}
@@ -737,7 +738,9 @@ a.sponcard:hover{border-color:var(--silver-2)}a.sponcard:active{transform:scale(
 .sw:checked{background:var(--silver);border-color:var(--silver)}
 .sw:checked::after{transform:translateX(18px);background:#0a0b0d}
 .sw:disabled{opacity:.5;cursor:default}
-.btn.danger{color:#f0b4b4;border-color:#7a3b3b}
+.btn.danger{color:#f0b4b4;border-color:#7a3b3b}.btn.danger:not(.ghost){background:#a3222a;color:#fff}
+.morebtn{flex:none;width:44px;height:44px;margin:-8px -8px -8px auto;display:grid;place-items:center;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer}
+.tixacts .morebtn{margin:0}
 .pill.role-admin{background:var(--silver);color:var(--on-silver);border-color:var(--silver)}
 .pill.role-chapter{border-color:var(--silver);color:var(--text)}
 .pill.role-sub{border-style:dashed;color:var(--text)}
@@ -768,10 +771,10 @@ a.sponcard:hover{border-color:var(--silver-2)}a.sponcard:active{transform:scale(
 .perks li small{color:var(--muted);font-size:13px}
 .guestcard h3,.invcard h3{margin-bottom:2px}
 .invlink{display:flex;gap:8px;margin-top:10px}
-.invlink input{flex:1;min-width:0;font-size:14px}
+.invlink input{flex:1;min-width:0;font-size:16px}
 .invacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .invacts .btn{justify-content:center}
-.invcols{display:grid;gap:14px}
+.invcols{display:grid;gap:14px}.invcols>*{min-width:0}
 .invstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}
 .invstats div{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 6px}
 .invstats b{display:block;font-family:var(--display);font-size:28px;line-height:1}
@@ -797,7 +800,7 @@ a.sponcard:hover{border-color:var(--silver-2)}a.sponcard:active{transform:scale(
   .brandtxt b em{font-size:10.5px;letter-spacing:.2em;margin-top:2px}
   #chapterChips{order:2;flex:none;padding:0}
   #chapterChips .selwrap{width:auto}
-  .chsel{width:auto;max-width:132px;min-height:36px;padding:0 28px 0 12px;font-size:13px;text-overflow:ellipsis}
+  .chsel{width:auto;max-width:132px;min-height:36px;padding:0 24px 0 10px;font-size:16px;text-overflow:ellipsis}
   #chapterChips .selwrap i{right:10px;font-size:12px}
   .top .iconbtn{order:3;width:38px;height:38px;font-size:18px}
   /* fewer boxes: cards sit on a soft fill with no outline */
@@ -1089,8 +1092,16 @@ a.sponcard:hover{border-color:var(--silver-2)}a.sponcard:active{transform:scale(
 .es-pic.on{border-style:solid;padding:4px}.es-pic img{max-width:100%;max-height:180px;border-radius:4px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
+<noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}</style></noscript>
 </head>
 <body>
+<!-- the plain page: what everyone gets without JavaScript. The app replaces it as it starts. -->
+<div id="plain" style="max-width:640px;margin:0 auto;padding:24px 16px">
+ <h1>Raider Nation Golf Club</h1>
+ <p>A national golf club for Raiders fans, with chapters in Southern California, Northern California and Las Vegas. Join from $75 a year.</p>
+ <p><a href="/about/">About the club</a> &middot; <a href="/so-cal/">Southern California</a> &middot; <a href="/nor-cal/">Northern California</a> &middot; <a href="/nevada/">Las Vegas and Nevada</a> &middot; <a href="/national/">National membership</a> &middot; <a href="/raider-cup/">Raider Cup</a> &middot; <a href="/events/">Events</a> &middot; <a href="/interviews/">Interviews</a> &middot; <a href="/faq/">FAQ</a></p>
+</div>
+<script>document.getElementById('plain').remove()</script>
 
 <div class="signin" id="signin" hidden role="dialog" aria-modal="true" aria-labelledby="siTitle">
  <div class="si-box">
@@ -1101,8 +1112,8 @@ a.sponcard:hover{border-color:var(--silver-2)}a.sponcard:active{transform:scale(
    <label for="siEmail">Email or username</label><input class="field" id="siEmail" type="text" autocomplete="username" required>
    <label for="siPass">Password</label><input class="field" id="siPass" type="password" autocomplete="current-password" required>
    <div class="si-row"><button type="button" id="siSetupLink">First time or forgot it? Set up your sign-in</button></div>
-   <button class="btn si-full" type="submit"><i class="ph-bold ph-sign-in"></i> Sign in</button>
    <p class="si-msg" id="siMsg" role="status"></p>
+   <button class="btn si-full" type="submit"><i class="ph-bold ph-sign-in"></i> Sign in</button>
   </form>
   <form id="siSetup" novalidate hidden>
    <p class="si-sub" style="margin-top:0">Use the details on your club membership list.</p>
@@ -1110,18 +1121,18 @@ a.sponcard:hover{border-color:var(--silver-2)}a.sponcard:active{transform:scale(
    <label for="suGhin" id="suGhinL">GHIN number</label><input class="field" id="suGhin" type="text" inputmode="numeric" autocomplete="off" required>
    <label for="suDob" id="suDobL">Birth date</label><input class="field" id="suDob" type="date" autocomplete="bday" required>
    <label for="suPass">Pick a password (8 or more characters)</label><input class="field" id="suPass" type="password" autocomplete="new-password" minlength="8" required>
+   <p class="si-msg" id="suMsg" role="status"></p>
    <button class="btn si-full" type="submit" style="margin-top:12px"><i class="ph-bold ph-check"></i> Save and sign in</button>
    <div class="si-row" style="text-align:center"><button type="button" id="siSetupBack">Back to sign in</button></div>
    <div class="si-row" style="text-align:center"><button type="button" id="siCodeLink">I have a setup code instead</button></div>
-   <p class="si-msg" id="suMsg" role="status"></p>
   </form>
   <form id="siInvite" novalidate hidden>
    <p class="si-sub" id="ivHello" style="margin-top:0">Checking your link...</p>
    <p class="meta" id="ivEmail" style="text-align:center;margin:0 0 10px"></p>
    <label for="ivPass">Pick a password (8 or more characters)</label><input class="field" id="ivPass" type="password" autocomplete="new-password" minlength="8" required>
+   <p class="si-msg" id="ivMsg" role="status"></p>
    <button class="btn si-full" type="submit" style="margin-top:12px"><i class="ph-bold ph-check"></i> Save and sign in</button>
    <div class="si-row" style="text-align:center"><button type="button" id="ivBack">Use my GHIN number and birth date instead</button></div>
-   <p class="si-msg" id="ivMsg" role="status"></p>
   </form>
   <div class="si-links"><button type="button" id="siJoin">Become a member</button><span aria-hidden="true">·</span><button type="button" id="siGuest">Continue as guest</button></div>
  </div>
@@ -1131,9 +1142,11 @@ a.sponcard:hover{border-color:var(--silver-2)}a.sponcard:active{transform:scale(
 <div class="intro" id="intro" role="img" aria-label="Raider Nation Golf Club"><img alt=""><button class="skip" type="button">Skip intro</button></div>
 <script>
 /* the animated logo, downloaded once and shared by the intro and the header logo */
-var rngcLogoP=null;function rngcLogo(){return rngcLogoP||(rngcLogoP=fetch('assets/logo/ross-ball-animated.svg').then(function(r){return r.ok?r.text():null}).catch(function(){return null}))}
+var rngcLogoP=null,rngcLogoAC=null;function rngcLogo(){if(!rngcLogoP)rngcLogoAC=new AbortController();return rngcLogoP||(rngcLogoP=fetch('assets/logo/ross-ball-animated.svg',{signal:rngcLogoAC.signal}).then(function(r){return r.ok?r.text():null}).catch(function(){return null}))}
 (function(){
   var el=document.getElementById('intro'),img=el.querySelector('img'),seen=null;
+  /* a join link, a personal setup link, an invite or a guest pass: the person came to do something, so no intro */
+  if(/[?&](join|sponsor|setup|invite|pass|guest)=/.test(location.search)){el.remove();return}
   /* in the browser: once a day, not every time the app opens on the course.
      opened from the home-screen icon: every fresh launch (coming back from the background doesn't replay it).
      Android shares the browser's storage, so the once-a-day rule hid it on the icon's first launch (Nov 12 fix). */
@@ -1156,6 +1169,8 @@ var rngcLogoP=null;function rngcLogo(){return rngcLogoP||(rngcLogoP=fetch('asset
      already finished. So: download the logo, wait until the page is on screen, then show it from a brand-new copy
      (same trick as the header logo replay). The 9 s clock starts when it shows. */
   var started=false,start=function(){if(started)return;started=true;setTimeout(done,5800)};
+  /* slow connection: if the animation can't start within 2.5 s, show the page instead of a black screen (and stop its download) */
+  setTimeout(function(){if(!started){try{rngcLogoAC.abort()}catch(e){}rngcLogoP=null;done()}},2500);
   /* Full tee shot, no dead time (David, Dec 5 2026: "bring the full tee-shot animation back ... as quick as you can around it").
      The logo's story ends at 5.65 s: tee shot and fly-ins by 4.24 s, first shine pass 4.44 to 5.65 s. The intro fades at 5.8 s
      from when the logo shows (was 9 s, then a 3 s cap that cut the tee shot short). Tap or Skip still ends it at once. */   /* the tee shot + logo story ends at 7.2 s; 9 s lets it finish and settle on a slow phone (David, Nov 13 + Nov 27 tee shot) */
@@ -1281,8 +1296,8 @@ const SCORECARD_EVENTS=['nov14'];   /* events with the event-day scorecard (scor
 const scUrl=(id,h)=>'scorecard/'+(id&&id!=='nov14'?'?ev='+encodeURIComponent(id):'')+'#/'+h;   /* the scorecard opens on that event */
 const ptToday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
 const NEWS=[
- {id:'n0',tag:'Raider Cup 2027',title:'Raider Cup 2027 heads to Monterey Bay',meta:'May 28-30 - 32 players',img:'assets/flyers/raider-cup-2027.jpg',th:'assets/flyers/raider-cup-2027-th.webp',body:'Carmel Valley Ranch, Poppy Hills in Pebble Beach and Bayonet Black Horse. $975 per hacker includes 4 rounds, 3 polos, a hat and prizes. 32 players, captained by Hall of Famers Mike Haynes and Mervyn Fernandez.'},
- {id:'n1',tag:'Next event',title:'Chimera showdown vs the 12th Man',meta:'Nov 14 - Henderson NV',img:UP+'2026/09/CHIMERA-11.14.26-1-819x1024.jpg',th:UP+'2026/09/CHIMERA-11.14.26-1-819x1024-th.webp',body:'Raiders fans and Seahawks fans meet in a 4-man scramble with playoffs. 8:00 am shotgun start at Chimera Golf Club. $175 per player, $700 per foursome. Includes golf, cart, giveaways, prizes for the top 2 teams and a taco bar after party.'},
+ {id:'n0',until:'2027-05-30',tag:'Raider Cup 2027',title:'Raider Cup 2027 heads to Monterey Bay',meta:'May 28-30 - 32 players',img:'assets/flyers/raider-cup-2027.jpg',th:'assets/flyers/raider-cup-2027-th.webp',body:'Carmel Valley Ranch, Poppy Hills in Pebble Beach and Bayonet Black Horse. $975 per hacker includes 4 rounds, 3 polos, a hat and prizes. 32 players, captained by Hall of Famers Mike Haynes and Mervyn Fernandez.'},
+ {id:'n1',until:'2026-11-14',tag:'Next event',title:'Chimera showdown vs the 12th Man',meta:'Nov 14 - Henderson NV',img:UP+'2026/09/CHIMERA-11.14.26-1-819x1024.jpg',th:UP+'2026/09/CHIMERA-11.14.26-1-819x1024-th.webp',body:'Raiders fans and Seahawks fans meet in a 4-man scramble with playoffs. 8:00 am shotgun start at Chimera Golf Club. $175 per player, $700 per foursome. Includes golf, cart, giveaways, prizes for the top 2 teams and a taco bar after party.'},
  {id:'n2',tag:'Membership',title:'Official handicap, laser bag tag',meta:'Every chapter',img:UP+'2026/06/ROSS-SC-BT-953x1024.webp',th:UP+'2026/06/ROSS-SC-BT-953x1024-th.webp',body:'Chapter members get an official GHIN handicap, a custom laser bag tag, and exclusive access to events and tournaments. Chapter dues are $125 per year. National membership is $75.'},
  {id:'n3',tag:'Media',title:'Interviews with Raiders alumni',meta:'On YouTube',img:UP+'2026/06/YT-BANNER-1024x576.jpg',th:UP+'2026/06/YT-BANNER-1024x576-th.webp',body:'Interviews with Raiders alumni, celebrities and fans, plus golf tips and breaking news. Find the channel from the links at the bottom of the home page.'}
 ];
@@ -1465,7 +1480,7 @@ const ext='target="_blank" rel="noopener"';
 
 /* ---------- header ---------- */
 function renderChips(){
-  $('#chapterChips').innerHTML=`<label class="sr" for="chSel">Chapter</label><div class="selwrap"><select class="chsel" id="chSel">${CHAPTERS.map(c=>`<option value="${c}" ${S.chapter===c?'selected':''}>${c==='All'?'All chapters':c+' chapter'}</option>`).join('')}</select><i class="ph-bold ph-caret-down"></i></div>`;
+  $('#chapterChips').innerHTML=`<label class="sr" for="chSel">Chapter</label><div class="selwrap"><select class="chsel" id="chSel">${CHAPTERS.map(c=>`<option value="${c}" ${S.chapter===c?'selected':''}>${c==='All'?'All chapters':c}</option>`).join('')}</select><i class="ph-bold ph-caret-down"></i></div>`;
 }
 $('#chapterChips').addEventListener('change',e=>{if(e.target.id!=='chSel')return;S.chapter=e.target.value;save();renderAll()});
 
@@ -1508,10 +1523,13 @@ function renderHome(){
   syncTop();
 }
 const cdNum=d=>{const n=daysTo(d);return n<=0?'<span class="now">Today</span>':`${n}<small>${n===1?'day':'days'}</small>`};
+/* signed out, the club's public web pages stand in for the members-only tabs */
+const seeEvents=()=>locked('events')?'<a class="btn ghost" href="/events/">See events</a>':'<button class="btn ghost" data-sub="events|up">See events</button>';
+const CLUBINFO='<p class="cinfo">Club info: '+[['about','About'],['so-cal','SoCal'],['nor-cal','NorCal'],['nevada','Las Vegas'],['national','National'],['raider-cup','Raider Cup'],['events','Events'],['interviews','Interviews'],['faq','FAQ'],['privacy','Privacy'],['terms','Terms'],['bucks-rules','Raider Bucks rules'],['store-policy','Store policy']].map(([u,t])=>`<a href="/${u}/">${t}</a>`).join('')+'</p>';
 function overviewHTML(){
   const up=EVENTS.filter(e=>!e.status&&!isPast(e.date)).sort((a,b)=>a.date<b.date?-1:1);
   const next=up.find(e=>inChapter(e.chapter))||up[0];   /* chapter has nothing coming up: Home still shows the club's next event (David, Nov 13) */
-  const f=next&&fmtDate(next.date),ng=GAMES.find(g=>!g.res);
+  const f=next&&fmtDate(next.date),ng=nextGame();
   const tile=(k,ic,t,s)=>`<button class="card tile" data-sub="home|${k}"><i class="ph-bold ph-${ic}"></i><b>${t}</b><small>${s}</small></button>`;
   return `<div class="rise">
    
@@ -1523,20 +1541,20 @@ function overviewHTML(){
      :`<span class="tag">Est. 2019 - Travel, Golf, Football</span>
      <h1>Tee it up with Raider Nation</h1>
      <p>A national golf club for Raiders fans, with chapters in Southern California, Northern California and Las Vegas.</p>
-     <div class="acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button><button class="btn ghost" data-sub="events|up">See events</button></div>`}
+     <div class="acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button>${seeEvents()}</div>`}
    </div></div>
    <div class="ovgrid">${S.member&&window.bucksCard?bucksCard():''}${S.member?inviteCard():guestCard()}</div>
-   <div class="ovgrid">${next?`<div class="card next nx nx-golf"><i class="ph-fill ph-golf nxbg" aria-hidden="true"></i><div class="nxhead"><i class="ph-fill ph-golf"></i> Golf event<span>&middot; ${esc(next.chapter)}</span></div><div class="cd">${cdNum(next.date)}</div><div><h3>${esc(next.name)}</h3><div class="meta">${f.dow}, ${f.m} ${f.d} - ${esc(next.where)}</div></div>${next.url&&!(next.zelle&&/\/store\//.test(next.url))?`<a class="btn small" href="${safeUrl(next.url)}" ${ext}>Register</a>`:next.zelle?`<button class="btn small sq" data-zelle="${esc(next.id)}"><i class="ph-bold ph-qr-code"></i> Pay with Zelle</button>`:`<button class="btn small" data-sub="events|${next.id==='rc27'?'cup':'up'}">Details</button>`}</div>`:''}
-   ${ng?`<div class="card next nx nx-game"><i class="ph-fill ph-football nxbg" aria-hidden="true"></i><div class="nxhead"><i class="ph-fill ph-football"></i> Raiders game<span>&middot; Week ${ng.wk}</span></div><div class="cd">${cdNum(ng.date)}</div><div><h3>${esc(gTitle(ng))}</h3><div class="meta">${gWhen(ng)}</div></div><button class="btn small ghost" data-sub="games|sched">Schedule</button></div>`:''}</div>
+   <div class="ovgrid">${next?`<div class="card next nx nx-golf"><i class="ph-fill ph-golf nxbg" aria-hidden="true"></i><div class="nxhead"><i class="ph-fill ph-golf"></i> Golf event<span>&middot; ${esc(next.chapter)}</span></div><div class="cd">${cdNum(next.date)}</div><div><h3>${esc(next.name)}</h3><div class="meta">${f.dow}, ${f.m} ${f.d} - ${esc(next.where)}</div></div>${next.url&&!(next.zelle&&/\/store\//.test(next.url))?`<a class="btn small" href="${safeUrl(next.url)}" ${ext}>Register</a>`:next.zelle?`<button class="btn small sq" data-zelle="${esc(next.id)}"><i class="ph-bold ph-qr-code"></i> Pay with Zelle</button>`:locked('events')?`<a class="btn small" href="${next.id==='rc27'?'/raider-cup/':'/events/'}">Details</a>`:`<button class="btn small" data-sub="events|${next.id==='rc27'?'cup':'up'}">Details</button>`}</div>`:''}
+   ${ng?`<div class="card next nx nx-game"><i class="ph-fill ph-football nxbg" aria-hidden="true"></i><div class="nxhead"><i class="ph-fill ph-football"></i> Raiders game<span>&middot; Week ${ng.wk}</span></div><div class="cd">${cdNum(ng.date)}</div><div><h3>${esc(gTitle(ng))}</h3><div class="meta">${gWhen(ng)}</div></div>${locked('games')?'':'<button class="btn small ghost" data-sub="games|sched">Schedule</button>'}</div>`:''}</div>
    </div>
    ${window.RNGCCLUBHOUSE?RNGCCLUBHOUSE.peek():''}
    ${window.RNGCFEED?RNGCFEED.peek():''}
-   <div class="tiles">${S.member?(canInvite()?tile('photos','images','Club photos','Golf days with the club'):tile('invite','paper-plane-tilt','Invite a friend','Your own link, your chapter')):tile('join','identification-badge','Join a chapter','Sign up, the chapter president gets it')}${authTok()?'<button class="card tile" data-gotix><i class="ph-bold ph-ticket"></i><b>Ticket exchange</b><small>Buy, sell and trade seats with members</small></button>':''}${tile('leaders','users','Club leaders','Bios and how to reach them')}${tile('shop','shopping-bag','Club shop','Polos, memberships, event entries')}${tile('news','newspaper','Club news','Events, membership, interviews')}${tile('sponsors','handshake','Sponsors','The brands behind the club')}</div>
+   <div class="tiles">${S.member?(canInvite()?tile('photos','images','Club photos','Golf days with the club'):tile('invite','paper-plane-tilt','Invite a friend','Your own link, your chapter')):tile('join','identification-badge','Join a chapter','Sign up, the chapter president gets it')}${authTok()?'<button class="card tile" data-gotix><i class="ph-bold ph-ticket"></i><b>Ticket exchange</b><small>Buy, sell and trade seats with members</small></button>':''}${tile('leaders','users','Club leaders','Who they are and how to reach them')}${tile('shop','shopping-bag','Club shop','Polos, memberships, event entries')}${tile('news','newspaper','Club news','Events, membership, interviews')}${tile('sponsors','handshake','Sponsors','The brands behind the club')}</div>
    <div class="foot"><span>Follow the club</span>
     <a href="https://www.instagram.com/raidernationgolfclub" ${ext}><i class="ph-bold ph-instagram-logo"></i> Instagram</a>
     <a href="https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ" ${ext}><i class="ph-bold ph-youtube-logo"></i> YouTube</a>
     <a href="https://www.facebook.com/profile.php?id=100079969166727" ${ext}><i class="ph-bold ph-facebook-logo"></i> Facebook</a>
-    <span style="margin-left:auto">&copy; Raider Nation Golf Club 2026 &middot; Powered by ATG</span></div>`;
+    <span style="margin-left:auto">&copy; Raider Nation Golf Club ${new Date().getFullYear()} &middot; Powered by ATG</span></div>${CLUBINFO}`;
 }
 /* join a chapter (David, Dec 4 2026: "make it super easy for people to sign up and pay"): one form, pick a chapter,
    name + email, pay on the card company's page, and the receipt hands back their own app sign-in link. The old
@@ -1544,6 +1562,7 @@ function overviewHTML(){
 const JOIN_API='https://raidernationgolfclub.com/api/club';
 const MEM_ID={National:'mem-national',SoCal:'mem-socal',NorCal:'mem-norcal',Nevada:'mem-nevada'};
 const leadFirst=ch=>{const L=LEAD_X[PRES[ch]]||{};return L.first||(L.name||'the president').split(' ')[0]};
+const payWord=()=>S.member&&S.authMe?'Renew and pay':'Join and pay';
 function joinHTML(){
   if(S.joinSent&&S.joinSent.start){const j=S.joinSent;
     return pageHead('Start a chapter')+`<div class="card sent rise"><i class="ph-fill ph-flag-banner"></i><h3>Thanks, ${esc(j.first)}</h3>
@@ -1554,19 +1573,20 @@ function joinHTML(){
     return pageHead('Join a chapter')+`<div class="card sent rise"><i class="ph-fill ph-check-circle"></i><h3>Thanks, ${esc(j.first)}</h3>
      <p>Your note went to <b>${esc(L.name)}</b>, ${esc(L.chapters)}${L.id!=='ross'?', with Ross Ricks copied as club president':''}. Expect a reply by email.</p>
      <div class="acts"><button class="btn jsq" id="joinAgain">Back to join and pay</button></div></div>`}
-  const ch=S.joinCh||(S.chapter!=='All'?S.chapter:'SoCal'),plan=PLANS.find(x=>x.chapter===ch)||PLANS[0];
+  const me=S.member&&S.authMe,nm=me?String(me.name||'').trim().split(/\s+/):[];   /* a member here is renewing: their own chapter and details */
+  const ch=S.joinCh||(me&&PLANS.some(p=>p.chapter===me.chapter)?me.chapter:S.chapter!=='All'?S.chapter:'SoCal'),plan=PLANS.find(x=>x.chapter===ch)||PLANS[0];
   const opt=p=>`<label class="radio plan2"><input type="radio" name="jc" value="${p.chapter}" ${ch===p.chapter?'checked':''}><span><b>${p.name} <em>$${p.price}/yr</em></b>${p.blurb}</span></label>`;
   const inv=S.invite;
-  return pageHead('Join the club','Pick a chapter, add your name, pay. Your app sign-in comes right after.')+`
+  return (me?pageHead('Renew your membership','Check your chapter and details, then pay.'):pageHead('Join the club','Pick a chapter, add your name, pay. Your app sign-in comes right after.'))+`
    ${inv?`<span class="pill invpill"><i class="ph-bold ph-paper-plane-tilt"></i> Invited by ${esc(inv.by)}</span>`:''}
    <form id="joinForm" class="joinform rise" novalidate>
     <div class="jcol"><div class="jstep">1. Pick your chapter</div>${PLANS.map(opt).join('')}</div>
     <div class="jcol"><div class="jstep">2. Your details</div>
-     <div class="two"><div><label for="jf">First name</label><input class="field" id="jf" required maxlength="30" autocomplete="given-name"></div>
-     <div><label for="jl">Last name</label><input class="field" id="jl" required maxlength="30" autocomplete="family-name"></div></div>
-     <label for="je">Email</label><input class="field" id="je" type="email" required maxlength="80" autocomplete="email" inputmode="email">
-     <div class="two"><div><label for="jp">Mobile phone</label><input class="field" id="jp" type="tel" maxlength="20" autocomplete="tel" inputmode="tel"></div>
-     <div><label for="jcity">City</label><input class="field" id="jcity" maxlength="40" autocomplete="address-level2"></div></div>
+     <div class="two"><div><label for="jf">First name</label><input class="field" id="jf" required maxlength="30" autocomplete="given-name" value="${esc(nm[0]||'')}"></div>
+     <div><label for="jl">Last name</label><input class="field" id="jl" required maxlength="30" autocomplete="family-name" value="${esc(nm.slice(1).join(' '))}"></div></div>
+     <label for="je">Email</label><input class="field" id="je" type="email" required maxlength="80" autocomplete="email" inputmode="email" value="${esc(me&&me.email||'')}">
+     <div class="two"><div><label for="jp">Mobile phone</label><input class="field" id="jp" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" value="${esc(me&&me.phone||'')}"></div>
+     <div><label for="jcity">City</label><input class="field" id="jcity" maxlength="40" autocomplete="address-level2" value="${esc(me&&me.city||'')}"></div></div>
      <details class="jmore"><summary>Add handicap or a note (optional)</summary>
       <div class="two"><div><label for="jh">Handicap</label><input class="field" id="jh" maxlength="6" placeholder="12 or none"></div>
       <div><label for="jhear">How did you hear about us?</label><select class="field" id="jhear"><option ${S.invite?'selected':''}>A member</option><option>Instagram</option><option>YouTube</option><option ${!S.invite&&srcNote()?'selected':''}>Facebook</option><option>At an event</option><option>Other</option></select></div></div>
@@ -1575,8 +1595,8 @@ function joinHTML(){
      <input id="jweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
      <div class="jstep" style="margin-top:16px">3. Pay</div>
      <p class="si-msg" id="joinMsg" role="status"></p>
-     <button class="btn full jsq" type="submit" id="joinPay" style="width:100%;margin-top:6px"><i class="ph-bold ph-lock-simple"></i> Join and pay $${plan.price}</button>
-     <p class="help">You type your card on our card company's secure page; we never see it. Your chapter president hears the minute you join.</p>
+     <button class="btn full jsq" type="submit" id="joinPay" style="width:100%;margin-top:6px"><i class="ph-bold ph-lock-simple"></i> ${payWord()} $${plan.price}</button>
+     <p class="help">You type your card on our card company's secure page; we never see it. ${me?'':'Your chapter president hears the minute you join.'}</p>
      <button type="button" class="jask" id="joinAsk">Questions first? Send ${esc(leadFirst(ch))} a note instead</button>
     </div></form>
    <div class="card jstart rise"><i class="ph-bold ph-flag-banner"></i><div><b>No chapter near you?</b><span>Start one. Bring your crew, we bring the club, events and app.</span></div>
@@ -1627,7 +1647,7 @@ function joinCheck(d,msg,needCity){
 function srcNote(){let g='';try{g=sessionStorage.getItem('rngcSrc')||''}catch(e){}return /^g\d{1,2}$/.test(g)?'[Facebook group '+g.slice(1)+'] ':''}
 document.addEventListener('change',e=>{if(e.target.name!=='jc')return;S.joinCh=e.target.value;
   const p=PLANS.find(x=>x.chapter===e.target.value),b=$('#joinPay'),a=$('#joinAsk');
-  if(p&&b)b.innerHTML='<i class="ph-bold ph-lock-simple"></i> Join and pay $'+p.price;if(a)a.textContent='Questions first? Send '+leadFirst(e.target.value)+' a note instead'});
+  if(p&&b)b.innerHTML='<i class="ph-bold ph-lock-simple"></i> '+payWord()+' $'+p.price;if(a)a.textContent='Questions first? Send '+leadFirst(e.target.value)+' a note instead'});
 document.addEventListener('submit',e=>{
   if(e.target.id==='joinForm'){e.preventDefault();
     const d=joinVals(),msg=$('#joinMsg');if(d.website)return;if(!joinCheck(d,msg))return;
@@ -1640,6 +1660,7 @@ document.addEventListener('submit',e=>{
      .catch(err=>{btn.disabled=false;msg.textContent=err.message||'That did not go through. Check your connection and try again.'})}
   if(e.target.id==='leadMsgForm'||e.target.id==='sponForm'){e.preventDefault();sendContact(e.target)}
 });
+/* Message a leader, Sponsor the club: the sign-in server puts it in that leader's club inbox. The form stays as typed until the server says ok. */
 const contactWho=()=>{const m=S.authMe;return (m&&m.email?`<p class="help" style="margin:6px 0 0">From ${esc(m.name)}, ${esc(m.email)}</p>`
   :`<label for="ctName">Your name</label><input class="field" id="ctName" name="who" maxlength="60" autocomplete="name">
    <label for="ctEmail">Email</label><input class="field" id="ctEmail" name="email" type="email" maxlength="80" autocomplete="email">`)
@@ -1672,9 +1693,6 @@ function openLeader(id){
   const L=LEAD_X[id];if(!L)return;
   const chs=Object.entries(PRES).filter(([c,p])=>p===id).map(([c])=>c);
   openSheet(`<div class="leadbio"><img src="${L.big}" alt=""><div><span class="pill">${esc(L.role)}</span><h3 style="margin-top:8px">${esc(L.name)}</h3><p class="help" style="margin:0;font-size:15px">${esc(L.chapters)}</p></div></div>
-   <h4 class="minihead">Bio</h4><p class="biotext">Bio coming soon: how ${esc(L.first)} got into the club, home course and favorite Raiders memory.</p>
-   <h4 class="minihead">Contact</h4>
-   <p class="help" style="margin:0 0 6px">Messages go to ${esc(L.first)}'s club inbox. Phone and email stay private until they reply.</p>
    <form id="leadMsgForm" data-lead="${L.id}" novalidate><label for="lmText">Message ${esc(L.first)}</label><textarea class="field" id="lmText" name="text" maxlength="500" placeholder="Questions about the chapter, events or sponsorship"></textarea>${contactWho()}
    <button class="btn full" type="submit"><i class="ph-bold ph-paper-plane-tilt"></i> Send to ${esc(L.first)}</button></form>
    ${chs.length?`<button class="btn ghost full" data-sub="home|join" data-joinch="${chs[chs.length-1]}"><i class="ph-bold ph-identification-badge"></i> Join ${esc(L.first)}'s chapter</button>`:''}`);
@@ -1685,19 +1703,19 @@ document.addEventListener('click',e=>{
 });
 /* club shop: only the store */
 function shopHTML(){
-  const evs=EVENTS.filter(e=>!e.status&&!isPast(e.date));
+  const evs=EVENTS.filter(e=>!e.status&&!isPast(e.date)&&e.url);   /* no entry to buy yet: not shown */
   const item=(img,t,price,meta,url,fit)=>`<a class="card shopitem" href="${safeUrl(url)}" ${ext}><div class="simg ${fit||''}"><img src="${img}" alt="" loading="lazy"></div><div class="sbody"><b>${t}</b><div class="meta">${meta}</div><div class="sprice">${price}</div><span class="btn small">Buy on club store</span></div></a>`;
   return pageHead('Club shop','Checkout is on the club store.')+`
    <h3 class="shophead">Club gear</h3><div class="shopgrid rise">${item(UP+'2026/06/RNGC-POLO-26-1-324x324.webp','RNGC Golf Polo, The OG Classic','$60 - $65','Sizes S to 4XL',SHOP+'rngc-golf-polo-the-og-classic/')}</div>
    <h3 class="shophead">Memberships</h3><div class="shopgrid">${PLANS.map(p=>item(p.chapter==='National'?UP+'2026/06/ROSS-PREZ-NATIONAL-324x324.webp':LEAD_X[PRES[p.chapter]].img,p.name+' membership','$'+p.price+' per year',p.chapter==='National'?'For fans anywhere':'GHIN handicap, laser bag tag',p.url,'contain')).join('')}</div>
-   ${evs.length?`<h3 class="shophead">Event entries</h3><div class="shopgrid">${evs.map(e=>item(e.img,e.name,e.price,fmtDate(e.date).dow+', '+fmtDate(e.date).m+' '+fmtDate(e.date).d+' - '+e.where,e.url,'top')).join('')}</div>`:''}
+   ${evs.length?`<h3 class="shophead">Event entries</h3><div class="shopgrid">${evs.map(e=>item(e.img,e.name,e.price,fmtDate(e.date).dow+', '+fmtDate(e.date).m+' '+fmtDate(e.date).d+' - '+e.where,e.url,'fit-top')).join('')}</div>`:''}
    <a class="btn ghost" style="margin-top:16px" href="${SITE}/shop/" ${ext}><i class="ph-bold ph-storefront"></i> Open the full club store</a>`;
 }
 /* club news: own page */
 const INTERVIEWS=[['Jzl6c1z3H9Y','Charles Woodson talks golf, Raiders legacy and Lake Tahoe'],['RSqMjjuzWA8','Derek Carr in Lake Tahoe: golf, the Raiders and life after football'],['lT_1-HuLAfo','Rich Eisen talks Raiders, Jets and golf at Edgewood Tahoe'],['XXqf9MVxXLM','Mervyn Fernandez on the Bay Area rivalry and Alumni Weekend'],['T6cvMTRLq0I','Matt Leinart talks Raiders, USC and golf at Lake Tahoe'],['PU1tMFodGiQ','Ray Romano talks golf and Raiders hopes at Edgewood Tahoe'],['9AuhZ22Fqt4','Carson Daly talks golf and his love for the Raiders'],['UJqjaeqE62w','Dylan Dreyer talks golf and weather at Edgewood'],['HkRwaS3zIoY','Big Sloan talks Raiders, Long Beach and golf at Cherry Park'],['y1_enhJEKeU','Mellow Man Ace on music, golf and Raider Nation']];
 function aboutHTML(){
   return pageHead('About the club','Raiders, travel and golf.')+`<div class="card rise" style="padding:18px"><p style="margin:0;font-size:16px;line-height:1.6">We are a national club for everything Raiders, travel and golf. We connect members with Raiders alumni, celebrities and one-of-a-kind experiences through our events and our videos. Join us as we follow our team around the country and tee it up everywhere we go.</p>
-   <div class="acts" style="margin-top:14px"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join a chapter</button><button class="btn ghost" data-sub="events|up">See events</button><button class="btn ghost" data-sub="home|photos"><i class="ph-bold ph-images"></i> Club photos</button></div><p class="sub" style="margin:14px 0 0;font-size:14px">Club info: <a href="/about/">About</a> · <a href="/so-cal/">SoCal</a> · <a href="/nor-cal/">NorCal</a> · <a href="/nevada/">Las Vegas</a> · <a href="/national/">National</a> · <a href="/raider-cup/">Raider Cup</a> · <a href="/events/">Events</a> · <a href="/interviews/">Interviews</a> · <a href="/faq/">FAQ</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/bucks-rules/">Raider Bucks rules</a> · <a href="/store-policy/">Store policy</a></p></div>
+   <div class="acts" style="margin-top:14px"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join a chapter</button>${seeEvents()}<button class="btn ghost" data-sub="home|photos"><i class="ph-bold ph-images"></i> Club photos</button></div>${CLUBINFO}</div>
    <h3 class="shophead" style="margin-top:22px">Interviews</h3><p class="sub" style="margin-top:0">Raiders legends and famous fans on the course. Opens on YouTube.</p>
    <div class="vidgrid rise">${INTERVIEWS.map(([id,t])=>`<a class="card vid" href="https://www.youtube.com/watch?v=${id}" ${ext}><span class="vthumb"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><i class="ph-fill ph-play-circle"></i></span><b>${esc(t)}</b></a>`).join('')}</div>
    <h3 class="shophead" style="margin-top:22px">Follow the club</h3>
@@ -1711,7 +1729,7 @@ function photosHTML(){
 document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(!z)return;openSheet(`<img class="zoomimg" src="${z.dataset.zoom}" alt=""><div class="acts" style="margin-top:10px"><button class="btn ghost" data-zoomclose>Close</button></div>`)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-zoomclose]'))closeSheet()});
 function newsHTML(){
-  return pageHead('Club news')+(window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canLead()?'<div class="acts" style="margin:0 0 12px"><button class="btn" data-cnpost><i class="ph-bold ph-plus"></i> Post news</button></div>':'')+`<div class="stack newsgrid rise">${NEWS.map(n=>`<button class="card news" data-news="${n.id}"><img class="thumb" src="${n.th||n.img}" alt="" loading="lazy"><div><span class="pill">${esc(n.tag)}</span><h3 style="margin-top:6px">${esc(n.title)}</h3><div class="meta">${esc(n.meta)}</div></div></button>`).join('')}</div>`;
+  return pageHead('Club news')+(window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canLead()?'<div class="acts" style="margin:0 0 12px"><button class="btn" data-cnpost><i class="ph-bold ph-plus"></i> Post news</button></div>':'')+`<div class="stack newsgrid rise">${NEWS.filter(n=>!n.until||!isPast(n.until)).map(n=>`<button class="card news" data-news="${n.id}"><img class="thumb" src="${n.th||n.img}" alt="" loading="lazy"><div><span class="pill">${esc(n.tag)}</span><h3 style="margin-top:6px">${esc(n.title)}</h3><div class="meta">${esc(n.meta)}</div></div></button>`).join('')}</div>`;
 }
 /* sponsors: own page with logos */
 function sponsorsHTML(){
@@ -1721,11 +1739,12 @@ function sponsorsHTML(){
      return s.site?`<a class="card sponcard" href="${s.site}" ${ext}>${inner}</a>`:`<div class="card sponcard">${inner}</div>`}).join('')}</div>
    <div class="card sponcta"><div><b>Sponsor the club</b><p>Put your brand in front of Raiders fans at every scramble, the Raider Cup and on the club channels.</p></div><button class="btn" id="sponBtn"><i class="ph-bold ph-handshake"></i> Talk to Ross</button></div>`;
 }
-document.addEventListener('click',e=>{if(e.target.closest('#sponBtn'))openSheet(`<h3>Sponsor the club</h3><p class="help" style="margin:0 0 4px">This goes to Ross Ricks, club president.</p>
+document.addEventListener('click',e=>{if(e.target.closest('#sponBtn'))openSponsor()});
+const openSponsor=()=>openSheet(`<h3>Sponsor the club</h3><p class="help" style="margin:0 0 4px">This goes to Ross Ricks, club president.</p>
   <form id="sponForm" novalidate><label for="spName">Business name</label><input class="field" id="spName" name="biz" maxlength="60" autocomplete="organization">
   <label for="spMsg">What do you have in mind?</label><textarea class="field" id="spMsg" name="text" maxlength="500" placeholder="Event sponsor, hole sponsor, Raider Cup, gear"></textarea>
   <label for="spPhone">Phone (optional)</label><input class="field" id="spPhone" name="phone" type="tel" maxlength="20" autocomplete="tel">${contactWho()}
-  <button class="btn full" type="submit">Send to Ross</button></form>`)});
+  <button class="btn full" type="submit">Send to Ross</button></form>`);
 
 
 /* ---------- events ---------- */
@@ -1734,10 +1753,10 @@ function evCard(e){
   const live=!past&&window.RNGCLIVE&&RNGCLIVE.isLive(e.id);
   return `<article class="card ev ${past?'past':''}" id="ev-${esc(e.id)}"><div class="date"><b>${f.d}</b><span>${f.m}</span></div>
    <div><h3>${esc(e.name)}</h3><div class="where">${esc(e.where)}</div><div class="note">${esc(e.note)}</div>${e.flyer?`<button class="evfly" data-zoom="${esc(e.flyer)}" aria-label="Open the flyer for ${esc(e.name)}"><img src="${esc(e.flyer)}" alt="Flyer for ${esc(e.name)}" loading="lazy"></button>`:''}${e.rules?`<details class="evrules" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Event rules</summary><p class="meta" style="white-space:pre-line;margin-top:6px">${esc(e.rules)}</p></details>`:''}
-   <div class="row">${live?'<span class="rl-pill"><i></i>LIVE NOW</span>':''}<span class="pill">${esc(e.chapter)}</span><span class="pill">${esc(e.price)}</span>${e.spots&&!past?`<span class="pill hot">${esc(e.spots)}</span>`:''}${past?'<span class="pill">Past event</span>':`<span class="grow"></span>
+   <div class="row">${live?'<span class="rl-pill"><i></i>LIVE NOW</span>':e.closed&&!past?'<span class="pill">Final</span>':''}<span class="pill">${esc(e.chapter)}</span><span class="pill">${esc(e.price)}</span>${e.spots&&!past?`<span class="pill hot">${esc(e.spots)}</span>`:''}${past?'<span class="pill">Past event</span>':`<span class="grow"></span>
    <button class="btn small ghost ${going?'on':''}" data-rsvp="${esc(e.id)}" aria-pressed="${going}">${going?'<i class="ph-bold ph-check"></i> Interested':'<i class="ph-bold ph-star"></i> Interested'}</button>
    ${e.url&&!(e.zelle&&/\/store\//.test(e.url))?`<a class="btn small" href="${safeUrl(e.url)}" ${ext}>Register and pay</a>`:''}${e.zelle?`<button class="btn small sq" data-zelle="${esc(e.id)}"><i class="ph-bold ph-qr-code"></i> Pay with Zelle</button>`:''}${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canInfo(e)?`<button class="btn small ghost" data-evinfo="${esc(e.id)}"><i class="ph-bold ph-gear-six"></i> Event setup</button>`:''}`}</div>
-   ${!past&&SCORECARD_EVENTS.includes(e.id)?`<div class="row" style="margin-top:8px">${e.date===ptToday()&&!live&&window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canInfo(e)?`<button class="btn small" data-evgo="${esc(e.id)}"><i class="ph-bold ph-play"></i> Start event</button>`:''}<a class="btn small ghost" href="${esc(scUrl(e.id,'event'))}"><i class="ph-bold ph-pencil-simple-line"></i> Live scorecard</a><a class="btn small ghost" href="${esc(scUrl(e.id,'board'))}"><i class="ph-bold ph-ranking"></i> Leaderboard</a>${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canEdit(e.chapter)?`<a class="btn small ghost" href="${esc(scUrl(e.id,'setup'))}"><i class="ph-bold ph-pencil-simple"></i> Edit event</a>`:''}${typeof passBtn==='function'?passBtn(e):''}</div>`:''}
+   ${!past&&SCORECARD_EVENTS.includes(e.id)?`<div class="row" style="margin-top:8px">${e.date===ptToday()&&!live&&!e.closed&&window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canInfo(e)?`<button class="btn small" data-evgo="${esc(e.id)}"><i class="ph-bold ph-play"></i> Start event</button>`:''}<a class="btn small ghost" href="${esc(scUrl(e.id,'event'))}"><i class="ph-bold ph-pencil-simple-line"></i> Live scorecard</a><a class="btn small ghost" href="${esc(scUrl(e.id,'board'))}"><i class="ph-bold ph-ranking"></i> Leaderboard</a>${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canEdit(e.chapter)?`<a class="btn small ghost" href="${esc(scUrl(e.id,'setup'))}"><i class="ph-bold ph-pencil-simple"></i> Edit event</a>`:''}${typeof passBtn==='function'?passBtn(e):''}</div>`:''}
    ${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(e)?`<div class="row" style="margin-top:8px"><button class="btn small ghost sq" data-evpic="${esc(e.id)}"><i class="ph-bold ph-image"></i> ${e.flyer?'Change picture':'Add picture'}</button></div>`:''}
    ${window.RNGCPHOTOS?RNGCPHOTOS.evRow(e):''}
    </div></article>`;
@@ -1926,7 +1945,8 @@ const laDate=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/Los_An
 const laTime=d=>new Date(d).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
 const ago=t=>{const m=Math.max(1,Math.round((Date.now()-new Date(t))/6e4));return m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
 const gTitle=g=>(g.home?'vs ':'at ')+g.opp;
-const nextGame=()=>GAMES.find(g=>!g.res);
+const toCome=g=>!g.res&&!isPast(g.date);   /* a past game whose score never loaded is not "next" or "Today" */
+const nextGame=()=>GAMES.find(toCome);
 const sides=g=>g.home?[g.o,'LV']:['LV',g.o];
 function gWhen(g){const f=fmtDate(g.date);return g.tbd?'Jan 9 or 10, time to be set':`${f.dow}, ${f.m} ${f.d} - ${g.kick} PT - ${g.tv}`}
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
@@ -2099,13 +2119,13 @@ function allStadiums(){S.selGame=null;gExtra.forEach(x=>x.setMap(null));gExtra=[
 function fillGames(){
   const top=$('#gtop'),list=$('#glist');if(!top||!list)return;
   {const side=$('#v-games .gside'),wrap=$('#v-games .gwrap');if(side&&wrap&&side.parentElement!==wrap)wrap.prepend(side)}   /* keep the map safe while the list redraws */
-  const played=GAMES.filter(g=>g.res),up=GAMES.filter(g=>!g.res);
+  const played=GAMES.filter(g=>g.res),up=GAMES.filter(toCome),lost=GAMES.length-played.length-up.length;
   const w=played.filter(g=>g.res[0]==='W').length,l=played.filter(g=>g.res[0]==='L').length;
   const bye=`<div class="card" style="padding:12px 14px;color:var(--muted);font-size:14px"><i class="ph-bold ph-pause-circle"></i> Week ${BYE_WEEK} bye</div>`;
-  top.innerHTML=`<div class="recbar">${tlogo('LV')}<span class="rec">${esc(LIVE.record||w+'-'+l)}</span><span class="pill">2026 record</span><span class="pill">Bye week ${BYE_WEEK}</span></div>${heroHTML(up[0])}`;
+  top.innerHTML=`<div class="recbar">${tlogo('LV')}${LIVE.record||!lost?`<span class="rec">${esc(LIVE.record||w+'-'+l)}</span><span class="pill">2026 record</span>`:''}<span class="pill">Bye week ${BYE_WEEK}</span></div>${heroHTML(up[0])}`;
   list.innerHTML=`<h2 class="sec">Up next</h2><p class="sub">Pacific time. Win chance from ESPN.</p>
    <div class="gstack">${up.map(g=>(g.wk===BYE_WEEK+1?bye:'')+matchup(g)).join('')}</div>
-   <h2 class="sec">Results</h2><div class="gstack">${played.slice().reverse().map(matchup).join('')}</div>`;
+   <h2 class="sec">Results</h2>${lost?`<p class="meta">The latest scores didn't load.</p>${retryBtn}`:''}<div class="gstack">${played.slice().reverse().map(matchup).join('')}</div>`;
   placeSide();
 }
 const retryBtn='<div><button class="btn small ghost" data-retry style="margin-top:10px"><i class="ph-bold ph-arrow-clockwise"></i> Try again</button></div>';
@@ -2210,7 +2230,7 @@ const connOf=m=>m.signedUp?'on':m.link_at?'link':'none';
 const connLine=m=>m.signedUp?(m.seen?'On the app, last in '+cAgo(m.seen):'On the app'):m.link_at?(m.linkLive?'Link sent '+cAgo(m.link_at)+', not used yet':'Link ran out, send a new one'):'No link yet';
 const canConn=()=>DIR.tier==='admin'||DIR.tier==='lead';
 function connPanel(all){
-  if(!canConn()||!all)return'';
+  if(!canConn()||!all)return'';if(DIR.tier!=='admin')all=all.filter(m=>m.signedUp!==undefined);   /* a president counts their own chapter only */
   const on=all.filter(m=>m.signedUp).length,ln=all.filter(m=>!m.signedUp&&m.link_at).length,no=all.length-on-ln,cf=S.connF||'all';
   const todo=all.filter(m=>!m.signedUp&&m.status!=='suspended'&&(DIR.tier==='admin'||(m.role!=='admin'&&!(m.leads||[]).length)));
   return `<div class="card connp">
@@ -2219,7 +2239,7 @@ function connPanel(all){
     ${todo.length?`<button class="btn small ghost" data-connmail="${todo.map(m=>m.id).join(',')}"><i class="ph-bold ph-envelope-simple"></i> Email ${todo.length} setup link${todo.length===1?'':'s'}</button>`:''}</div>
    <details class="fold" style="margin-top:10px"><summary>How to get someone on the app <i class="ph-bold ph-caret-down"></i></summary><div class="fb">
     <p class="meta" style="margin:0">1. Find their name below. Not there? Tap Add a member.<br>2. Tap their name, then Text, Email or Show a code. Each link is theirs only.<br>3. They tap it and pick a password. Their name, chapter and scores are already set, so they show up as the right person.<br>4. They move to On the app. Last in shows when they last opened it.</p></div></details></div>`}
-const connFilter=L=>{const f=S.connF||'all';return f==='all'?L:L.filter(m=>connOf(m)===f)};
+const connFilter=L=>{const f=S.connF||'all';return f==='all'?L:L.filter(m=>m.signedUp!==undefined&&connOf(m)===f)};
 function openAddMember(pre){pre=pre||{};
   const admin=DIR.tier==='admin',mine=(S.authMe&&S.authMe.leads)||(MSG.perm&&MSG.perm.leads)||[],chs=admin?['SoCal','NorCal','Nevada','National']:mine;
   const on=pre.chapter?[pre.chapter]:chs.length===1?chs:[];
@@ -2312,7 +2332,7 @@ function pfPublic(m){
     ${m.hi?pfCard('Handicap index',pfIdx(m)):''}
     ${m.alum?pfCard('Played for the team'+(m.alum.no?' · #'+esc(m.alum.no):''),esc([m.alum.pos,m.alum.yrs].filter(Boolean).join(', ')||'Alumni'),(pcStats(m.alum).length?`<p class="meta">${pcStats(m.alum).map(esc).join(' · ')}</p>`:'')+(m.alum.note?`<p class="meta">${esc(m.alum.note)}</p>`:'')+(m.alum.link&&/^https:\/\//.test(m.alum.link)?`<a class="btn small ghost" style="margin-top:6px" href="${esc(m.alum.link)}" target="_blank" rel="noopener"><i class="ph-bold ph-arrow-square-out"></i> Career stats</a>`:'')):''}
     ${m.hof?pfCard('Hall of Fame, class of '+m.hof.year,esc(m.hof.honor||'Hall of Fame'),m.hof.note?`<p class="meta">${esc(m.hof.note)}</p>`:''):''}`}
-function pfHeader(m){return `<div class="who" style="gap:14px">${avOf(m)}<div><h3 style="margin:0">${esc(m.name)}</h3><span class="pill">${esc(chapLine(m))}</span>${memBadges(m)?`<div>${memBadges(m)}</div>`:''}</div></div>`}
+function pfHeader(m){return `<div class="who" style="gap:14px">${avOf(m)}<div><h3 style="margin:0">${esc(m.name)}</h3><span class="pill">${esc(chapLine(m))}</span>${memBadges(m)?`<div>${memBadges(m)}</div>`:''}</div>${m.me?'':moreBtn('member',m.id,m.id,m.name)}</div>`}
 function openDirMember(id,keep){
   const m=(DIR.items||[]).find(x=>x.id===id);if(!m)return;
   if(!keep)ASMEM=false;
@@ -2329,7 +2349,7 @@ function openDirMember(id,keep){
         <b>${esc(connLine(m))}</b>
         ${m.phone?`<p class="meta">Phone ${esc(m.phone)}</p>`:''}<p class="meta ${pfDues(m.dues_to).k}">Dues: ${esc(pfDues(m.dues_to).t)}</p></div>`:''}
      </div>
-     ${leadView&&canLink(m)&&!(m.me&&m.signedUp)?`<div class="acts" style="margin:8px 0">${linkBtns(m)}</div>${m.signedUp?RESET_HELP:''}`:''}
+     ${leadView&&canLink(m)&&!m.me?(m.signedUp?'<p class="help" style="margin:8px 0">Already set up. Forgot the password? A club admin can send a reset link.</p>':`<div class="acts" style="margin:8px 0">${linkBtns(m)}</div>`):''}
      ${msgBtn}${mine}`);
     return}
   const du=pfDues(m.dues_to);
@@ -2532,7 +2552,7 @@ function tixCard(x){
   const head=g?(()=>{const [a,h]=sides(g),f=fmtDate(g.date);return `<div class="tixm">${tlogo(a,'tl s')}<span class="at">@</span>${tlogo(h,'tl s')}<span>Week ${g.wk} - ${g.tbd?f.m+' TBD':f.dow+', '+f.m+' '+f.d}${g.kick&&!g.tbd&&!g.res?' - '+g.kick+' PT':''}</span></div>`})()
     :`<div class="tixm"><svg class="logo s" aria-hidden="true"><use href="#mk"/></svg><span>Club event</span></div>`;
   const acts=x.mine?`<span class="tixacts">${x.offers?`<button class="btn small" data-tixoffers="${x.id}">${x.offers} ${x.mode==='want'?'repl'+(x.offers===1?'y':'ies'):'offer'+(x.offers===1?'':'s')}</button>`:''}<button class="btn small ghost" data-tixdone="${x.id}">${x.mode==='want'?'Got them':'Sold'}</button><button class="btn small ghost" data-tixdel="${x.id}">Remove</button></span>`
-    :`<span class="tixacts">${x.canApprove?`<button class="btn small" data-tixok="${x.id}">Approve</button>`:''}${x.canRemove?`<button class="btn small ghost" data-tixdel="${x.id}">Remove</button>`:''}${x.pending?'':mine?`<button class="btn small" data-tth="${mine.id}">${x.mode==='want'?'Your reply':'Your offer'}</button>`:`<button class="btn small" data-offer="${x.id}">${x.mode==='sell'?'Make offer':x.mode==='want'?'I have these':'Propose trade'}</button>`}</span>`;
+    :`<span class="tixacts">${x.canApprove?`<button class="btn small" data-tixok="${x.id}">Approve</button>`:''}${x.canRemove?`<button class="btn small ghost" data-tixdel="${x.id}">Remove</button>`:''}${x.pending?'':mine?`<button class="btn small" data-tth="${mine.id}">${x.mode==='want'?'Your reply':'Your offer'}</button>`:`<button class="btn small" data-offer="${x.id}">${x.mode==='sell'?'Make offer':x.mode==='want'?'I have these':'Propose trade'}</button>`}${moreBtn('ticket',x.id,x.pid,x.name)}</span>`;
   return `<article class="card tix">${head}<div class="row1"><h3>${esc(x.event)}${x.pending?' <span class="pill out">Waiting for approval</span>':''}</h3><span class="pill">${x.mode==='want'?'Needs ':''}${x.qty} ticket${x.qty===1?'':'s'}</span></div>
    <div class="meta" style="margin:2px 0 8px">${esc(x.venue)}</div>
    ${seatStrip(x)}
@@ -2580,7 +2600,7 @@ function openPostTix(pre){
   pre=pre||{game:S.tixGame};
   const R=TIX.rules||{trades:true,cap:'none'},capNote=R.cap==='face'?'Club rule: face value or less.':R.cap==='pct'?'Club rule: up to '+R.pct+'% over face value.':'';
   openSheet(`<h3 id="tixFormH">${pre.mode==='want'?'Looking for tickets':'Post tickets'}</h3><form id="tixForm">
-   <label for="tg">Which game?</label><select class="field" id="tg"><option value="">${R.clubSpots===false?'Pick a game':'Club event or something else'}</option>${GAMES.filter(g=>!g.res).map(g=>`<option value="${g.id}">Week ${g.wk}: Raiders ${g.home?'vs':'at'} ${TEAMS[g.o]}, ${g.tbd?'date TBD':fmtDate(g.date).m+' '+fmtDate(g.date).d}</option>`).join('')}</select>
+   <label for="tg">Which game?</label><select class="field" id="tg"><option value="">${R.clubSpots===false?'Pick a game':'Club event or something else'}</option>${GAMES.filter(toCome).map(g=>`<option value="${g.id}">Week ${g.wk}: Raiders ${g.home?'vs':'at'} ${TEAMS[g.o]}, ${g.tbd?'date TBD':fmtDate(g.date).m+' '+fmtDate(g.date).d}</option>`).join('')}</select>
    <label for="te">Game or event</label><input class="field" id="te" required maxlength="70" placeholder="Raiders home game vs ...">
    <label for="tv">Venue</label><input class="field" id="tv" maxlength="70" placeholder="Allegiant Stadium, Las Vegas">
    <div id="tixSeatBits"><div class="three"><div><label for="tsec">Section</label><input class="field" id="tsec" maxlength="12" placeholder="118"></div>
@@ -2634,7 +2654,7 @@ function openOffer(id){
 function openTixThread(id){
   const t=TIX.threads.find(y=>String(y.id)===String(id));if(!t)return;
   const x=allTix().find(y=>y.id===t.tix),tm=ms=>{const d=new Date(ms);return d.toLocaleDateString([], {month:'short',day:'numeric'})+' '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
-  openSheet(`<h3>${esc(t.with||'Member')}</h3><p class="help" style="margin:0 0 10px">${esc(t.event)}${t.mode==='want'?(t.me==='buyer'?' - you have seats for them':' - they have seats for you'):t.me==='buyer'?' - you made an offer':' - offer on your listing'}${t.open?'':' - listing closed'}</p>
+  openSheet(`<div class="who"><h3 style="margin:0">${esc(t.with||'Member')}</h3>${t.pid?moreBtn('member',t.pid,t.pid,t.with):t.me==='buyer'?moreBtn('ticket',t.tix,'',t.with):''}</div><p class="help" style="margin:0 0 10px">${esc(t.event)}${t.mode==='want'?(t.me==='buyer'?' - you have seats for them':' - they have seats for you'):t.me==='buyer'?' - you made an offer':' - offer on your listing'}${t.open?'':' - listing closed'}</p>
    <div class="tthread">${t.msgs.map(m=>`<div class="tmsg${m.mine?' me':''}">${m.amt?`<b>${t.mode==='want'?(m.mine?'Your seats':'Seats'):m.mine?'Your offer':'Offer'}: ${esc(m.amt)}</b>`:''}${m.body?`<span>${esc(m.body)}</span>`:''}<small>${tm(m.at)}</small></div>`).join('')}</div>
    <form id="tthForm"><textarea class="field" id="tthBody" maxlength="500" required placeholder="Write a reply"></textarea><button class="btn full" type="submit">Send</button></form>
    ${t.me==='seller'&&x&&x.mine?`<button class="btn ghost full" data-tixdone="${x.id}" style="margin-top:8px">${x.mode==='want'?'I got my tickets, close this post':'Mark these tickets sold'}</button>`:''}
@@ -2703,10 +2723,58 @@ document.addEventListener('submit',e=>{
 });
 
 /* ---------- sheets ---------- */
-function openSheet(html){S.sheetGame=null;$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');$('#scrim').classList.add('on')}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+/* every pop-up (sheets, sign-in, invite, Suggest) goes through here: it takes the focus, Tab stays inside, Escape or the phone's Back
+   closes it, and the focus goes back to where it was. Back works by adding one step to the history while a pop-up is open. */
+const POPS=[];
+const bkNow=()=>(history.state&&history.state.pop)||0;   /* our steps are numbered, so Back and Forward can be told apart */
+let bkAt=bkNow(),bkLen=0,bkUrl='',bkOwn=false,bkT;
+const bkTop=()=>bkAt&&bkNow()===bkAt&&history.length===bkLen;
+function bkPush(){clearTimeout(bkT);if(bkTop())return;try{history.pushState({pop:bkAt+1},'');bkAt++;bkLen=history.length;bkUrl=location.href}catch(e){}}
+function popOn(el,close){
+  if(!POPS.some(p=>p.el===el))POPS.push({el,close,back:document.activeElement});
+  el.inert=false;el.tabIndex=-1;el.style.outline='none';if(!el.contains(document.activeElement)||document.activeElement===el)el.focus({preventScroll:true});bkPush()}
+function popOff(el){
+  const i=POPS.findIndex(p=>p.el===el);if(i<0)return;const [p]=POPS.splice(i,1),b=p.back,a=document.activeElement;
+  if(b&&b.isConnected&&b!==document.body&&(!a||a===document.body||el.contains(a)))b.focus({preventScroll:true});
+  el.inert=true;clearTimeout(bkT);
+  bkT=setTimeout(()=>{if(!POPS.length&&bkTop()&&S.tab!=='golf'){bkOwn=true;history.back()}},450)}   /* closed by hand: take our history step out again */
+addEventListener('popstate',()=>{const was=bkAt,own=bkOwn;bkOwn=false;bkAt=bkNow();if(bkAt>=was)return;
+  const p=POPS[POPS.length-1];if(p){p.close();if(POPS.length)bkPush()}
+  else if(was&&!own&&location.href===bkUrl)history.back()});
+document.addEventListener('keydown',e=>{const p=POPS[POPS.length-1];if(!p||document.querySelector('#rgTerms:not([hidden]),#rlSheet:not([hidden])'))return;
+  if(e.key==='Escape'){p.close();return}
+  if(e.key!=='Tab')return;
+  const L=[...p.el.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length),a=document.activeElement,i=L.indexOf(a);
+  if(!L.length){e.preventDefault();return}
+  if(!p.el.contains(a)||(e.shiftKey?i<1:i===L.length-1)){e.preventDefault();L[e.shiftKey?L.length-1:0].focus()}});
+function openSheet(html){S.sheetGame=null;const s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on');
+  const h=s.querySelector('h3,h2');s.setAttribute('aria-label',h&&h.textContent.trim()||(s.querySelector('.zoomimg')?'Photo':'Details'));popOn(s,closeSheet)}
+function closeSheet(){const s=$('#sheet');s.classList.remove('on');$('#scrim').classList.remove('on');popOff(s)}
 $('#scrim').addEventListener('click',closeSheet);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+/* report something or block a member: one small "..." button everywhere. The club server keeps both. */
+const moreBtn=(kind,id,pid,name)=>authTok()?`<button type="button" class="morebtn" data-more="${esc([kind,id,pid||'',name||''].join('|'))}" aria-label="Report${pid?' or block':''}"><i class="ph-bold ph-dots-three"></i></button>`:'';
+const RPT={photo:'this photo',ticket:'this listing',message:'this message',member:'',post:'this post',comment:'this comment'};
+let BLK=null;
+const loadBlocks=()=>tclub('/blocks').then(r=>{BLK=r.blocked||[];return BLK});
+function openMore(kind,id,pid,name){const first=(name||'this member').split(' ')[0];
+  openSheet(`<h3>Report ${esc(RPT[kind]||name||'this member')}</h3>
+   <form id="rptForm"><label for="rptWhy">What's wrong? (optional)</label><textarea class="field" id="rptWhy" maxlength="200" rows="3"></textarea>
+   <p class="si-msg bad" role="status"></p><button class="btn full" type="submit"><i class="ph-bold ph-flag"></i> Send to the club leaders</button></form>
+   ${pid?`<button type="button" class="btn ghost full danger" id="blkBtn">Block ${esc(first)}</button><p class="help">Blocking hides their posts, photos, listings and messages from you. Undo it any time in My account.</p>`:''}`);
+  $('#rptForm').addEventListener('submit',ev=>{ev.preventDefault();const m=ev.target.querySelector('.si-msg'),b=ev.target.querySelector('button'),why=$('#rptWhy').value.trim();b.disabled=true;m.textContent='Sending...';
+    tclub('/report',{kind,id,why}).then(()=>{closeSheet();toast('Sent to the club leaders. Thanks.');if(window.RNGCFEED)RNGCFEED.load()}).catch(e=>{b.disabled=false;m.textContent=e.message})});
+  const bb=$('#blkBtn');if(!bb)return;
+  const on=()=>(BLK||[]).some(x=>x.pid===pid),lab=()=>{bb.textContent=(on()?'Unblock ':'Block ')+first};
+  loadBlocks().then(lab).catch(()=>{});
+  bb.addEventListener('click',()=>{const was=on();bb.disabled=true;setBlock(pid,!was).then(()=>{closeSheet();toast(was?first+' is unblocked':first+' is blocked')}).catch(e=>{bb.disabled=false;toast(e.message)})})}
+async function setBlock(pid,on){await tclub(on?'/block':'/unblock',{pid});BLK=null;MSG.items=null;loadInbox(true);loadTix(true);
+  if(window.RNGCFEED)RNGCFEED.load();if(window.RNGCPHOTOS)RNGCPHOTOS.load();if(window.RNGCCLUBHOUSE)RNGCCLUBHOUSE.load();if(S.tab==='settings')renderSettings()}
+/* My account: the people you blocked. Nobody blocked: the box stays away. */
+function fillBlocks(){const box=$('#blkBox');if(!box||!authTok())return;
+  loadBlocks().then(L=>{box.hidden=!L.length;box.innerHTML=`<h3 class="setgh">Blocked members</h3>${L.map(x=>`<div class="setrow"><span><b>${esc(x.name||'Member')}</b></span><button class="btn small ghost" data-unblk="${esc(x.pid)}">Unblock</button></div>`).join('')}`}).catch(()=>{})}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){const [k,id,pid,...n]=m.dataset.more.split('|');openMore(k,id,pid,n.join('|'));return}
+  const u=e.target.closest('[data-unblk]');if(u){u.disabled=true;setBlock(u.dataset.unblk,false).then(()=>toast('Unblocked')).catch(x=>{u.disabled=false;toast(x.message)})}});
 
 function ensureName(cb){
   if(!S.member){openSignIn();$('#siMsg').textContent='Sign in with your club account first.';return}
@@ -2837,14 +2905,13 @@ const locked=t=>golfLapsed(t)||!PUBLIC_TABS.includes(t)&&!authTok()&&!(GUEST_TAB
    chapter presidents keep golf. An open event QR or guest pass still lets them play that event. */
 const duesOut=()=>{const m=S.authMe;if(!authTok()||!m||!m.dues_to||m.role==='admin'||(m.leads&&m.leads.length))return false;return new Date(m.dues_to+'T23:59:59')<Date.now()};
 const golfLapsed=t=>(t==='golf'||t==='courses')&&duesOut()&&!(window.RNGCPASS&&RNGCPASS.active());
-const GATE_N={events:'Club events',golf:'Golf',games:'Raiders games',courses:'Courses',forum:'The forum',members:'The member area',settings:'Settings'};
 let gateOn=false;
 function showGate(t){
   gateOn=true;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-gate'));
   $('#fab').classList.remove('on');
   if(golfLapsed(t)){$('#v-gate').innerHTML=`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Renew to keep golfing</h3><p>Your club dues ran out on ${esc(pfD(S.authMe.dues_to))}. Golf and courses come back as soon as you renew. Everything else in the club app still works.</p><div class="acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Renew membership</button></div></div>`;$('#v-gate').scrollTop=0;renderSubnav();return}
-  $('#v-gate').innerHTML=`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Members only</h3><p>${esc(GATE_N[t]||'This page')} opens for club members. Sign in with the email on your membership to see events, golf, games, courses and the member area.</p><div class="acts"><button class="btn" data-signin><i class="ph-bold ph-sign-in"></i> Sign in</button><button class="btn ghost" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Become a member</button></div></div>`;
+  $('#v-gate').innerHTML=`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Members only</h3><p>Sign in with the email on your membership, or join the club, to see events, golf, games, courses and the member area.</p><div class="acts"><button class="btn" data-signin><i class="ph-bold ph-sign-in"></i> Sign in</button><button class="btn ghost" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Become a member</button>${t==='events'?'<a class="btn ghost" href="/events/"><i class="ph-bold ph-calendar-dots"></i> See club events</a>':''}</div></div>`;
   $('#v-gate').scrollTop=0;renderSubnav();
 }
 function setTab(t){
@@ -2984,10 +3051,6 @@ const can=p=>S.member&&(S.role==='admin'||!!(S.cfg.perms[S.role]||{})[p]);
   if(Array.isArray(S.cfg.spons)){SPONS_X.length=0;S.cfg.spons.forEach(s=>SPONS_X.push({...s}))}
 })();
 
-/* demo member list for the Users page */
-const USERS=[];
-const userNow=u=>({...u,...(S.cfg.users[u.id]||{})});
-
 /* Club setup checklist removed (David, Nov 14); its code stays below, unused */
 const SPAGES=[['account','My account',()=>true],['users','Members',()=>S.member&&S.realRole==='admin'],['lead','Chapter tools',()=>S.member&&!!window.RNGCCHAPTER&&RNGCCHAPTER.canLead()],['announce','Messages',()=>S.member&&!!authTok()],['tix','Ticket exchange',()=>S.member&&!!authTok()&&!!S.authMe&&(S.authMe.role==='admin'||(S.authMe.leads||[]).length>0)]];
 Object.defineProperty(SUBNAV,'settings',{enumerable:true,configurable:true,get:()=>SPAGES.filter(p=>p[2]()).map(p=>[p[1],p[0]])});
@@ -2998,7 +3061,6 @@ const setRow=(t,d,ctrl)=>`<label class="setrow"><span><b>${t}</b>${d?`<small>${d
 const selCfg=(path,val,opts)=>`<select class="field sm" data-cfg="${path}">${opts.map(([v,t])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
 const txtCfg=(path,val,ph)=>`<input class="field sm" data-cfg="${path}" value="${esc(val||'')}" placeholder="${esc(ph||'')}">`;
 const group=(title,body,sub)=>`<div class="card setgroup"><h3 class="setgh">${title}</h3>${sub?`<p class="meta" style="margin:-4px 0 6px">${sub}</p>`:''}${body}</div>`;
-const prevNote='<div class="card privacy"><i class="ph-bold ph-info"></i><span>Preview: changes save on this device only. In the live app they apply to the whole club.</span></div>';
 function setPath(o,p,v){const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{a[k]=a[k]||{};a=a[k]});a[ks[ks.length-1]]=v}
 
 function renderSettings(){
@@ -3009,24 +3071,12 @@ function renderSettings(){
   const pg=S.spage||'account';
   const body={account:accountHTML,users:usersHTML,tix:tixSetHTML,announce:annHTML,lead:()=>window.RNGCCHAPTER?RNGCCHAPTER.html():''}[pg]();
   v.innerHTML=subChips('settings')+body;
-  if(pg==='users')fillUsers();
+  if(pg==='account')fillBlocks();
   if(pg==='lead'&&window.RNGCCHAPTER)RNGCCHAPTER.wire();
 }
 function accountHTML(){
   if(authTok()&&S.authMe)return realAccountHTML();
-  const cities=Object.entries(CITIES).sort((a,b)=>a[1].n<b[1].n?-1:1);
-  return pageHead('My account')+`<div class="setcols rise">
-   ${group('Profile',`<label for="acName">Name shown to members</label><div class="inrow"><input class="field" id="acName" maxlength="24" value="${esc(S.name||'')}"><button class="btn small" id="acSave">Save</button></div>
-     ${setRow('Account type',ROLE_N[S.role]+' - set by club leaders','<span class="pill">'+ROLE_N[S.role]+'</span>')}
-     ${setRow('My chapter','Where your dues go',selCfg('my.chapter',S.cfg.my.chapter,PLANS.map(p=>[p.chapter,p.name])))}
-     ${setRow('GHIN number','Chapter members only. Pulls your handicap.',txtCfg('my.ghin',S.cfg.my.ghin,'1234567'))}`)}
-   ${group('Privacy',`${setRow('Member map','Show your city, or stay hidden','<button class="btn small ghost" id="acVis">'+(S.share==='off'?'Hidden':'Showing city')+'</button>')}
-     <label for="acCity">Home city</label><select class="field" id="acCity">${cities.map(([k,c])=>`<option value="${k}" ${S.myCity===k?'selected':''}>${c.n}</option>`).join('')}</select>
-     <p class="help">Pins sit on city centers, never your address. Phone and email stay private.</p>`)}
-   ${group('Invite friends',`${setRow('My invite link','Friends land on a welcome page with your name','<button class="btn small" data-sub="home|invite"><i class="ph-bold ph-paper-plane-tilt"></i> Open</button>')}`)}
-   ${group('Membership',`${setRow('Plan',PLANS.find(p=>p.chapter===S.cfg.my.chapter).name+' - $'+PLANS.find(p=>p.chapter===S.cfg.my.chapter).price+' a year','<a class="btn small ghost" href="'+PLANS.find(p=>p.chapter===S.cfg.my.chapter).url+'" '+ext+'>Renew</a>')}
-     <div class="acts" style="margin-top:12px"><button class="btn ghost small" id="acOut"><i class="ph-bold ph-sign-out"></i> Sign out</button><button class="btn ghost small danger" id="acDel">Delete my account</button></div>`)}
-  </div>`;
+  return pageHead('My account')+'<p class="meta">Loading your account. If it stays like this, check your connection.</p>';
 }
 /* real account page: you edit only your own safe fields; everything the club controls is shown but locked (the server enforces it) */
 function realAccountHTML(){
@@ -3066,9 +3116,26 @@ function realAccountHTML(){
      <p class="help"><i class="ph-bold ph-lock-simple"></i> Only club leaders can change these. If something is wrong, send your chapter leader a message.</p>
      <div class="acts" style="margin-top:8px"><button class="btn ghost small" data-sub="members|inbox"><i class="ph-bold ph-envelope-simple"></i> Message my leader</button></div>`)}
    ${group('Invite friends',`${setRow('My invite link','Friends land on a welcome page with your name','<button class="btn small" data-sub="home|invite"><i class="ph-bold ph-paper-plane-tilt"></i> Open</button>')}`)}
+   <div class="card setgroup" id="blkBox" hidden></div>
    ${group('Membership',`${setRow('Plan',esc(plan.name)+' - $'+plan.price+' a year','<a class="btn small ghost" href="'+plan.url+'" '+ext+'>Renew</a>')}
-     <div class="acts" style="margin-top:12px"><button class="btn ghost small" id="acOut"><i class="ph-bold ph-sign-out"></i> Sign out</button></div>`)}
+     <div class="acts" style="margin-top:12px"><button class="btn ghost small" id="acOut"><i class="ph-bold ph-sign-out"></i> Sign out</button><button class="btn ghost small danger" id="acDel">Delete my account</button></div>`)}
   </div>`}
+/* delete my own account: say what goes, ask for the password, then clear this phone too */
+function openDelete(){
+  openSheet(`<h3>Delete your account?</h3><p class="help" style="font-size:15px">This takes your sign-in, profile, messages, photos, posts, ticket listings and Raider Bucks out of the club app for good. It can't be undone. The club keeps payment records, and past event scores without your name.</p>
+   <form id="delForm"><input type="text" autocomplete="username" value="${esc((S.authMe||{}).email||'')}" hidden readonly>
+   <label for="delPw">Your password</label><input class="field" id="delPw" type="password" autocomplete="current-password">
+   <p class="si-msg bad" role="status"></p><button class="btn full danger" type="submit"><i class="ph-bold ph-trash"></i> Delete my account</button></form>
+   <button class="btn ghost full" data-zoomclose>Keep my account</button>`);
+  $('#delForm').addEventListener('submit',async ev=>{ev.preventDefault();const m=ev.target.querySelector('.si-msg'),b=ev.target.querySelector('button'),pw=$('#delPw').value;
+    if(!pw){m.textContent='Type your password.';return}
+    b.disabled=true;m.textContent='Deleting...';
+    let r;try{r=await authCall('/me/delete',{pw},authTok())}catch(e){b.disabled=false;m.textContent=e.message;return}
+    wipePhone();openSheet(`<h3>Your account is deleted</h3><p class="help" style="font-size:15px">You are signed out, and your club info is off this phone.${r.pending?' Your photos and posts are still being removed. That finishes on its own.':''}</p>`);
+    setTimeout(()=>{wipePhone();location.replace('/')},2500)})}
+function wipePhone(){const g=$('#golfFrame');if(g)g.remove();
+  try{Object.keys(localStorage).filter(k=>/^rngc/i.test(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}
+  try{navigator.serviceWorker.getRegistration().then(r=>r&&r.pushManager.getSubscription()).then(x=>x&&x.unsubscribe()).catch(()=>{})}catch(e){}}
 /* edit my profile: name, GHIN, home course, city, email (needs the current password), phone, texts, what members see */
 const body_hi_bad=()=>{const v=$('#pfHi').value.trim();if(!v)return false;const f=parseFloat(v.replace(/^\+/,'-'));return !/^\+?\d{1,2}(\.\d)?$/.test(v)||f<-10||f>54};
 /* profile photo: the phone crops it square and shrinks it to a small JPEG before it leaves */
@@ -3122,25 +3189,7 @@ function usersHTML(){
    <input class="field" id="usersQ" placeholder="Search name or email" value="${esc(S.uq||'')}" autocomplete="off" style="margin-top:10px">
    <div class="stack" id="userList" style="margin-top:12px">${L.map(m=>`<button class="card mem ${m.hof?'hofcard':''}" data-dm="${esc(m.id)}">${avOf(m)}<span><b>${esc(m.name)}</b><small>${esc(chapLine(m))} - ${esc(m.email||'')}</small><small class="connl ${connOf(m)}">${esc(connLine(m))}</small><span style="display:block">${memBadges(m)}</span></span><i class="ph-bold ph-caret-right" style="color:var(--muted)"></i></button>`).join('')||'<div class="empty">No members match.</div>'}</div>`;
 }
-function fillUsers(){}
 document.addEventListener('input',e=>{if(e.target.id==='usersQ'){S.uq=e.target.value;renderSettings();const i=$('#usersQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}});
-function openUser(id){
-  const u=userNow(USERS.find(x=>x.id===id));if(!u)return;const areas=u.areas||[];
-  const roleOpts=ROLES.filter(r=>S.role==='admin'||r[0]==='member'||r[0]==='sub');
-  openSheet(`<span class="pill role-${u.role}">${ROLE_N[u.role]}</span><h3 style="margin-top:8px">${esc(u.name)}</h3>
-   <p class="help" style="margin:0 0 6px;font-size:15px">${esc(u.plan)} - dues ${u.expired?'expired '+fmtDate(u.dues).m+' '+fmtDate(u.dues).d:'paid through '+fmtDate(u.dues).mon} - member since ${u.joined}</p>
-   <form id="userForm" data-id="${u.id}">
-    <label for="uRole">User type</label><select class="field" id="uRole">${roleOpts.map(r=>`<option value="${r[0]}" ${u.role===r[0]?'selected':''}>${r[1]} - ${r[2]}</option>`).join('')}</select>
-    <div id="uAreas" ${u.role==='sub'?'':'hidden'}><label>Areas this sub admin runs</label><div class="areas">${SUB_AREAS.map(a=>{const P=PERMS.find(p=>p[0]===a);return `<label class="check"><input type="checkbox" name="ua" value="${a}" ${areas.includes(a)?'checked':''}> ${P[1]}</label>`}).join('')}</div></div>
-    <label for="uCh">Chapter</label><select class="field" id="uCh" ${S.role==='admin'?'':'disabled'}>${PLANS.map(p=>`<option value="${p.chapter}" ${u.chapter===p.chapter?'selected':''}>${p.name}</option>`).join('')}</select>
-    <label for="uSt">Status</label><select class="field" id="uSt"><option value="active" ${u.status!=='suspended'?'selected':''}>Active</option><option value="suspended" ${u.status==='suspended'?'selected':''}>Suspended - can't sign in</option></select>
-    <button class="btn full" type="submit">Save changes</button></form>
-   ${u.expired?`<button class="btn ghost full" id="uRemind"><i class="ph-bold ph-bell"></i> Send dues reminder</button>`:''}
-   <button class="btn ghost full" id="uMsg"><i class="ph-bold ph-chat-circle"></i> Message ${esc(u.name.split(' ')[0])}</button>`);
-  $('#uRole').addEventListener('change',()=>{$('#uAreas').hidden=$('#uRole').value!=='sub'});
-  const r=$('#uRemind');if(r)r.addEventListener('click',()=>{closeSheet();toast('Dues reminder sent. Preview only, nothing sent.')});
-  $('#uMsg').addEventListener('click',()=>{closeSheet();toast('Messages open in the live app.')});
-}
 /* ---- ticket exchange ---- */
 function tixSetHTML(){
   if(TIX.items===null){loadTix();return pageHead('Ticket exchange')+'<p class="meta">Loading...</p>'}
@@ -3157,16 +3206,7 @@ function tixSetHTML(){
 }
 /* ---- announcements ---- */
 function annHTML(){
-  if(authTok())return pageHead('Announcements')+`<div class="setcols rise">${group('Messages',`<p class="meta">Announcements are now Messages. Write to the whole club, a chapter, the chapter presidents or one member, and email it at the same time.</p><button class="btn full" data-sub="members|inbox"><i class="ph-bold ph-envelope-simple"></i> Open Messages</button>`)}</div>`;
-  const chs=S.role==='chapter'?[S.cfg.my.chapter]:['Whole club',...PLANS.filter(p=>p.chapter!=='National').map(p=>p.chapter),'National'];
-  return pageHead('Announcements')+`<div class="setcols rise">
-   ${group('New announcement',`<form id="annForm"><label for="anTo">Send to</label><select class="field" id="anTo">${chs.map(c=>`<option>${c}</option>`).join('')}</select>
-     <label for="anT">Title</label><input class="field" id="anT" required maxlength="60" placeholder="Nov 14 tee times are out">
-     <label for="anB">Message</label><textarea class="field" id="anB" required maxlength="500"></textarea>
-     <label class="check"><input type="checkbox" id="anE" checked> Also email it</label>
-     <button class="btn full" type="submit" style="width:100%;margin-top:12px"><i class="ph-bold ph-megaphone"></i> Send</button></form>`)}
-   ${group('Sent',S.cfg.ann.length?`<div class="stack">${S.cfg.ann.map(a=>`<div class="card"><span class="pill">${esc(a.to)}</span><b class="annt">${esc(a.t)}</b><p class="meta">${esc(a.b)}</p><small class="meta">${esc(a.when)} - preview, not sent</small></div>`).join('')}</div>`:'<p class="meta">Nothing sent yet.</p>')}
-  </div>`;
+  return pageHead('Announcements')+`<div class="setcols rise">${group('Messages',`<p class="meta">Announcements are now Messages. Write to the whole club, a chapter, the chapter presidents or one member, and email it at the same time.</p><button class="btn full" data-sub="members|inbox"><i class="ph-bold ph-envelope-simple"></i> Open Messages</button>`)}</div>`;
 }
 
 /* ---- settings events ---- */
@@ -3179,25 +3219,11 @@ document.addEventListener('change',e=>{
   if(p.startsWith('chapters.')){const [,ch,k]=p.split('.');if(k==='pres')PRES[ch]=v;if(k==='price'){const pl=PLANS.find(x=>x.chapter===ch);if(pl&&+v)pl.price=+v}}
   cfgSave();renderSubnav();toast('Saved');
 });
-document.addEventListener('input',e=>{if(e.target.id==='usersQ'){S.uq=e.target.value;fillUsers()}});
-document.addEventListener('submit',e=>{
-  const f=e.target;
-  if(f.id==='userForm'){e.preventDefault();const id=f.dataset.id,role=$('#uRole').value;
-    S.cfg.users[id]={role,chapter:$('#uCh').value,status:$('#uSt').value,areas:role==='sub'?[...document.querySelectorAll('input[name=ua]:checked')].map(x=>x.value):[]};
-    cfgSave();closeSheet();fillUsers();toast('Saved. '+ROLE_N[role]+'.')}
-  if(f.id==='annForm'){e.preventDefault();S.cfg.ann.unshift({to:$('#anTo').value,t:$('#anT').value.trim(),b:$('#anB').value.trim(),when:new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})});cfgSave();renderSettings();toast('Announcement saved. Preview only, nothing sent.')}
-});
 document.addEventListener('click',e=>{
   const t=e.target;
-  const r=t.closest('[data-role]');if(r){S.role=r.dataset.role;cfgSave();renderSettings();renderSubnav();toast('Previewing as '+ROLE_N[S.role]);return}
-  const u=t.closest('[data-user]');if(u){openUser(u.dataset.user);return}
-  const uf=t.closest('[data-uf]');if(uf){S.uf=uf.dataset.uf;renderSettings();return}
-  if(t.closest('#acSave')){const n=$('#acName').value.trim();if(n){S.name=n;save();toast('Name saved')}return}
-  if(t.closest('#acVis')){openVisibility();return}
   if(t.closest('#acOut')){signOutReal();S.member=false;S.demo=false;S.tour=-1;save();renderAll();renderSettings();setTimeout(openSignIn,200);return}
-  if(t.closest('#acDel')){toast('In the live app this asks you to confirm, then removes your account.');return}
+  if(t.closest('#acDel')){openDelete();return}
 });
-document.addEventListener('change',e=>{if(e.target.id==='acCity'){S.myCity=e.target.value;save();toast('Home city saved')}});
 
 
 /* ---------- guest view vs member view, member invite links ---------- */
@@ -3264,8 +3290,8 @@ function openInvite(inv){
    <button class="btn ghost si-full" type="button" id="ivLook" style="margin-top:10px"><i class="ph-bold ph-compass"></i> Look around first</button>
    <div class="si-links"><button type="button" id="ivSignin">${S.member?'Back to the app':"I'm a member, sign in"}</button></div>
    ${inv.preview?'<p class="si-msg">Preview: this is the page your friend sees.</p>':''}`;
-  IV.hidden=false;requestAnimationFrame(()=>IV.classList.add('on'));
-  const close=()=>{IV.classList.remove('on');setTimeout(()=>{IV.hidden=true},360)};
+  const close=()=>{IV.classList.remove('on');popOff(IV);setTimeout(()=>{IV.hidden=true},360)};
+  IV.hidden=false;requestAnimationFrame(()=>IV.classList.add('on'));popOn(IV,close);
   $('#ivJoin').addEventListener('click',()=>{if(!inv.preview){S.invite=inv;try{sessionStorage.setItem('rngcInvite',JSON.stringify(inv))}catch(e){}}close();S.joinCh=p.chapter;S.joinSent=null;S.hpage='join';setTab('home');if(inv.preview)toast('Preview: your friend lands on the join form')});
   $('#ivLook').addEventListener('click',()=>{if(!inv.preview){S.invite=inv;try{sessionStorage.setItem('rngcInvite',JSON.stringify(inv));sessionStorage.setItem('rngcGuest','1')}catch(e){}}close()});
   $('#ivSignin').addEventListener('click',()=>{close();if(!S.member)setTimeout(openSignIn,330)});
@@ -3280,10 +3306,7 @@ renderChips();renderAll();setTab('home');loadSchedule();
   const STATIC=lg.getAttribute('src'),ANIM='assets/logo/ross-ball-animated.svg',LEN=9600;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let busy=false,last=Date.now(),clicks=0,svg=null,url=null;
-  const getSvg=()=>rngcLogo().then(t=>{svg=t});
-  /* signed in, the logo only replays on a tap, so its 100 KB isn't fetched on every open (speed pass, Nov 27) */
-  const pre=()=>{if(!authTok())setTimeout(getSvg,3000)};
-  if(document.readyState==='complete')pre();else addEventListener('load',pre,{once:true});
+  const getSvg=()=>rngcLogo().then(t=>{svg=t});   /* fetched only when it plays (speed pass, Nov 27 and Dec 25) */
   function play(){
     if(busy||reduce||(window.RNGCTHEME&&RNGCTHEME.cur()))return;busy=true;last=Date.now();clicks=0;if(!svg)getSvg();
     if(url)URL.revokeObjectURL(url);
@@ -3327,7 +3350,7 @@ function inboxView(v,seg){
 function openMsg(id){
   const m=(MSG.items||[]).find(x=>x.id===id);if(!m)return;const c=m.contact,first=c?esc(c.name.split(' ')[0]):'';
   const tel=c&&c.phone?c.phone.replace(/[^0-9+]/g,''):'';
-  openSheet(`<h3 style="margin:0">${esc(m.subject)}</h3><p class="meta" style="margin:4px 0 0">${esc(m.from)} - ${esc(m.label)} - ${fmtWhen(m.ts)}</p>
+  openSheet(`<div class="who"><h3 style="margin:0">${esc(m.subject)}</h3>${m.join||m.outside?'':moreBtn('message',m.id,m.pid,m.from)}</div><p class="meta" style="margin:4px 0 0">${esc(m.from)} - ${esc(m.label)} - ${fmtWhen(m.ts)}</p>
    ${m.replied?`<p class="meta" style="margin:4px 0 0">Replied by ${esc(m.replied.by)}, ${fmtWhen(m.replied.ts)}</p>`:''}<div class="msgbody">${esc(m.body)}</div>
    ${c?`<div class="msgwho"><b>${esc(c.name)}</b>${c.chapter?' · '+esc(c.chapter):''}<br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${tel?` · <a href="tel:${esc(tel)}">${esc(c.phone)}</a> · <a href="sms:${esc(tel)}">Text</a>`:''}<br><span class="meta">${c.onList?(c.setUp?'On the club list and on the app.':'On the club list, not on the app yet.'):'Not on the club list yet.'}</span></div>`:''}
    <div class="msgacts">
@@ -3384,8 +3407,8 @@ async function openCompose(o){
     ${P.emailHold?'<p class="help" style="margin:4px 0 0">Email is in test mode until launch. Messages reach inboxes now.</p>':''}
     ${(lead||admin)&&!(o.reply&&o.reply.outside)?`<label class="check"><input type="checkbox" id="cpText"> Also text it</label>
     <p class="help" style="margin:4px 0 0">${P.textReady?'Only members who turned on texts get one'+(P.textOn!=null?' ('+P.textOn+' so far)':'')+'.':'Texting is being set up. Texts are held for now.'}</p>`:''}
-    <button class="btn full" type="submit" style="margin-top:12px"><i class="ph-bold ph-paper-plane-tilt"></i> Send</button>
-    <p class="si-msg" id="cpMsg" role="status"></p></form>`);
+    <p class="si-msg" id="cpMsg" role="status"></p>
+    <button class="btn full" type="submit" style="margin-top:12px"><i class="ph-bold ph-paper-plane-tilt"></i> Send</button></form>`);
   const sel=$('#cpTo'),pick=$('#cpPick'),cnt=$('#cpCount');
   const target=()=>{const v=sel.value;if(o.reply)return{type:'reply',msg:o.reply.id};
     if(v==='people')return{type:'people',ids:[...document.querySelectorAll('#cpList input:checked')].map(i=>i.value)};
@@ -3397,11 +3420,16 @@ async function openCompose(o){
   $('#cpFind').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#cpList label').forEach(l=>l.hidden=!l.dataset.n.includes(q))});
   if(o.to&&[...sel.options].some(x=>x.value===o.to))sel.value=o.to;
   if(o.person&&[...sel.options].some(x=>x.value==='people')){sel.value='people';const cb=document.querySelector('#cpList input[value="'+o.person+'"]');if(cb)cb.checked=true}
-  recount();
+  recount();let sure='';   /* a chapter or whole-club message asks once more, with the count */
+  $('#cpForm').addEventListener('change',e=>{if(!sure||!['cpTo','cpMail','cpText'].includes(e.target.id))return;sure='';$('#cpMsg').textContent='';$('#cpForm button[type=submit]').innerHTML='<i class="ph-bold ph-paper-plane-tilt"></i> Send'});
   $('#cpForm').addEventListener('submit',async ev=>{ev.preventDefault();const m=$('#cpMsg'),b=ev.target.querySelector('button[type=submit]');
     const subject=$('#cpSub').value.trim(),body=$('#cpBody').value.trim();if(!subject||!body){m.textContent='Add a subject and a message.';return}
+    const tg=target(),how=($('#cpMail').checked?', by email too':'')+($('#cpText')&&$('#cpText').checked?', and by text':'');
+    if((tg.type==='club'||tg.type==='chapter')&&sure!==sel.value+how){b.disabled=true;
+      try{const r=await authCall('/msg/count',{to:tg},t);sure=sel.value+how;m.textContent='This goes to '+r.n+' member'+(r.n===1?'':'s')+' ('+r.label+')'+how+'. You can\'t take it back.';b.innerHTML='<i class="ph-bold ph-paper-plane-tilt"></i> Yes, send to '+r.n}catch(err){m.textContent=err.message}
+      b.disabled=false;return}
     b.disabled=true;m.textContent='Sending...';
-    try{const r=await authCall('/msg/send',{to:target(),subject,body,email:$('#cpMail').checked,text:!!($('#cpText')&&$('#cpText').checked)},t);closeSheet();
+    try{const r=await authCall('/msg/send',{to:tg,subject,body,email:$('#cpMail').checked,text:!!($('#cpText')&&$('#cpText').checked)},t);closeSheet();
       toast(o.reply&&o.reply.outside?'Emailed '+o.reply.contact.name.split(' ')[0]:'Sent to '+r.delivered+' member'+(r.delivered===1?'':'s')+(r.emailed?', '+r.emailed+' emailed':'')+(r.texted?', '+r.texted+' texted':''));
       if(r.note)setTimeout(()=>toast(r.note),2400);MSG.items=null;MSG.sent=null;loadInbox()}catch(err){m.textContent=err.message;b.disabled=false}})}
 document.addEventListener('click',e=>{
@@ -3411,8 +3439,8 @@ setInterval(()=>{if(authTok()&&!document.hidden)loadInbox(true)},60000);
 
 /* ---------- sign-in screen (preview: real sign-in connects to club accounts later) ---------- */
 const SI=$('#signin');
-function openSignIn(){SI.hidden=false;$('#siMsg').textContent='';requestAnimationFrame(()=>SI.classList.add('on'))}
-function closeSignIn(){SI.classList.remove('on');setTimeout(()=>{SI.hidden=true},360)}
+function openSignIn(){SI.hidden=false;$('#siMsg').textContent='';requestAnimationFrame(()=>SI.classList.add('on'));popOn(SI,closeSignIn)}
+function closeSignIn(){SI.classList.remove('on');popOff(SI);setTimeout(()=>{if(!SI.classList.contains('on'))SI.hidden=true},360)}
 /* real sign-in: our own sign-in service on the cloud server holds the member list; the site only holds a sign-in token */
 var AUTH='https://raidernationgolfclub.com/api/auth',TOKK='rngc-auth-token';
 function authTok(){try{return localStorage.getItem(TOKK)||''}catch(e){return ''}}
@@ -3434,6 +3462,8 @@ $('#siForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#
   const email=$('#siEmail').value.trim(),password=$('#siPass').value;if(!email||!password){m.textContent='Enter your email and password.';return}
   b.disabled=true;m.textContent='Signing in...';
   try{signedIn(await authCall('/auth/login',{email,password}));$('#siPass').value=''}catch(err){m.textContent=err.message}b.disabled=false});
+/* a problem shows in red right above the button, and the screen moves to it */
+['siMsg','suMsg','ivMsg'].forEach(i=>{const m=$('#'+i);new MutationObserver(()=>{const t=m.textContent;m.classList.toggle('bad',!!t&&!t.endsWith('...'));if(t)m.scrollIntoView({block:'center'})}).observe(m,{childList:true})});
 let suCode=false;
 /* personal setup link: ?setup=CODE opens a one-box screen, the member only picks a password */
 let ivCode='';
@@ -3477,27 +3507,30 @@ $('#siJoin').addEventListener('click',()=>{try{sessionStorage.setItem('rngcGuest
     const fresh={code:q.get('invite').slice(0,24),by:(q.get('by')||'A member').slice(0,30),ch};
     if(S.cfg.club.invites){openInvite(fresh);return}}
   if(inv)S.invite=inv;
-  if(q.get('join')==='1'){try{sessionStorage.setItem('rngcGuest','1')}catch(e){}closeSignIn();S.joinSent=null;S.hpage='join';setTab('home')}
+  if(q.get('sponsor')==='1'){try{sessionStorage.setItem('rngcGuest','1')}catch(e){}closeSignIn();S.hpage='sponsors';setTab('home');openSponsor();return}   /* the club pages' "Sponsor the club" links */
+  if(q.get('join')==='1'){   /* the chapter pages link here: ?ch=Nevada, or the page's name in utm_campaign */
+    const jc=q.get('ch')||{nevada:'Nevada','so-cal':'SoCal','nor-cal':'NorCal',national:'National'}[q.get('utm_campaign')];if(PLANS.some(p=>p.chapter===jc))S.joinCh=jc;
+    try{sessionStorage.setItem('rngcGuest','1')}catch(e){}closeSignIn();S.joinSent=null;S.hpage='join';setTab('home')}
   })();
 syncTop();
 </script>
 <script src="bucks.js?v=club3-api"></script>
 <script src="terms.js?v=ross3-api"></script>
-<script src="suggest.js?v=2-api"></script>
+<script src="suggest.js?v=3-api"></script>
 <script src="menus.js?v=8"></script>
-<script src="live.js?v=8-ch"></script>
+<script src="live.js?v=9"></script>
 <script src="scorecard/upload.js?v=2"></script>
-<script src="evsetup.js?v=3"></script>
+<script src="evsetup.js?v=4"></script>
 <script src="pay.js?v=10"></script>
-<script src="chapter.js?v=17-api"></script>
+<script src="chapter.js?v=18-api"></script>
 <script src="courseedit.js?v=2-api"></script>
-<script src="feed.js?v=4-api"></script>
+<script src="feed.js?v=5-api"></script>
 <script src="clubhouse.js?v=2-ev"></script>
-<script src="photos.js?v=3-api"></script>
+<script src="photos.js?v=4-api"></script>
 <script src="fantasy.js?v=3"></script>
-<script src="guestpass.js?v=club19"></script>
+<script src="guestpass.js?v=club20"></script>
 <script src="bright.js?v=5"></script>
-<script src="shop.js?v=club2"></script>
+<script src="shop.js?v=club3"></script>
 <script>
 /* quiet updates (autoupdate.js): never while a sheet, the sign-in or the golf screen is busy; after the reload the person
    lands back on the same page, golf hole included, at the same spot */

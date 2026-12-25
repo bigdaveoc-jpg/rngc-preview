@@ -354,7 +354,7 @@ function seatOnCard(ev,pick,field){try{
   const K=ev==='nov14'?'rngc-scorecard-ev3':'rngc-scorecard-ev3:'+ev,st=JSON.parse(localStorage.getItem(K)||'{}');   /* each app-made event has its own card (Nov 26 2026) */
   if(ev!=='nov14')localStorage.setItem('rngc-sc-ev',ev);
   if(st.event&&st.event!==ev)return;
-  st.event=ev;st.team=pick.team;st.me=pick.id;localStorage.setItem(K,JSON.stringify(st));
+  st.event=ev;st.team=pick.team;st.me=pick.id;st.named=pick.team;localStorage.setItem(K,JSON.stringify(st));
   if(field)localStorage.setItem('rngc-field:'+ev,JSON.stringify(field));
 }catch(e){}}
 

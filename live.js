@@ -195,6 +195,9 @@ function talkSheet(){if(!tok())return alertSheet();
 if(ROOT){const f=document.createElement('button');f.id='rlTalkFab';f.type='button';f.hidden=true;f.setAttribute('aria-label','Trash Talk');f.innerHTML='<i class="ph-bold ph-megaphone"></i>';
   f.onclick=talkSheet;document.body.appendChild(f);addEventListener('hashchange',paint)}
 
+/* the scorecard's Sign in button lands here (/#signin) when golf runs outside the club app */
+if(!ROOT&&location.hash==='#signin'&&typeof openSignIn==='function'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(!tok())setTimeout(openSignIn,0)}
+
 poll();setInterval(()=>{if(!document.hidden)poll()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-L.at>10000)poll()});
 window.RNGCLIVE={banner,card,isLive,poll,alertSheet,talkSheet,ev:()=>isLive()?L.ev:null};

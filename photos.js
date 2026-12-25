@@ -49,7 +49,7 @@ function html(){if(Date.now()-LAST>60000)setTimeout(load,0);   /* fresh list whe
    <div class="rise">${body}</div>
    <h3 class="shophead" style="margin-top:24px">From the club archive</h3><p class="sub" style="margin-top:0">Tap a photo to see it big.</p>
    <div class="photogrid">${(typeof PHOTOS!=='undefined'?PHOTOS:[]).map(f=>`<button class="zoomtile" data-zoom="assets/old-site/photos/${f}.webp" aria-label="Open photo"><img src="assets/old-site/photos/${f}-sm.webp" alt="Club golf day" loading="lazy"></button>`).join('')}</div>
-   <div class="acts" style="margin-top:16px"><button class="btn ghost" data-sub="events|past"><i class="ph-bold ph-images"></i> Flyers from past events</button></div>`}
+   ${locked('events')?'':'<div class="acts" style="margin-top:16px"><button class="btn ghost" data-sub="events|past"><i class="ph-bold ph-images"></i> Flyers from past events</button></div>'}`}
 
 /* on an Events card, from event day on */
 function evRow(e){if(!started(e))return '';const n=of(e.id).length;
@@ -62,7 +62,7 @@ function openAlbum(ev){const e=evs().find(x=>x.id===ev),list=of(ev);
 
 function openPhoto(id){const p=ITEMS.find(x=>x.id===+id);if(!p)return;
   openSheet(`<img class="zoomimg" src="${big(p.id)}" alt="${esc(p.cap||'Club photo')}">
-   ${p.cap?`<p style="margin:10px 0 0">${esc(p.cap)}</p>`:''}<p class="meta" style="margin:4px 0 0">${esc(nameOf(p.ev))} · ${esc(p.name||'Member')} · ${day(p.at)}</p>
+   ${p.cap?`<p style="margin:10px 0 0">${esc(p.cap)}</p>`:''}<div class="who"><p class="meta" style="margin:4px 0 0">${esc(nameOf(p.ev))} · ${esc(p.name||'Member')} · ${day(p.at)}</p>${p.mine?'':moreBtn('photo',p.id,p.pid,p.name)}</div>
    <div class="acts" style="margin-top:10px">${p.ev?`<button class="btn small ghost" data-phev="${esc(p.ev)}">Whole album</button>`:''}
    ${p.can?`<button class="btn small ghost" data-phdel="${p.id}"><i class="ph-bold ph-trash"></i> Take down</button>`:''}<button class="btn ghost" data-zoomclose>Close</button></div>`)}
 
