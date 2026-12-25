@@ -59,7 +59,7 @@ const label=b=>(b.textContent||'').replace(/\s+/g,' ').trim();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* section name in jersey lettering, kept straight (David, Nov 13: no wave) */
 function arch(el,txt){el.textContent=txt}
-const PAGE={home:'Home',events:'Events',golf:'Golf',games:'Games',members:'Members',settings:'Settings',courses:'Courses',forum:'Forum'};
+const PAGE={home:'Home',events:'Events',golf:'Golf',games:'Games',members:'Members',settings:'Profile',messages:'Messages',courses:'Courses',forum:'Forum'};
 
 function fix(r){
   if(r.dataset.pm||r.closest('.sheet,#rgTerms,.pm-list')||!r.offsetParent)return;

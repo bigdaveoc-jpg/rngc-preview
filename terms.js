@@ -30,6 +30,7 @@ const css=`#rgTerms{position:fixed;inset:0;z-index:9500;display:grid;place-items
 #rgTerms .err{color:#ffb3b5;min-height:1.4em;margin-top:8px;font-size:15px;text-align:center}
 #rgTerms .out{display:block;margin:6px auto 0;padding:10px;color:var(--muted,#9aa2ae);font-size:15px;background:none;border:0;text-decoration:underline;cursor:pointer}`;
 
+const RB=!!window.RNGCBUCKS&&!RNGCBUCKS.hidden;   /* Raider Bucks are off the screens for now (bucks.js) */
 let box=null,ver='',busy=false;
 function build(){if(box)return box;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -37,12 +38,12 @@ function build(){if(box)return box;
   box.innerHTML=`<div class="box"><img src="/assets/logo/ross-ball-static.svg" alt="">
    <h2 id="rgTermsH">Club rules</h2><p class="lede">One quick thing before you jump in. You only do this once.</p>
    <ul>
-    <li><i class="ph-bold ph-coins"></i><span>Raider Bucks are club points with no cash value. They can't be bought, sold or cashed out.</span></li>
+    ${RB?`<li><i class="ph-bold ph-coins"></i><span>Raider Bucks are club points with no cash value. They can't be bought, sold or cashed out.</span></li>`:''}
     <li><i class="ph-bold ph-hand-coins"></i><span>Side games are a tally. Players settle up; the club never holds money.</span></li>
     <li><i class="ph-bold ph-shield-check"></i><span>We don't sell your info. Other members see your name, chapter and the city you pick.</span></li>
    </ul>
-   <div class="links"><a href="/terms/" target="_blank" rel="noopener">Terms of use</a><a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a><a href="/bucks-rules/" target="_blank" rel="noopener">Raider Bucks rules</a></div>
-   <label><input type="checkbox" id="rgTermsOk"><span>I'm 18 or older and I agree to the Terms of use, Privacy policy and Raider Bucks rules.</span></label>
+   <div class="links"><a href="/terms/" target="_blank" rel="noopener">Terms of use</a><a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a>${RB?`<a href="/bucks-rules/" target="_blank" rel="noopener">Raider Bucks rules</a>`:''}</div>
+   <label><input type="checkbox" id="rgTermsOk"><span>I'm 18 or older and I agree to the Terms of use${RB?', Privacy policy and Raider Bucks rules':' and Privacy policy'}.</span></label>
    <button class="go" id="rgTermsGo" type="button" disabled>Agree and continue</button>
    <div class="err" id="rgTermsErr" role="alert"></div>
    <button class="out" id="rgTermsOut" type="button">Not now, sign me out</button></div>`;
