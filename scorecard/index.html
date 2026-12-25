@@ -547,14 +547,14 @@ const myDev=()=>{if(!S.dev||!/^[a-z0-9]{8,32}$/.test(S.dev)){S.dev=(Math.random(
    if somebody's already on it on one team"). The club server holds the lock: the first signed-in person to tap Keep score has it,
    and it refuses everybody else's scores. They can let it go, sign in on another phone and carry on there, or an event leader
    frees it up. The other phones watch. A leader fixes a score on purpose with Fix a score. */
-let FIXT='',CLAIMING=false,GUEST_OK=false,LOCKED_BY='';
+let FIXT='',CLAIMING=false,GUEST_OK=true;try{GUEST_OK=localStorage.getItem('rngc-guest-score')!=='0'}catch(e){}
 const cardOf=t=>(SYNC&&t&&REMOTE&&REMOTE[t.id])||{};
 const taken=t=>{const c=cardOf(t);return !!(c.taken||c.kdev)};
 const pacDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
 const evToday=()=>ISLIVE||!!STARTED||EV().day===pacDay();
 const scOwn=t=>!!((S.own&&S.own[t.id])||(S.claim&&S.claim.t===t.id&&S.claim.d===pacDay()));
 const scMine=t=>{const c=cardOf(t);return taken(t)?!!c.mine&&(!c.kdev||c.kdev===S.dev):scOwn(t)};
-const maySco=()=>scSigned()||GUEST_OK;   /* keeping score takes a club sign-in */
+const maySco=()=>scSigned()||GUEST_OK;   /* a club sign-in, or a guest in on the event QR code (Dec 24 2026) */
 const kName=t=>{const c=cardOf(t),p=c.keeper&&ids(t).includes(c.keeper)&&PEOPLE()[c.keeper];return p?esc(first(p.name)):'Someone else'};
 function dropClaim(t){delete S.claim;for(const k of ['own','held'])if(S[k])delete S[k][t.id];save()}
 /* what this phone may do with the group's card, in one line */
@@ -566,7 +566,7 @@ const keepBtn=(t,id)=>{const c=cardOf(t);if(CLOSED||scMine(t))return'';if(taken(
 function wireKeep(id){const b=$('#'+id);if(b)b.onclick=()=>takeKeep();document.querySelectorAll('[data-free]').forEach(b=>b.onclick=()=>freeKeep(myTeam()))}
 function freeKeep(t){if(!t)return;const mine=scMine(t);if(mine&&scDiff().n){scSend();return note('Still sending scores. Try again in a moment.')}
   if(!confirm(mine?'Let someone else in your group keep score?':'Free up scoring for this group? '+kName(t).replace(/&#39;/g,"'")+' stops keeping score.'))return;
-  scCall('/event/keeper',{team:t.id,release:true}).then(()=>{const c=REMOTE[t.id]||{};for(const k of ['keeper','kdev','taken','mine'])delete c[k];dropClaim(t);note('Anyone signed in can keep score now');route()})
+  scCall('/event/keeper',{team:t.id,release:true}).then(()=>{const c=REMOTE[t.id]||{};for(const k of ['keeper','kdev','taken','mine'])delete c[k];dropClaim(t);note('Someone else in your group can keep score now');route()})
    .catch(()=>note('Not changed. Check your signal and try again.'))}
 /* a player swapped into the scorer's spot takes the name, not the lock */
 function setKeeper(t,pid,here){S.keeper[t.id]=pid;if(here!==false)S.me=pid;save();
@@ -681,11 +681,11 @@ function scFillMine(t0){const mt=myTeam();if(!mt||SC_BUSY)return;const mine=canS
   for(const[kind,unit]of[['ctp','ft'],['ld','yd']]){const seen=SC_SIDE[kind]||(SC_SIDE[kind]={});for(const h in c[kind]||{}){const v=c[kind][h];seen[h]=JSON.stringify({pid:v.pid,[unit]:v[unit]});if(!(S[kind]&&S[kind][h])){(S[kind]||(S[kind]={}))[h]=v;ch=true}}}
   if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     if(/^#\/(hole|event|card)/.test(location.hash)&&!$('#sheet.on')&&!canScore()&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName)){const y=scrollY;route();scrollTo(0,y)}}}
-function scPull(){if(!SYNC)return;const t0=Date.now();const mt=S.team&&TEAMS.find(x=>x.id===S.team);scCall('/event/board',mt&&S.me&&ids(mt).includes(S.me)?{team:S.team,me:S.me}:null).then(j=>{GUEST_OK=!!j.guestScore;const na=j.admin&&!ADMIN;if(j.admin)ADMIN=true;const cs0=canScore();const fch=applyField(j.field||null);const kt=myTeam(),kc=kt&&REMOTE[kt.id];REMOTE=j.cards||{};
+function scPull(){if(!SYNC)return;const t0=Date.now();const mt=S.team&&TEAMS.find(x=>x.id===S.team);scCall('/event/board',mt&&S.me&&ids(mt).includes(S.me)?{team:S.team,me:S.me}:null).then(j=>{GUEST_OK=!!j.guestScore;try{GUEST_OK?localStorage.removeItem('rngc-guest-score'):localStorage.setItem('rngc-guest-score','0')}catch(e){}const na=j.admin&&!ADMIN;if(j.admin)ADMIN=true;const cs0=canScore();const fch=applyField(j.field||null);const kt=myTeam(),kc=kt&&REMOTE[kt.id],ks0=kt?whoLine(kt):'';REMOTE=j.cards||{};
   if(kt&&kc&&kc.mine&&t0<=KEEP_AT)Object.assign(REMOTE[kt.id]||(REMOTE[kt.id]={}),{keeper:kc.keeper,kdev:kc.kdev,taken:true,mine:true});   /* an answer from before the tap */
   if(kt&&S.held&&S.held[kt.id]&&!(cardOf(kt).mine&&(!cardOf(kt).kdev||cardOf(kt).kdev===S.dev)))dropClaim(kt);   /* a leader freed it up, or the same person moved to another phone */
   if(kt&&scMine(kt)&&taken(kt)&&!(S.held&&S.held[kt.id])){(S.held||(S.held={}))[kt.id]=1;save()}gNames();const clch=(j.closed||null)!==CLOSED||(j.started||null)!==STARTED;CLOSED=j.closed||null;STARTED=j.started||null;ISLIVE=!!j.live;if(clch&&!$('#sheet.on'))setTimeout(route,0);let hch=false;try{hch=hereSet(j)}catch(e){}
-  if(cs0!==canScore()&&/^#\/(hole|team|event)/.test(location.hash)&&!$('#sheet.on')){const mt=myTeam();if(!CLOSED&&mt)note(whoLine(mt).replace(/&#39;/g,"'"));route()}REMOTE_AT=Date.now();SC_ERR=0;scAuthSet(false);scClaim();scFillMine(t0);scSend();setTimeout(rateMaybe,50);const h=location.hash;if(hch&&!fch&&h.startsWith('#/field')&&!$('#sheet.on'))fieldPage();if((fch&&!/^#\/(hole|setup|field|card|team|bets)/.test(h))||(na&&!/^#\/hole/.test(h))||(!ADMIN&&/^#\/(setup|field)/.test(h)))route()}).catch(st=>{SC_ERR++;if(st===401)scAuthSet(true);if(!ADMIN&&/^#\/(setup|field)/.test(location.hash))route()})}
+  if(kt&&kt===myTeam()&&(cs0!==canScore()||ks0!==whoLine(kt))&&/^#\/(hole|team|event)/.test(location.hash)&&!$('#sheet.on')&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))){if(!CLOSED&&REMOTE_AT&&/^#\/(hole|team)/.test(location.hash))note(taken(kt)?whoLine(kt).replace(/&#39;/g,"'"):'Nobody keeps score for your group now.');const y=scrollY;route();scrollTo(0,y)}REMOTE_AT=Date.now();SC_ERR=0;scAuthSet(false);scClaim();scFillMine(t0);scSend();setTimeout(rateMaybe,50);const h=location.hash;if(hch&&!fch&&h.startsWith('#/field')&&!$('#sheet.on'))fieldPage();if((fch&&!/^#\/(hole|setup|field|card|team|bets)/.test(h))||(na&&!/^#\/hole/.test(h))||(!ADMIN&&/^#\/(setup|field)/.test(h)))route()}).catch(st=>{SC_ERR++;if(st===401)scAuthSet(true);if(!ADMIN&&/^#\/(setup|field)/.test(location.hash))route()})}
 const remoteOf=t=>REMOTE[t.id]||{};
 if(SYNC&&S.team&&!S.own){S.own={};const t=myTeam(),m=(t&&S.scores[scoreKey(t.id)])||{};if(t&&S.me===keeperOf(t)&&Object.values(m).some(h=>Object.values(h||{}).some(v=>v!=null)))S.own[t.id]=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* who is on the round (David, Nov 14 2026: "on the group set up i want to be able to see who has logged into the app, also on the
@@ -975,7 +975,7 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.
    ${CLOSED&&!ADMIN?`<div class="card lock"><i class="ph-bold ph-flag-checkered"></i><span>The event is over. Scores are final.</span></div>`:ro&&SYNC?`<div class="card lock" style="flex-wrap:wrap"><i class="ph-bold ph-lock-simple"></i><span style="flex:1 1 ${ADMIN&&taken(t)?'80%':'150px'}">${whoLine(t)}</span>${keepBtn(t,'takeKeep')}${ADMIN?'<button class="btn small ghost" id="fixSc" style="white-space:nowrap">Fix a score</button>':''}</div>`:ro&&!(LIVE&&LIVE.follow)?`<div class="card lock"><i class="ph-bold ph-lock-simple"></i><span>${esc(first(PEOPLE()[k].name))} keeps score for your group.</span><button class="btn small" id="takeKeep" style="margin-left:auto;white-space:nowrap">Keep score here</button></div>`:''}
    ${ro?'':authCard()}
    ${entry}
-   ${holeTop(n)}${typeof wxStrip==='function'?wxStrip(n):''}${typeof ballCard==='function'?ballCard(n):''}${typeof trSoloLine==='function'&&CASUAL&&players(t).length===1?trSoloLine(n):''}${typeof trLiveCard==='function'?trLiveCard(idx_):''}${typeof trBoardCard==='function'?trBoardCard():''}
+   ${typeof holeTop==='function'?holeTop(n):''}${typeof wxStrip==='function'?wxStrip(n):''}${typeof ballCard==='function'?ballCard(n):''}${typeof trSoloLine==='function'&&CASUAL&&players(t).length===1?trSoloLine(n):''}${typeof trLiveCard==='function'?trLiveCard(idx_):''}${typeof trBoardCard==='function'?trBoardCard():''}
    ${statCard(n)}
    ${betLine()}${typeof trSoloLine==='function'&&!(CASUAL&&players(t).length===1)?trSoloLine(n):''}
    ${contestCard(n)}
