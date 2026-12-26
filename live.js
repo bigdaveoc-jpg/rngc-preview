@@ -1,6 +1,5 @@
 /* Live event day (David, Nov 13 2026). When a club event is on:
-   - Home gets a red LIVE banner at the top: leaderboard, my scorecard and event details one tap away, plus the latest
-     big shots and trash talk. The Events tab gets a red dot and the event card a LIVE tag.
+   - Home opens on the live event: Keep score, the leaderboard (with the latest big shot) and the guest code. The Events tab gets a red dot and the event card a LIVE tag.
    - Phone alerts (club server /push/*): big shots (aces, eagles, new closest-to-pin and long-drive leaders), every
      birdie if you want it, trash talk, and the "we're live" note. Chosen per phone. iPhone needs the club app on the
      home screen for alerts (Apple's rule).
@@ -34,26 +33,36 @@ const L={ev:null,live:false,feed:[],talkOn:true,lines:[],admin:false,at:0};
 const isLive=id=>!!(L.live&&L.ev&&(!id||L.ev.id===id));
 
 const css=`.rl-banner:empty{display:none}
-.rl-b{position:relative;margin:12px 0 14px;border:1px solid #C8161F;border-radius:var(--r,16px);background:linear-gradient(135deg,rgba(200,22,31,.24),rgba(200,22,31,.06) 60%),var(--panel,#16191e);padding:14px;overflow:hidden}
-.rl-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.rl-tag{display:inline-flex;align-items:center;gap:7px;background:#C8161F;color:#fff;font:800 14px/1 var(--display,'Barlow Condensed',sans-serif);letter-spacing:.12em;padding:7px 11px;border-radius:4px;flex:none}
-.rl-tag i,.rl-dot,.rl-pill i{width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block;animation:rlPulse 1.4s ease-in-out infinite}
+.rl-dot,.rl-pill i,.rl-on i{width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block;animation:rlPulse 1.4s ease-in-out infinite}
 .rl-pill{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 10px;border-radius:4px;background:#C8161F;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em}
 @keyframes rlPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
-@media (prefers-reduced-motion:reduce){.rl-tag i,.rl-dot,.rl-pill i{animation:none}}
-.rl-name{min-width:0;flex:1 1 220px}.rl-name b{display:block;font:800 21px/1.1 var(--display,'Barlow Condensed',sans-serif);text-transform:uppercase;letter-spacing:.02em}
-.rl-name span{color:var(--muted,#9aa2ae);font-size:14px}
-.rl-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
-.rl-acts a,.rl-acts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 12px;border-radius:10px;font-weight:700;font-size:15px;
-  border:1px solid var(--line,#2a2f37);background:rgba(255,255,255,.06);color:var(--text,#eef0f3);text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap}
-.rl-acts .main{background:#C8161F;border-color:#C8161F;color:#fff}
-.rl-acts .on{border-color:rgba(255,255,255,.4)}
-.rl-feed{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.1)}
-.rl-feed li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0 0;font-size:14px;line-height:1.35}
-.rl-feed li span{grid-column:1/-1;color:var(--muted,#9aa2ae)}
-.rl-feed li small{grid-row:1;grid-column:2;color:var(--muted,#9aa2ae);font-size:12px}
-@media (min-width:760px){.rl-feed li{grid-template-columns:auto 1fr auto}.rl-feed li span{grid-column:2;grid-row:1}.rl-feed li small{grid-column:3}}
-@media (max-width:759px){.rl-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rl-acts a,.rl-acts button{gap:6px;padding:0 6px}.rl-acts>:last-child:nth-child(odd){grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.rl-dot,.rl-pill i,.rl-on i{animation:none}}
+/* Home, live event (David, Dec 26 2026: too many buttons, too boxy, rethink it). No box: the club photo fades into the page and stands in
+   for the welcome picture. One button, the leaderboard, and the guest code (kept in view, David, Dec 19 2026). Details = tap the name;
+   Trash Talk = the button on the leaderboard; alerts = the bell */
+.rl-banner:not(:empty)~.rise>.hero{display:none}
+.rl-n{position:relative;margin:0 -16px 6px;padding:12px 16px 0;isolation:isolate}
+.rl-n::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:262px;background:linear-gradient(180deg,rgba(10,11,13,.5),rgba(10,11,13,0) 34%,rgba(10,11,13,.1) 62%,rgba(10,11,13,.75) 88%),url('assets/old-site/2026/06/IMG_5442-hero.webp') center 100%/auto 158% no-repeat;filter:grayscale(.45) contrast(1.05);-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent)}
+.rl-hd{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.rl-on{display:inline-flex;align-items:center;gap:9px;font:800 20px/1 var(--display,'Barlow Condensed',sans-serif);letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.rl-on i{width:11px;height:11px;background:#ff3b45;box-shadow:0 0 0 4px rgba(255,59,69,.25)}
+.rl-bell{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(10,11,13,.55);color:#fff;font-size:21px;cursor:pointer}
+.rl-bell.on{background:var(--silver,#d5dae1);color:var(--on-silver,#0a0b0d)}
+.rl-t{display:block;width:100%;margin-top:132px;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font-family:inherit;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+.rl-t b{display:block;font:800 44px/.96 var(--display,'Barlow Condensed',sans-serif);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;overflow-wrap:anywhere}
+.rl-t span{display:block;margin-top:8px;color:#d5dae1;font-size:16px;line-height:1.35}
+.rl-go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin-top:16px;border-radius:12px;background:#C8161F;color:#fff;font:800 22px/1 var(--display,'Barlow Condensed',sans-serif);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 26px rgba(200,22,31,.32)}
+.rl-go i{font-size:22px}
+.rl-r{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:84px;padding:10px 0;border:0;background:none;color:var(--text,#eef0f3);text-align:left;text-decoration:none;cursor:pointer;font-family:inherit}
+.rl-r+.rl-r,.rl-r+#rlGuest .rl-r{border-top:1px solid var(--line,#2a2f37)}
+.rl-r b{display:block;font:700 21px/1.05 var(--display,'Barlow Condensed',sans-serif);text-transform:uppercase;letter-spacing:.02em}
+.rl-r small{display:block;margin-top:3px;color:var(--muted,#9aa2ae);font-size:15px;line-height:1.3}
+.rl-r>i{color:var(--muted,#9aa2ae);font-size:18px}
+.rl-ic{display:grid;place-items:center;width:76px;height:60px;font-size:38px;color:var(--silver,#d5dae1)}
+.rl-qr{display:block;width:76px;height:76px;padding:5px;border-radius:6px;background:#fff}.rl-qr svg{display:block;width:100%;height:100%}
+@media (max-width:350px){.rl-t b{font-size:38px}}
+@media (min-width:700px){.rl-n{margin:12px 0 10px;padding:16px 26px 8px}.rl-n::before{height:380px;border-radius:22px 22px 0 0;background-size:cover}.rl-t{margin-top:190px}.rl-t b{font-size:56px}.rl-go{max-width:380px}
+  .rl-two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;margin-top:8px}.rl-r+#rlGuest .rl-r{border-top:0}}
 .tab[data-tab="events"]{position:relative}
 .tab .rl-dot{position:absolute;top:6px;right:calc(50% - 22px);background:#C8161F;width:9px;height:9px;box-shadow:0 0 0 2px var(--bg,#0a0b0d)}
 .rl-flash{animation:rlFlash 2.2s ease}
@@ -88,16 +97,22 @@ body.rl-fabpad{padding-bottom:84px}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'now':m<60?m+' min':Math.round(m/60)+' hr'};
-function bannerInner(){if(!isLive())return '';const e=L.ev,signed=!!tok(),pr=prefs();
-  return `<div class="rl-b" role="region" aria-label="Live event"><div class="rl-top"><span class="rl-tag"><i></i>LIVE${preview&&!L.realLive?' PREVIEW':''}</span>
-   <div class="rl-name"><b>${esc(e.name)}</b><span>${esc(e.where||'')}${e.start?' · '+esc(e.start):''}</span></div></div>
-   <div class="rl-acts"><a class="main" href="${ROOT}scorecard/${L.ev&&L.ev.id!=='nov14'?'?ev='+encodeURIComponent(L.ev.id):''}#/event"><i class="ph-bold ph-pencil-simple-line"></i> My scorecard</a>
-    <a href="${ROOT}scorecard/${L.ev&&L.ev.id!=='nov14'?'?ev='+encodeURIComponent(L.ev.id):''}#/board"><i class="ph-bold ph-ranking"></i> Leaderboard</a>
-    <button type="button" data-rl="details"><i class="ph-bold ph-info"></i> Event details</button>
-    ${signed&&L.talkOn?'<button type="button" data-rl="talk"><i class="ph-bold ph-megaphone"></i> Trash Talk</button>':''}
-    <button type="button" data-rl="alerts" class="${pr.on?'on':''}"><i class="ph-bold ph-bell${pr.on?'-ringing':''}"></i> ${pr.on?'Alerts on':'Get alerts'}</button></div>
-   ${!ROOT&&typeof window.passLiveBox==='function'?window.passLiveBox(e.id):''}
-   ${L.feed.length?`<ul class="rl-feed" aria-live="polite">${L.feed.slice(0,3).map(f=>`<li><b>${esc(f.title)}</b><span>${esc(f.body)}</span><small>${ago(f.at)}</small></li>`).join('')}</ul>`:''}</div>`}
+/* "FALL OF THE TITANS - BLIND DRAW - BEST BALL TOURNAMENT": the first part is the name, the rest goes in the small line. All capitals read calmer in it */
+const calm=t=>t&&t===t.toUpperCase()?t.toLowerCase().replace(/(^|[\s(/-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):t;
+const parts=t=>String(t||'').split(/\s+[-\u2013\u2014|]\s+/).map(x=>x.trim()).filter(Boolean);
+const evUrl=h=>`${ROOT}scorecard/${L.ev&&L.ev.id!=='nov14'?'?ev='+encodeURIComponent(L.ev.id):''}#/${h}`;
+/* how many are playing, for the line under Leaderboard. Asked once per event */
+const NUM={};
+function num(id){if(NUM[id]===undefined){NUM[id]='';call('/event/board',{ev:id}).then(j=>{const t=(j.field&&j.field.teams)||[],p=t.reduce((a,x)=>a+(x.players||[]).length,0);
+  if(p){NUM[id]=`${t.length} group${t.length===1?'':'s'}, ${p} player${p===1?'':'s'}`;paint()}}).catch(()=>{delete NUM[id]})}return NUM[id]||''}
+function bannerInner(){if(!isLive())return '';const e=L.ev,pr=prefs(),nm=parts(e.name),f=L.feed[0];
+  const sub=[nm.slice(1).map(calm).join(', '),parts(e.where).map(calm).join(', '),e.start].filter(Boolean).map(esc).join('<br>');
+  return `<section class="rl-n" aria-label="Live event"><div class="rl-hd"><span class="rl-on"><i></i>Live now${preview&&!L.realLive?' (preview)':''}</span>
+    <button type="button" class="rl-bell${pr.on?' on':''}" data-rl="alerts" aria-label="${pr.on?'Phone alerts are on':'Get phone alerts'}"><i class="ph-bold ph-bell${pr.on?'-ringing':''}"></i></button></div>
+   <button type="button" class="rl-t" data-rl="details" aria-label="${esc(e.name)}, event details"><b>${esc(nm[0]||e.name)}</b><span>${sub}</span></button>
+   <a class="rl-go" href="${evUrl('event')}"><i class="ph-bold ph-pencil-simple-line"></i> Keep score</a>
+   <div class="rl-two"><a class="rl-r" href="${evUrl('board')}"><span class="rl-ic"><i class="ph-fill ph-ranking"></i></span><span><b>Leaderboard</b><small aria-live="polite">${f?`${esc(f.title)}. ${esc(f.body)}, ${ago(f.at)==='now'?'just now':ago(f.at)+' ago'}`:esc(num(e.id)||'Live scores from every group')}</small></span><i class="ph-bold ph-caret-right"></i></a>
+   ${!ROOT&&typeof window.passLiveBox==='function'?window.passLiveBox(e.id):''}</div></section>`}
 const banner=()=>`<div class="rl-banner" id="rlBanner">${bannerInner()}</div>`;
 
 function paint(){const b=document.getElementById('rlBanner');if(b)b.innerHTML=bannerInner();
@@ -109,12 +124,12 @@ let wasLive=null;
 function poll(){L.ev=pickEvent();if(!L.ev){L.live=false;paint();return}
   call('/live/feed?ev='+encodeURIComponent(L.ev.id)).then(j=>{L.realLive=!!j.live;L.live=j.live||preview;L.feed=j.feed||[];L.talkOn=j.talkOn!==false;L.lines=j.lines||[];L.admin=!!j.admin;L.at=Date.now()})
    .catch(()=>{L.live=preview||L.live})
-   .finally(()=>{paint();if(wasLive!==null&&wasLive!==L.live&&typeof S!=='undefined'&&S.tab==='events'&&typeof renderEvents==='function')renderEvents();wasLive=L.live})}
+   .finally(()=>{paint();if(wasLive!==L.live&&typeof S!=='undefined'){if(wasLive!==null&&S.tab==='events'&&typeof renderEvents==='function')renderEvents();if((L.live||wasLive)&&S.tab==='home'&&(S.hpage||'overview')==='overview'&&typeof renderHome==='function'&&!document.querySelector('#v-home :is(input,textarea):focus'))renderHome()}wasLive=L.live})}
 
 /* banner buttons (event delegation: the banner is redrawn often) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;const k=b.dataset.rl;
   if(k==='details')return details();if(k==='talk')return talkSheet();if(k==='alerts')return alertSheet()});
-function details(){if(typeof setTab==='function'){setTab('events');setTimeout(()=>{const c=document.getElementById('ev-'+(L.ev&&L.ev.id));
+function details(){if(typeof setTab==='function'){if(typeof S!=='undefined')S.eview='up';setTab('events');if(typeof renderEvents==='function')renderEvents();setTimeout(()=>{const c=document.getElementById('ev-'+(L.ev&&L.ev.id));
   if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('rl-flash');void c.offsetWidth;c.classList.add('rl-flash')}},120)}else location.href=ROOT+'#events'}
 
 /* ---------- the sheet (alerts + trash talk share one) ---------- */

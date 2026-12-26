@@ -218,7 +218,6 @@ body.gp-partner .tab[data-tab="games"],body.gp-partner .subnav[data-for="games"]
 .gphome .gpcode{margin:14px 0 12px;font-size:22px}
 .gphome .acts{display:flex;gap:8px}
 .gphome .acts .btn{flex:1}
-.rl-guest{margin:12px 0 0;border-radius:12px;border-color:var(--line)}
 `;document.head.appendChild(s)})();
 
 /* leaders: QR for an event */
@@ -275,14 +274,10 @@ window.passLiveBox=function(ev){
     const get=base?fetch(base+'/pass/live',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({ev})})
       .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Could not make the guest code.');return j.code})
       :Promise.resolve(previewCode(ev));
-    Promise.all([get,loadQR()]).then(([code,qr])=>{const link=location.origin+location.pathname+'?pass='+ev+'-'+code,q=qr(0,'H');q.addData(link);q.make();
-      liveQR[ev]=qrCache[ev]={code,link,svg:q.createSvgTag({cellSize:6,margin:0,scalable:true})};const b=document.getElementById('rlGuest');if(b)b.outerHTML=window.passLiveBox(ev)})
-      .catch(err=>{delete liveQR[ev+':busy'];const b=document.querySelector('#rlGuest .gpqr');if(b)b.textContent=err.message||'Could not make the guest code. Pull down to try again.'})}
-  return `<div class="gphome rl-guest" id="rlGuest"><span class="tag"><i class="ph-fill ph-qr-code"></i> Guest QR</span>
-   <p class="meta">Guests scan with the phone camera to play today: live scorecard, side games and stats for 72 hours.</p>
-   ${d?qrBox(d):'<div class="gpqr gpload">Making the code...</div>'}
-   ${d?`<p class="gpcode">${esc(ev.toUpperCase()+'-'+d.code)}</p>`:''}
-   <div class="acts"><button class="btn" type="button" data-gpshare="${d?esc(d.link):''}"${d?'':' disabled'}><i class="ph-bold ph-share-network"></i> Share link</button><button class="btn ghost" type="button" data-gpqr="${esc(ev)}"${d?'':' disabled'}><i class="ph-bold ph-arrows-out"></i> Full screen</button></div></div>`;
+    Promise.all([get,loadQR()]).then(([code,qr])=>{const link=location.origin+location.pathname+'?pass='+ev+'-'+code,mk=l=>{const q=qr(0,l);q.addData(link);q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true})};
+      liveQR[ev]=qrCache[ev]={code,link,svg:mk('H'),mini:mk('L')};const b=document.getElementById('rlGuest');if(b)b.outerHTML=window.passLiveBox(ev)})   /* mini: no club mark on it, so the simplest pattern, easiest to scan small */
+      .catch(err=>{delete liveQR[ev+':busy'];const b=document.querySelector('#rlGuest small');if(b)b.textContent=err.message||'Could not make the guest code. Try again in a minute.'})}
+  return `<div id="rlGuest"><button class="rl-r" type="button" data-gpqr="${esc(ev)}"${d?'':' disabled'}><span class="rl-qr">${d?d.mini:''}</span><span><b>Guests scan to play</b><small>${d?'Tap for the big code':'Making the code...'}</small></span><i class="ph-bold ph-arrows-out"></i></button></div>`;
 };
 window.passBtn=e=>isLeader()&&!isPast(e.date)?`<button class="btn small ghost" data-gpqr="${esc(e.id)}"><i class="ph-bold ph-qr-code"></i> Guest pass QR</button>`:'';
 
