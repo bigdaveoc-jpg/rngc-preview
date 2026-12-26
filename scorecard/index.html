@@ -370,6 +370,7 @@ document.write('<div style="min-height:100vh;display:flex;align-items:center;jus
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Team card"></div>
 <script src="../bucks.js?v=club4-api"></script>
+<script src="coursetags.js?v=1"></script>
 <script src="holes-chimera.js?v=28"></script>
 <script src="hole3d.js?v=2"></script>
 <script src="upload.js?v=2"></script>
@@ -982,7 +983,7 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.
    ${ro?'':authCard()}
    ${entry}
    ${typeof holeTop==='function'?holeTop(n):''}${typeof wxStrip==='function'?wxStrip(n):''}${typeof ballCard==='function'?ballCard(n):''}${typeof trSoloLine==='function'&&CASUAL&&players(t).length===1?trSoloLine(n):''}${typeof trLiveCard==='function'?trLiveCard(idx_):''}${typeof trBoardCard==='function'?trBoardCard():''}
-   ${statCard(n)}
+   ${typeof statCard==="function"?statCard(n):""}
    ${betLine()}${typeof trSoloLine==='function'&&!(CASUAL&&players(t).length===1)?trSoloLine(n):''}
    ${contestCard(n)}
    <button class="card moreh" id="moreH" type="button" hidden></button>
@@ -1018,7 +1019,9 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.
 
 /* ---------- hole details: map, hazards from your tee, GPS to the green ---------- */
 const YD=1.0936133;
-function holeSvg(n,big){const m=CO().maps&&CO().maps[n];if(!m)return'';
+/* a hole's map with the club leaders' GPS tags laid over it (coursetags.js); no tags, or no tag file: the map as it is */
+function HM(n){const c=CO(),m=c.maps&&c.maps[n]||null;try{const t=TEE();return window.RNGCTAGS?RNGCTAGS.map(m,EV().course,n,t.name,t.y[n-1]||0):m}catch(e){return m}}
+function holeSvg(n,big){const m=HM(n);if(!m)return'';
   const fill={fairway:'#3f7a4c',green:'#6fbf7a',tee:'#57935f',bunker:'#e4d6ac',water:'#3f78b5'};
   const sh=m.shapes.map(([k,d])=>`<path d="${d}" fill="${fill[k]}" fill-rule="evenodd"${k==='bunker'?' stroke="#c9b98c" stroke-width=".6"':''}/>`).join('');
   let extra='';
@@ -1042,7 +1045,7 @@ window.RNGC_FIX=window.RNGC_FIX||null;
 function holeLocal(m,lat,lng){if(!m.tc)return null;const[ta,tn]=m.tc,kx=111320*Math.cos(ta*Math.PI/180),ky=110540;
   const gx=(m.gc[1]-tn)*kx,gy=(m.gc[0]-ta)*ky,phi=Math.atan2(-m.greenAt[1],m.greenAt[0])-Math.atan2(gy,gx),c=Math.cos(phi),s=Math.sin(phi);
   const x=(lng-tn)*kx,y=(lat-ta)*ky;return[x*c-y*s,-(x*s+y*c)]}
-function bigHole(n){const m=CO().maps&&CO().maps[n];if(!m)return;const c=CO(),tee=TEE();let el=$('#bigh');
+function bigHole(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE();let el=$('#bigh');
   if(!el){el=document.createElement('div');el.id='bigh';document.body.appendChild(el)}
   const ty=tee.y[n-1]||m.yd;
   el.innerHTML=`<div class="bhbar"><button class="ib" id="bhX" aria-label="Close the hole view"><i class="ph-bold ph-x"></i></button><b>Hole ${n}</b><span>Par ${c.par[n-1]} · ${ty} yds</span>${window.RNGC3D&&RNGC3D.can(m)?'<button class="ib b3d" id="bh3" aria-label="Show the hole in 3D" aria-pressed="false">3D</button>':''}<button class="ib" id="bhG" aria-label="Zoom to the green"><i class="ph-bold ph-flag"></i></button></div>
@@ -1093,7 +1096,7 @@ function bigHole(n){const m=CO().maps&&CO().maps[n];if(!m)return;const c=CO(),te
   const close=()=>{el.classList.remove('on');document.body.classList.remove('bh-open');clearInterval(el._t);if(window.RNGC3D)RNGC3D.hide();el.innerHTML=''};
   $('#bhX').onclick=close;clearInterval(el._t);el._t=setInterval(draw,3000);draw()}
 const nice=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function holeNotes(n){const m=CO().maps&&CO().maps[n];if(!m)return null;const teeY=TEE().y[n-1]||m.yd;
+function holeNotes(n){const m=HM(n);if(!m)return null;const teeY=TEE().y[n-1]||m.yd;
   const hz=m.hz.filter(z=>!(z.to-z.from<=1&&z.from>=m.yd-20));
   const gs=hz.filter(z=>z.green),fw=hz.filter(z=>!z.green).map(z=>({...z,a:Math.max(0,teeY-z.to),b:teeY-Math.max(0,z.from)})).filter(z=>z.b>(z.k==='water'?20:100)).sort((x,y)=>x.a-y.a);
   const items=[],sum=[];
@@ -1103,14 +1106,14 @@ function holeNotes(n){const m=CO().maps&&CO().maps[n];if(!m)return null;const te
   const ws=[...new Set([...fw,...gs].filter(z=>z.k==='water').map(z=>z.side==='middle'?'front':z.side))];if(ws.length)sum.push('Water '+nice(ws));
   const gb=gs.filter(z=>z.k==='bunker'),gw=gs.filter(z=>z.k==='water');
   const sides=[...new Set(gb.map(z=>z.side==='middle'?(z.to<=1?'back':'front'):z.side))];
-  if(m.hand){items.push(['flag-pennant','Green placed from an aerial photo','Front and back yards are close estimates']);return{items,sum:sum.join(' · ')}}   /* hand-mapped hole: no bunker or depth claims */
+  if(m.hand){items.push(['flag-pennant',m.tagged?'Green tagged at the course':'Green placed from an aerial photo','Front and back yards are close estimates']);return{items,sum:sum.join(' · ')}}   /* hand-mapped hole: no bunker or depth claims */
   items.push(['flag-pennant',`Green ${m.depth} yds deep`,[gb.length?`${gb.length} bunker${gb.length>1?'s':''} ${nice(sides)}`:'No greenside bunkers',gw.length?'water '+nice([...new Set(gw.map(z=>z.side==='middle'?'front':z.side))]):''].filter(Boolean).join(', ')]);
   const nb=fw.filter(z=>z.k==='bunker').length+gb.length;sum.push(nb+' bunker'+(nb===1?'':'s'));
   return{items,sum:sum.join(' · ')}}
 
 let gpsId=null;
 function stopGps(){if(gpsId!=null){try{navigator.geolocation.clearWatch(gpsId)}catch(e){}gpsId=null}}
-function greenYards(n,lat,lng){const m=CO().maps[n],c=m.gc,kx=111320*Math.cos(c[0]*Math.PI/180),ky=110540;
+function greenYards(n,lat,lng){const m=HM(n),c=m.gc,kx=111320*Math.cos(c[0]*Math.PI/180),ky=110540;
   const P=([la,ln])=>[(ln-c[1])*kx,(la-c[0])*ky];const me=P([lat,lng]),poly=m.g.map(P);
   const d=Math.hypot(me[0],me[1])||.01;const ux=-me[0]/d,uy=-me[1]/d;
   const inside=(x,y)=>{let r=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[i],[e,f]=poly[j];if((b>y)!==(f>y)&&x<(e-a)*(y-b)/(f-b)+a)r=!r}return r};
@@ -1126,7 +1129,7 @@ function startGps(n){const box=$('#gpsNums');if(!('geolocation'in navigator)){bo
 function openHole(n){const h=holeNotes(n);if(!h)return;const c=CO(),tee=TEE();
   $('#sheet').innerHTML=`<div class="grab"></div><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h2 style="font-size:30px;line-height:1">Hole ${n}</h2><button class="ib" type="button" aria-label="Close the map" onclick="document.getElementById('closeSheet').click()" style="margin-left:auto;min-width:44px;min-height:44px"><i class="ph-bold ph-x"></i></button><span class="muted">Par ${c.par[n-1]} · ${tee.y[n-1]} yds ${esc(tee.name)} · difficulty ${c.si[n-1]} of 18</span></div>
    <div class="hd"><div class="hmap">${holeSvg(n,true)}</div><div class="hdr"><div class="gzoom">${greenSvg(n)}</div>
-   ${(()=>{const m=CO().maps&&CO().maps[n];if(!m)return'';const y=tee.y[n-1]||m.yd,hh=Math.round(m.depth/2);return `<div class="teey"><div><b>${y-hh}</b><span>Front</span></div><div><b>${y}</b><span>Center</span></div><div><b>${y+hh}</b><span>Back</span></div><small>from the ${esc(tee.name)} tee</small></div>`})()}
+   ${(()=>{const m=HM(n);if(!m)return'';const y=tee.y[n-1]||m.yd,hh=Math.round(m.depth/2);return `<div class="teey"><div><b>${y-hh}</b><span>Front</span></div><div><b>${y}</b><span>Center</span></div><div><b>${y+hh}</b><span>Back</span></div><small>from the ${esc(tee.name)} tee</small></div>`})()}
    <ul class="hlist">${h.items.map(([ic,t,sub])=>`<li><i class="ph-bold ph-${ic}"></i><div><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></li>`).join('')}</ul></div></div>
    <div class="card gps"><div style="display:flex;align-items:center;gap:10px"><b style="flex:1">Yards from where you stand</b><button class="btn ghost" style="min-height:40px;font-size:15px" id="gpsGo"><i class="ph-bold ph-crosshair"></i> Use my location</button></div><div id="gpsNums"><p class="muted" style="font-size:14px">Finding you...</p></div></div>
    <p class="src">Hole shapes © OpenStreetMap contributors. White dots are yards to the middle of the green. Close, not laser exact.</p>
@@ -1521,14 +1524,15 @@ function tellClub(){try{if(window.parent!==window){window.parent.postMessage({go
 addEventListener('hashchange',tellClub);tellClub();fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=57-api"></script>
+<script src="tracker.js?v=58-api"></script>
 <script src="weather.js?v=2"></script>
-<script src="balls.js?v=4"></script>
+<script src="balls.js?v=5"></script>
 <script src="bag.js?v=1"></script>
-<script src="holemap.js?v=1"></script>
+<script src="holemap.js?v=2"></script>
 <script src="../live.js?v=11"></script>
 <script>
 /* quiet updates (../autoupdate.js): not while a sheet is open or a score is still on its way to the club server */
+window.rngcRoute=()=>route();
 window.rngcSafe=function(){if(document.querySelector('#sheet.on,#bigh.on'))return false;if(SC_BUSY)return false;try{if(SYNC&&S.team&&scDiff().n)return false}catch(e){return false}return true};
 </script>
 <script src="../autoupdate.js?v=1" defer></script>
