@@ -1544,9 +1544,9 @@ new MutationObserver(fitSoon).observe($('#app'),{childList:true});
 const shObs=new MutationObserver(fitSoon),shOpt={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']};shObs.observe($('#sheet'),shOpt);
 addEventListener('resize',fitSoon);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',fitSoon);   /* measured again once the club's fonts are in */
 addEventListener('hashchange',fitSoon);
-function tellClub(){try{if(window.parent!==window){window.parent.postMessage({golfFull:inRound(),golfBar:/^#\/new/.test(location.hash)},location.origin);
+function tellClub(){try{if(window.parent!==window){window.parent.postMessage({golfFull:inRound(),golfBar:/^#\/new/.test(location.hash)||$('#sheet').classList.contains('on')},location.origin);
   const h=location.hash.replace(/^#\/?/,'');if(/^(event|pick|board|tv|setup|field|team|hole|card|bets)(\/|$)/.test(h))window.parent.postMessage({golf:CASUAL?(LIVE.group?'groups':'me'):'events'},location.origin)}}catch(e){}}
-addEventListener('hashchange',tellClub);tellClub();fitSoon();
+addEventListener('hashchange',tellClub);tellClub();new MutationObserver(tellClub).observe($('#sheet'),{attributes:true,attributeFilter:['class']});fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
 <script src="tracker.js?v=59-api"></script>
