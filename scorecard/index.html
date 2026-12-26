@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0a0b0d">
 <title>RNGC Golf</title>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/icons/icons.css?v=1">
+<link rel="stylesheet" href="../assets/icons/icons.css?v=2">
 <style>
 :root{
   --bg:#0a0b0d;--panel:#16191e;--panel-2:#1d2127;--line:rgba(255,255,255,.11);--text:#eef0f3;--muted:#c9ced6;
@@ -265,6 +265,31 @@ body.sun{--rough:#dfe8dc}
 @media (max-height:700px){.hhead{margin-top:10px}.hnum{font-size:80px}.entry{padding:14px 14px 12px;margin-top:8px}.big{font-size:92px;min-height:84px}.quick{margin-top:10px}.quick button{min-height:50px}.stepper button.pm{height:66px}.strip{margin-top:10px}.strip button{height:40px}.hinfo{margin-top:8px;min-height:46px}}
 
 /* teams, setup, contests, bets */
+/* golf home, drawn like the club app's Members page */
+.seg[aria-label="Golf sections"] button{font:700 18px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.gm{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:68px;padding:11px 14px;text-align:left;color:var(--text);text-decoration:none}
+.gm b{display:block;font-family:var(--display);font-size:20px;font-weight:700;line-height:1.05;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}.gm small{display:block;margin-top:2px;font-size:14px;color:var(--muted)}.gm small.under{color:var(--under)}.gm small.over{color:var(--over)}.gm small.gmon{color:var(--under);font-weight:600}
+.gm>i:last-child,.gmlive a>i:last-child{color:var(--muted)}
+.gmav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel-2,rgba(255,255,255,.06));border:1px solid var(--line);color:var(--silver)}.gmav i{font-size:22px}.gmsc{font:700 19px/1 var(--display);color:var(--text)}
+.gmtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.gmtwo .gm{grid-template-columns:44px minmax(0,1fr);padding:11px 12px}
+@media (max-width:350px){.gmtwo .gm{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:10px}.gmtwo .gmav{width:38px;height:38px}.gmtwo .gm b{font-size:19px}}
+.gmplay .gmav{background:var(--silver);border-color:var(--silver);color:var(--on-silver)}.gmplay .gm{min-height:84px}
+.gmyou{margin-top:14px;padding:14px}.gmyou h2,.gmh h2{margin:0;font-family:var(--display);font-size:22px;line-height:1;letter-spacing:.02em;text-transform:uppercase}
+.gmst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}.gmst>*{min-height:64px;padding:4px;text-align:center;color:var(--text);background:none;border:0}.gmst>*+*{border-left:1px solid var(--line)}.gmst b{display:block;font:800 34px/1 var(--display)}.gmst span{display:block;margin-top:5px;font-size:14px;color:var(--muted)}#editMe span{text-decoration:underline;text-underline-offset:3px}
+.gmyou p{margin:10px 0 0;font-size:14px;line-height:1.35;color:var(--muted)}.gmnone{margin:0;color:var(--muted)}
+.gmh{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:14px 0 6px}.gmh .linkbtn{margin:0;display:grid;place-items:center}.gmlist{display:grid;gap:10px}
+.gmnum{font:800 28px/1 var(--display);text-align:right;color:var(--text);white-space:nowrap}.gmnum small{display:block;margin-top:3px;font:500 13px var(--body);color:var(--muted)}.gmnum.on{color:var(--under)}div.gm{cursor:default}
+.gmst small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}.gmst b.t{font-size:22px;line-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmh .muted{font-size:14px}.gm em{font-style:normal}.gm em.gmon{color:var(--under);font-weight:600}
+.gmevt .row2{margin-top:14px}.gmevt h2{line-height:1.05}.gmevt h2+p{margin-top:4px}
+/* .gmpg: a golf page with choices (start a round, my shots) in the same look: plain headings, glass choices, one stats panel */
+.gmpg .lbl{margin:22px 0 10px;font-family:var(--display);font-size:22px;line-height:1;letter-spacing:.02em;color:var(--text)}.gmpg .sublbl{color:var(--muted)}
+.gmpg .chip2{min-height:46px;padding:0 14px;border-radius:12px;background:var(--glass-2,rgba(255,255,255,.07));border-color:var(--glass-edge,var(--line));font-size:16px}.gmpg .chip2[aria-pressed="true"]{background:var(--silver);border-color:var(--silver)}
+.gmpg .teel button{border-radius:16px;padding:12px 14px}.gmpg .teel b,.gmpg .fmtc b{font-family:var(--display);font-size:20px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase}.gmpg .teel span,.gmpg .fmtc span{font-size:14px}
+.gmpg .tiles,.gmpg .sumrow{gap:0;border:1px solid var(--glass-edge,var(--line));border-radius:16px;background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 55%,rgba(255,255,255,.05));overflow:hidden}.gmpg .tiles>.card,.gmpg .sumrow>.card{border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.gmpg .tiles>.card+.card,.gmpg .sumrow>.card+.card{border-left:1px solid var(--line)}
+.gmyou>.gmst:first-child{margin-top:0}.gmh+.gmyou{margin-top:0}.gmpg .gmyou+.bkcard{margin-top:10px}
+@media (max-width:350px){.gmpg .seg{gap:9px}.gmpg .seg button{font-size:15.5px;letter-spacing:.01em}}
+.gmpg .tiles span,.gmpg .sumrow span{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}.gmpg .tiles small{font-size:13px}.gmpg .sumrow+.whyd,.gmpg .moretees{margin-top:12px}.gmpg .rrow b,.gmpg .tcard .trow>b:first-child{font-size:17px}
+.gmlive{display:block;margin-top:14px;padding:0}.gmlive a:first-child{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;color:var(--text);text-decoration:none}.gmlive>.linkbtn{display:block;width:100%;min-height:44px;margin:0;border-top:1px solid var(--line);font-size:15px;text-align:center}.gmlive>a.linkbtn{display:grid;place-items:center}
 .tcard{padding:4px 14px}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .trow:first-child{border-top:0}
@@ -315,7 +340,7 @@ select.field{appearance:none;-webkit-appearance:none}
 .bhead{display:flex;align-items:flex-start;gap:10px}
 .bhead b{flex:1}
 .ib.sm{width:36px;height:36px;font-size:16px}
-#sunBtn{width:auto;padding:0 10px;gap:6px;display:flex;align-items:center;font-size:18px}#sizeBtn{width:auto;padding:0 9px;display:flex;align-items:baseline;justify-content:center;gap:1px;font-weight:800;line-height:1}#sizeBtn .s{font-size:13px}#sizeBtn .l{font-size:20px}@media (max-width:480px){#sunBtn span{display:none}#sunBtn{width:44px;padding:0;justify-content:center}#sizeBtn{padding:0 4px}.bar{gap:7px}.bigt .bar .live{font-size:0;gap:0}.bar a[href="#/tv"]{display:none}}#sunBtn span{font-size:13px;font-weight:700}
+#sunBtn{width:auto;padding:0 10px;gap:6px;display:flex;align-items:center;font-size:18px}#sizeBtn{width:auto;padding:0 9px;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:center;gap:1px;font-weight:800;line-height:1}#sizeBtn .s{font-size:13px}#sizeBtn .l{font-size:20px}@media (max-width:480px){#sunBtn span{display:none}#sunBtn{width:44px;padding:0;justify-content:center}#sizeBtn{padding:0 4px}.bar{gap:7px}.bigt .bar .live{font-size:0;gap:0}.bar a[href="#/tv"]{display:none}}#sunBtn span{font-size:13px;font-weight:700}
 .moretees{margin-top:6px}.moretees summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--muted);font-size:14px}
 .allpar{width:100%;min-height:48px;margin-top:8px;font-weight:700}button.hpick{background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer;min-height:44px}button.hpick small i{font-size:12px;vertical-align:1px}.strip.hgrid{grid-template-columns:repeat(6,1fr);gap:8px;margin-top:0}.strip.hgrid button{height:56px;font-size:15px;color:var(--text)}.strip.hgrid button b{font-size:13px}
 .bline{font-size:14px;margin-top:4px}
@@ -1523,17 +1548,17 @@ new MutationObserver(fitSoon).observe($('#app'),{childList:true});
 const shObs=new MutationObserver(fitSoon),shOpt={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']};shObs.observe($('#sheet'),shOpt);
 addEventListener('resize',fitSoon);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',fitSoon);   /* measured again once the club's fonts are in */
 addEventListener('hashchange',fitSoon);
-function tellClub(){try{if(window.parent!==window){window.parent.postMessage({golfFull:inRound()},location.origin);
+function tellClub(){try{if(window.parent!==window){window.parent.postMessage({golfFull:inRound(),golfBar:/^#\/new/.test(location.hash)||$('#sheet').classList.contains('on')},location.origin);
   const h=location.hash.replace(/^#\/?/,'');if(/^(event|pick|board|tv|setup|field|team|hole|card|bets)(\/|$)/.test(h))window.parent.postMessage({golf:CASUAL?(LIVE.group?'groups':'me'):'events'},location.origin)}}catch(e){}}
-addEventListener('hashchange',tellClub);tellClub();fitSoon();
+addEventListener('hashchange',tellClub);tellClub();new MutationObserver(tellClub).observe($('#sheet'),{attributes:true,attributeFilter:['class']});fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=59-api"></script>
+<script src="tracker.js?v=61-api"></script>
 <script src="weather.js?v=2"></script>
-<script src="balls.js?v=5"></script>
-<script src="bag.js?v=1"></script>
+<script src="balls.js?v=7"></script>
+<script src="bag.js?v=2"></script>
 <script src="holemap.js?v=4"></script>
-<script src="../live.js?v=11"></script>
+<script src="../live.js?v=12"></script>
 <script>
 /* quiet updates (../autoupdate.js): not while a sheet is open or a score is still on its way to the club server */
 window.rngcRoute=()=>route();
