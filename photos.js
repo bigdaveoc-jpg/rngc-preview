@@ -37,19 +37,18 @@ function html(){if(Date.now()-LAST>60000)setTimeout(load,0);   /* fresh list whe
   const albums=[...new Set(ITEMS.map(p=>p.ev))].map(id=>({id,n:of(id).length,date:(evs().find(e=>e.id===id)||{}).date||''}))
     .sort((a,b)=>(a.id===''?1:0)-(b.id===''?1:0)||(a.date<b.date?1:-1));
   if(ALB!==null&&!albums.some(a=>a.id===ALB))ALB=null;
-  const chip=(id,label,n)=>`<button class="btn small ${ALB===id?'':'ghost'}" data-phalb="${esc(id===null?'*':id)}" aria-pressed="${ALB===id}">${esc(label)}${n!=null?` <small style="opacity:.7">${n}</small>`:''}</button>`;
+  const chip=(id,label,n)=>`<button class="chip" data-phalb="${esc(id===null?'*':id)}" aria-pressed="${ALB===id}">${esc(label)}${n!=null?` <small style="opacity:.7">${n}</small>`:''}</button>`;
   const shown=ALB===null?albums:albums.filter(a=>a.id===ALB);
   const body=!LOADED?'<p class="meta">Loading club photos...</p>'
-    :!ITEMS.length?'<div class="card empty"><i class="ph-bold ph-camera"></i>No member photos yet. Add the first ones from your last golf day.</div>'
-    :shown.map(a=>`<h3 class="shophead" style="margin-top:18px">${esc(nameOf(a.id))}</h3><p class="sub" style="margin-top:0">${a.date?evDay(a.date)+' · ':''}${a.n} photo${a.n===1?'':'s'}</p>
+    :!ITEMS.length?''
+    :shown.map(a=>`${hmHead(esc(nameOf(a.id)),`<span class="meta">${a.date?evDay(a.date)+' · ':''}${a.n} photo${a.n===1?'':'s'}</span>`)}
        <div class="photogrid">${of(a.id).map(tile).join('')}</div>`).join('');
-  return (typeof pageHead==='function'?pageHead('Club photos','Golf days with the club, from the members who were there.'):'')+
-   `<div class="acts" style="margin:0 0 12px">${addBtn(ALB||'')}</div>
-   ${ITEMS.length?`<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:4px">${chip(null,'All albums')}${albums.map(a=>chip(a.id,a.id?nameOf(a.id):'Club album',a.n)).join('')}</div>`:''}
+  return `<h2 class="sr">Club photos</h2><div class="hmlist hmtop">${tok()?hmRow('camera-plus','Add photos',LOADED&&!ITEMS.length?'Be the first, from your last golf day':'From your last golf day',`data-phadd="${esc(ALB||'')}"`,{c:'main'}):hmRow('camera-plus','Add your photos','Sign in first','data-signin',{c:'main'})}</div>
+   ${ITEMS.length?`<div class="seg2 hmalb">${chip(null,'All albums')}${albums.map(a=>chip(a.id,a.id?nameOf(a.id):'Club album',a.n)).join('')}</div>`:''}
    <div class="rise">${body}</div>
-   <h3 class="shophead" style="margin-top:24px">From the club archive</h3><p class="sub" style="margin-top:0">Tap a photo to see it big.</p>
+   ${hmHead('From the club archive')}
    <div class="photogrid">${(typeof PHOTOS!=='undefined'?PHOTOS:[]).map(f=>`<button class="zoomtile" data-zoom="assets/old-site/photos/${f}.webp" aria-label="Open photo"><img src="assets/old-site/photos/${f}-sm.webp" alt="Club golf day" loading="lazy"></button>`).join('')}</div>
-   ${locked('events')?'':'<div class="acts" style="margin-top:16px"><button class="btn ghost" data-sub="events|past"><i class="ph-bold ph-images"></i> Flyers from past events</button></div>'}`}
+   ${locked('events')?'':`<div class="hmlist hmgap">${hmRow('images','Past event flyers','Every golf day we have played','data-sub="events|past"')}</div>`}`}
 
 /* on an Events card, from event day on */
 function evRow(e){if(!started(e))return '';const n=of(e.id).length;

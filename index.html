@@ -1127,6 +1127,41 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 /* Home: two even buttons, and the invite code (Dec 25 2026) */
 .hero .acts.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.6em,1fr));max-width:420px}.hero .acts.two .btn{width:100%;padding:0 6px}
 .invqr{background:#fff;padding:16px;border-radius:10px;max-width:300px;margin:14px auto 16px}.invqr svg{display:block;width:100%;height:auto}
+/* ===== HOME IN THE MEMBERS PAGE'S LOOK (David, Dec 25 2026: "this new look is amazing", every page): round discs, block names, one small
+   line, glass rows. .hm = a row, .half = half of a pair, .main = the page's first choice, .big = a round picture, .sqr = a square one ===== */
+.hm.hm{margin:0;min-height:68px;text-decoration:none;color:var(--text)}
+.hm>span:not(.av):not(.hmcd){min-width:0}.hm b{overflow-wrap:anywhere}.hm small{display:block;margin-top:2px;font-size:14px;line-height:1.3}
+.hm .av i{font-size:22px}.hm .hmgo{color:var(--muted);font-size:18px}
+.hm.main{min-height:76px}.hm.main .av,.hmlead .av{background:var(--silver);border-color:var(--silver);color:var(--on-silver)}
+.hm.half{grid-template-columns:44px minmax(0,1fr);padding:11px 12px}
+.hm.big{grid-template-columns:60px minmax(0,1fr) auto}.hm.big .av{width:60px;height:60px;overflow:hidden}.hm.big .av img{object-fit:contain}
+.hm.sqr .av,.hm.sqr .av img{border-radius:12px}.hm.sqr .av img{object-fit:cover;object-position:top}
+.hm.hmlogo{grid-template-columns:84px minmax(0,1fr) auto}.hm.hmlogo .av{width:84px;height:56px;border:0;border-radius:12px;background:none}.hm.hmlogo .slogo{width:84px;height:56px}
+.hmtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.hmlead .hm{min-height:84px}
+.hmlist{display:grid;gap:10px}.hmlist>*{margin:0!important}.hmgap{margin-top:10px}.hmtop{margin-top:16px}
+.hmh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:14px 0 6px}.hmh h2{margin:0;font-family:var(--display);font-size:22px;font-weight:700;line-height:1;letter-spacing:.02em;text-transform:uppercase}
+.hmh .linkbtn{min-height:44px;font-size:15px}.hmsub{margin:-6px 0 10px;color:var(--muted);font-size:15px}
+.hmcd{font-family:var(--display);font-size:26px;font-weight:800;line-height:1;text-align:center;color:var(--silver);white-space:nowrap}.hmcd small{margin-top:3px;font-family:var(--body);font-size:13px;font-weight:500;color:var(--muted)}.hmcd .now{font-size:20px;text-transform:uppercase}
+.hmev.golf .av{background:rgba(98,193,132,.16);border-color:rgba(98,193,132,.4);color:#62c184}.hmev.golf .hmcd{color:#62c184}.hmev.card{padding:0}.hmev small:not(.hmcd small){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hm.flat{border:0;background:none;box-shadow:none}.hmev>.linkbtn{display:grid;place-items:center;width:100%;min-height:44px;border-top:1px solid var(--line);font-size:16px}
+.hmtabs.hmtabs{justify-content:space-between;gap:10px;overflow:visible}.hmtabs.hmtabs .chip.chip{min-height:44px;font-size:18px;align-items:center;gap:7px}.hmtabs.hmtabs .chip.chip i{font-size:19px}
+.hm-in{display:none!important}.hmback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;padding:0 10px 0 0;color:var(--silver);font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.hmback + .pagehead{margin-top:2px}.hmback ~ .pagehead + .sub{margin-bottom:12px}.pagehead + .hmlist,.pagehead + .hmshow,.pagehead + .hmtext{margin-top:12px}
+.hmperks{padding:4px 14px;margin:0}.hmperks .perks{margin:0}.hmperks .perks li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;margin:0}.hmperks .perks li+li{border-top:1px solid var(--line)}
+.hmperks .perks li>i{display:grid;place-items:center;width:44px;height:44px;margin:0;border:1px solid var(--line);border-radius:50%;background:var(--panel-2);font-size:22px;color:var(--silver)}.hmperks .perks b{display:block;font-family:var(--display);font-size:20px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase}.hmperks .perks small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--muted)}
+.hmperks + .hm{margin-top:10px}
+.hmtext{padding:16px}.hmtext p{margin:0;font-size:16px;line-height:1.55}
+.hminv{margin-top:12px;padding:14px}.hminv label{margin-top:0}.hminv p{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
+.hmby{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:600;color:var(--silver)}
+.hmshow{display:grid;grid-template-columns:44% minmax(0,1fr);overflow:hidden;padding:0;color:var(--text);text-decoration:none}.hmshow img{width:100%;height:100%;min-height:180px;object-fit:cover;background:#000}.hmshow>span{display:grid;align-content:center;justify-items:start;gap:4px;padding:16px}
+.hmshow b{font-family:var(--display);font-size:22px;line-height:1.05;text-transform:uppercase}.hmshow small{color:var(--muted);font-size:14px}.hmshow em{margin-top:4px;font:800 26px/1 var(--display)}.hmshow u{display:grid;place-items:center;min-height:44px;margin-top:8px;padding:0 22px;border-radius:10px;background:var(--silver);color:var(--on-silver);font-weight:700;text-decoration:none}
+.plan3{cursor:pointer}.plan3 .av{position:relative;color:transparent}.plan3 input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.plan3:has(input:checked){border-color:var(--silver-2)}.plan3:has(input:checked) .av{background:var(--silver);border-color:var(--silver);color:var(--on-silver)}.plan3:has(input:focus-visible){outline:2px solid var(--silver);outline-offset:2px}
+.hmvid,#v-home .photogrid{grid-template-columns:1fr 1fr;gap:10px}
+.hmfol{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.hmfol a{display:grid;justify-items:center;gap:6px;color:var(--muted);font-size:14px;text-decoration:none}.hmfol .av i{font-size:22px}
+#v-home .cinfo{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-top:12px}#v-home .cinfo a{padding:12px 2px}.hmcopy{margin:4px 0 0;color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:350px){.hm.half{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:10px}.hm.half .av{width:38px;height:38px}.hm.half b{font-size:19px}.hmtabs.hmtabs .chip.chip i{display:none}}
+@media (min-width:700px){.hmtwo{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.hmlist{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}.hmvid,#v-home .photogrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.hmshow{max-width:620px}}
+@media (min-width:1000px){.hmback{display:none}.hmtabs{display:none!important}}
 /* tab icons sit level with their words on every page, and a button inside an empty box keeps its own icon size (Dec 26 2026) */
 .chips .chip.chip,.seg .chip.chip{align-items:center}.chips .chip.chip i,.seg .chip.chip i{line-height:1;transform:none}.empty .btn i{display:inline-block;margin:0;font-size:18px;color:inherit}
 @media (max-width:350px){.brandtxt b{font-size:15px}.chsel{max-width:112px;padding:0 20px 0 8px;font-size:15px}}   /* smallest phones: the club name and the chapter picker no longer overlap */
@@ -1543,9 +1578,19 @@ const SPONS_X=[
 const noGames=()=>locked('games')||!!((window.RNGCTHEME&&RNGCTHEME.cur&&RNGCTHEME.cur()||{}).hide||[]).includes('games');
 const evTop=on=>noGames()?'':`<div class="seg toptabs" role="group" aria-label="Events and games">${[['events','calendar-check','Events'],['games','football','Games']].map(([k,ic,t])=>`<button class="chip" data-go="${k}" aria-pressed="${k===on}"><i class="ph-bold ph-${ic}"></i> ${t}</button>`).join('')}</div>`;
 function subChips(t){
-  const items=t==='home'?[['Overview','overview'],...SUBNAV.home]:SUBNAV[t];const cur=subNow(t);
+  /* Home (David, Dec 25 2026: the Members page's look everywhere): four plain tabs in place of the ten-item drop-down; every other
+     Home page is one tap from the rows on Home, and shows a way back. The side menu on a computer still lists them all. */
+  if(t==='home'){const cur=subNow('home'),T=homeTabs();
+    return `<div class="${T.some(x=>x[1]===cur)?'':'hm-in '}chips subchips hmtabs" role="group" aria-label="Home pages">${T.map(([l,k,ic])=>`<button class="chip" data-sub="home|${k}" aria-pressed="${k===cur}"><i class="ph-bold ph-${ic}"></i>${l}</button>`).join('')}</div>`
+      +(T.some(x=>x[1]===cur)?'':'<button type="button" class="hmback" data-sub="home|overview"><i class="ph-bold ph-caret-left"></i> Home</button>')}
+  const items=SUBNAV[t];const cur=subNow(t);
   return `<div class="chips subchips" role="group" aria-label="${t} pages">${items.map(([l,k])=>`<button class="chip" data-sub="${t}|${esc(k)}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
 }
+const homeTabs=()=>[['Home','overview','house'],authTok()?['Feed','feed','chats-circle']:['Join','join','identification-badge'],['Photos','photos','images'],['News','news','newspaper']];
+/* one row in the Members page's look: round disc, name, small line, arrow. d = disc (an icon name or ready HTML), at = tag attributes */
+const hmRow=(d,t,sub,at,o)=>{o=o||{};const tag=/(^| )href=/.test(at)?'a':'button';
+  return `<${tag} class="card mem hm${o.c?' '+o.c:''}" ${at}><span class="av">${/^</.test(d)?d:`<i class="ph-bold ph-${d}"></i>`}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${o.r!=null?o.r:`<i class="ph-bold ph-${tag==='a'&&/_blank/.test(at)?'arrow-square-out':'caret-right'} hmgo"></i>`}</${tag}>`};
+const hmHead=(t,r)=>`<div class="hmh"><h2>${t}</h2>${r||''}</div>`;
 const pageHead=(title,sub)=>`<h2 class="sec pagehead">${title}</h2>${sub?`<p class="sub">${sub}</p>`:''}`;
 function renderHome(){
   const pg=S.hpage||'overview',v=$('#v-home');let h;
@@ -1567,36 +1612,34 @@ function renderHome(){
 const cdNum=d=>{const n=daysTo(d);return n<=0?'<span class="now">Today</span>':`${n}<small>${n===1?'day':'days'}</small>`};
 /* signed out, the club's public web pages stand in for the members-only tabs */
 const seeEvents=()=>locked('events')?'<a class="btn ghost" href="/events/">See events</a>':'<button class="btn ghost" data-sub="events|up">See events</button>';
-const CLUBINFO='<p class="cinfo">Club info: '+[['about','About'],['so-cal','SoCal'],['nor-cal','NorCal'],['nevada','Las Vegas'],['national','National'],['raider-cup','Raider Cup'],['events','Events'],['interviews','Interviews'],['faq','FAQ'],['privacy','Privacy'],['terms','Terms'],['store-policy','Store policy']].map(([u,t])=>`<a href="/${u}/">${t}</a>`).join('')+'</p>';
+const SITELINKS=L=>'<p class="cinfo">'+L.map(([u,t])=>`<a href="/${u}/">${t}</a>`).join('')+'</p>';
+const CLUBINFO=SITELINKS([['faq','FAQ'],['privacy','Privacy'],['terms','Terms'],['store-policy','Store policy']]);
+const FOLLOW=()=>`<div class="hmfol"><a href="https://www.instagram.com/raidernationgolfclub" ${ext}><span class="av"><i class="ph-bold ph-instagram-logo"></i></span>Instagram</a><a href="https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ" ${ext}><span class="av"><i class="ph-bold ph-youtube-logo"></i></span>YouTube</a><a href="https://www.facebook.com/profile.php?id=100079969166727" ${ext}><span class="av"><i class="ph-bold ph-facebook-logo"></i></span>Facebook</a></div>`;
 function overviewHTML(){
   const up=EVENTS.filter(e=>!e.status&&!isPast(e.date)).sort((a,b)=>a.date<b.date?-1:1);
   const next=up.find(e=>inChapter(e.chapter))||up[0];   /* chapter has nothing coming up: Home still shows the club's next event (David, Nov 13) */
   const f=next&&fmtDate(next.date),ng=nextGame();
-  const tile=(k,ic,t,s)=>`<button class="card tile" data-sub="home|${k}"><i class="ph-bold ph-${ic}"></i><b>${t}</b><small>${s}</small></button>`;
+  const small=(ic,t,at)=>hmRow(ic,t,'',at,{r:'',c:'half'});
+  const evAt=!next?'':locked('events')?`href="${next.id==='rc27'?'/raider-cup/':'/events/'}"`:`data-sub="events|${next.id==='rc27'?'cup':'up'}"`;
+  const pay=!next?'':next.url&&!(next.zelle&&/\/store\//.test(next.url))?`<a class="linkbtn" href="${safeUrl(next.url)}" ${ext}>Register</a>`:next.zelle?`<button type="button" class="linkbtn" data-zelle="${esc(next.id)}">Pay with Zelle</button>`:'';
+  const cd=d=>`<span class="hmcd">${cdNum(d)}</span>`;
   return `<div class="rise">
-   
    <div class="hero"><div class="bg" style="background-image:url('${UP}2026/06/IMG_5442-hero.webp')"></div><div class="in">
-     ${S.member?`<span class="tag">Member - ${esc(chName(S.cfg.my.chapter))}</span>
-     <h1>Welcome back, ${esc(firstName())}</h1>
-     <p>Your events, tee times and game-day seats in one place.</p>
-     <div class="acts two"><button class="btn" data-sub="events|up">See events</button>${canInvite()?'<button class="btn ghost" data-invqr>Invite a friend</button>':''}</div>`
-     :`<span class="tag">Est. 2019 - Travel, Golf, Football</span>
-     <h1>Tee it up with Raider Nation</h1>
-     <p>A national golf club for Raiders fans, with chapters in Southern California, Northern California and Las Vegas.</p>
-     <div class="acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button>${seeEvents()}</div>`}
+     ${S.member?`<h1>Welcome back, ${esc(firstName())}</h1><p>${esc(chName(S.cfg.my.chapter))}</p>`
+     :`<h1>Tee it up with Raider Nation</h1><p>A national golf club for Raiders fans, with chapters in Southern California, Northern California and Las Vegas.</p>`}
    </div></div>
-   ${S.member?(window.bucksCard&&bucksCard()?`<div class="ovgrid">${bucksCard()}</div>`:''):`<div class="ovgrid">${guestCard()}</div>`}
-   <div class="ovgrid">${next?`<div class="card next nx nx-golf"><i class="ph-fill ph-golf nxbg" aria-hidden="true"></i><div class="nxhead"><i class="ph-fill ph-golf"></i> Golf event<span>&middot; ${esc(next.chapter)}</span></div><div class="cd">${cdNum(next.date)}</div><div><h3>${esc(next.name)}</h3><div class="meta">${f.dow}, ${f.m} ${f.d} - ${esc(next.where)}</div></div>${next.url&&!(next.zelle&&/\/store\//.test(next.url))?`<a class="btn small" href="${safeUrl(next.url)}" ${ext}>Register</a>`:next.zelle?`<button class="btn small sq" data-zelle="${esc(next.id)}"><i class="ph-bold ph-qr-code"></i> Pay with Zelle</button>`:locked('events')?`<a class="btn small" href="${next.id==='rc27'?'/raider-cup/':'/events/'}">Details</a>`:`<button class="btn small" data-sub="events|${next.id==='rc27'?'cup':'up'}">Details</button>`}</div>`:''}
-   ${ng?`<div class="card next nx nx-game"><i class="ph-fill ph-football nxbg" aria-hidden="true"></i><div class="nxhead"><i class="ph-fill ph-football"></i> Raiders game<span>&middot; Week ${ng.wk}</span></div><div class="cd">${cdNum(ng.date)}</div><div><h3>${esc(gTitle(ng))}</h3><div class="meta">${gWhen(ng)}</div></div>${locked('games')?'':'<button class="btn small ghost" data-sub="games|sched">Schedule</button>'}</div>`:''}</div>
+   <div class="hmtwo hmlead">${S.member?small('calendar-check','See events','data-sub="events|up"')+(canInvite()?small('qr-code','Invite a friend','data-invqr'):small('users','Club leaders','data-sub="home|leaders"'))
+     :small('identification-badge','Join the club','data-sub="home|join"')+small('sign-in','Member sign in','data-signin')}</div>
+   ${S.member&&window.bucksCard&&bucksCard()?`<div class="ovgrid">${bucksCard()}</div>`:''}
+   ${next||ng?hmHead('Next up')+`<div class="hmlist">${next?`<div class="hmev golf${pay?' card':''}">${hmRow('<i class="ph-fill ph-golf"></i>',esc(next.name),`${f.dow}, ${f.m} ${f.d}, ${esc(next.where)}`,evAt,{r:cd(next.date),c:pay?'flat':''})}${pay}</div>`:''}
+    ${ng?hmRow('<i class="ph-fill ph-football"></i>',esc(gTitle(ng)),`Week ${ng.wk}, ${gWhen(ng)}`,locked('games')?`href="/events/"`:'data-sub="games|sched"',{r:cd(ng.date)}):''}</div>`:''}
+   ${S.member?'':guestCard()}
    </div>
    ${window.RNGCCLUBHOUSE?RNGCCLUBHOUSE.peek():''}
    ${window.RNGCFEED?RNGCFEED.peek():''}
-   <div class="tiles">${S.member?tile('photos','images','Club photos','Golf days with the club'):tile('join','identification-badge','Join a chapter','Sign up, the chapter president gets it')}${authTok()?'<button class="card tile" data-gotix><i class="ph-bold ph-ticket"></i><b>Ticket exchange</b><small>Buy, sell and trade seats with members</small></button>':''}${tile('leaders','users','Club leaders','Who they are and how to reach them')}${tile('shop','shopping-bag','Club shop','Polos, memberships, event entries')}${tile('news','newspaper','Club news','Events, membership, interviews')}${tile('sponsors','handshake','Sponsors','The brands behind the club')}</div>
-   <div class="foot"><span>Follow the club</span>
-    <a href="https://www.instagram.com/raidernationgolfclub" ${ext}><i class="ph-bold ph-instagram-logo"></i> Instagram</a>
-    <a href="https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ" ${ext}><i class="ph-bold ph-youtube-logo"></i> YouTube</a>
-    <a href="https://www.facebook.com/profile.php?id=100079969166727" ${ext}><i class="ph-bold ph-facebook-logo"></i> Facebook</a>
-    <span style="margin-left:auto">&copy; Raider Nation Golf Club ${new Date().getFullYear()} &middot; Powered by ATG</span></div>${CLUBINFO}`;
+   ${hmHead('The club')}
+   <div class="hmtwo">${authTok()?small('ticket','Tickets','data-gotix'):small('calendar-check','Events',locked('events')?'href="/events/"':'data-sub="events|up"')}${small('users','Leaders','data-sub="home|leaders"')}${small('shopping-bag','Shop','data-sub="home|shop"')}${small('handshake','Sponsors','data-sub="home|sponsors"')}${small('info','About us','data-sub="home|about"')}${S.member?small('paper-plane-tilt','Invite','data-sub="home|invite"'):small('flag-pennant','Start a chapter','data-sub="home|join" id="startCh2"')}</div>
+   ${FOLLOW()}${CLUBINFO}<p class="hmcopy">&copy; Raider Nation Golf Club ${new Date().getFullYear()}. Powered by ATG</p>`;
 }
 /* join a chapter (David, Dec 4 2026: "make it super easy for people to sign up and pay"): one form, pick a chapter,
    name + email, pay on the card company's page, and the receipt hands back their own app sign-in link. The old
@@ -1607,7 +1650,7 @@ const leadFirst=ch=>{const L=LEAD_X[PRES[ch]]||{};return L.first||(L.name||'the 
 const payWord=()=>S.member&&S.authMe?'Renew and pay':'Join and pay';
 function joinHTML(){
   if(S.joinSent&&S.joinSent.start){const j=S.joinSent;
-    return pageHead('Start a chapter')+`<div class="card sent rise"><i class="ph-fill ph-flag-banner"></i><h3>Thanks, ${esc(j.first)}</h3>
+    return pageHead('Start a chapter')+`<div class="card sent rise"><i class="ph-fill ph-flag-pennant"></i><h3>Thanks, ${esc(j.first)}</h3>
      <p>Your chapter idea for <b>${esc(j.area)}</b> went to <b>Ross Ricks</b>, club president. He'll reach out by email to talk it through.</p>
      <div class="acts"><button class="btn jsq" id="joinAgain">Back to join the club</button></div></div>`}
   if(S.joinStart)return startHTML();
@@ -1617,12 +1660,12 @@ function joinHTML(){
      <div class="acts"><button class="btn jsq" id="joinAgain">Back to join and pay</button></div></div>`}
   const me=S.member&&S.authMe,nm=me?String(me.name||'').trim().split(/\s+/):[];   /* a member here is renewing: their own chapter and details */
   const ch=S.joinCh||(me&&PLANS.some(p=>p.chapter===me.chapter)?me.chapter:S.chapter!=='All'?S.chapter:'SoCal'),plan=PLANS.find(x=>x.chapter===ch)||PLANS[0];
-  const opt=p=>`<label class="radio plan2"><input type="radio" name="jc" value="${p.chapter}" ${ch===p.chapter?'checked':''}><span><b>${p.name} <em>$${p.price}/yr</em></b>${p.blurb}</span></label>`;
+  const opt=p=>`<label class="card mem hm plan3"><span class="av"><input type="radio" name="jc" value="${p.chapter}" ${ch===p.chapter?'checked':''}><i class="ph-bold ph-check"></i></span><span><b>${p.name}</b><small>${p.chapter==='National'?'For fans anywhere':'GHIN handicap, bag tag, team play'}</small></span><span class="hmcd">$${p.price}<small>a year</small></span></label>`;
   const inv=S.invite;
   return (me?pageHead('Renew your membership','Check your chapter and details, then pay.'):pageHead('Join the club','Pick a chapter, add your name, pay. Your app sign-in comes right after.'))+`
-   ${inv?`<span class="pill invpill"><i class="ph-bold ph-paper-plane-tilt"></i> Invited by ${esc(inv.by)}</span>`:''}
+   ${inv?`<p class="hmby"><i class="ph-bold ph-paper-plane-tilt"></i> Invited by ${esc(inv.by)}</p>`:''}
    <form id="joinForm" class="joinform rise" novalidate>
-    <div class="jcol"><div class="jstep">1. Pick your chapter</div>${PLANS.map(opt).join('')}</div>
+    <div class="jcol"><div class="jstep">1. Pick your chapter</div><div class="hmlist">${PLANS.map(opt).join('')}</div></div>
     <div class="jcol"><div class="jstep">2. Your details</div>
      <div class="two"><div><label for="jf">First name</label><input class="field" id="jf" required maxlength="30" autocomplete="given-name" value="${esc(nm[0]||'')}"></div>
      <div><label for="jl">Last name</label><input class="field" id="jl" required maxlength="30" autocomplete="family-name" value="${esc(nm.slice(1).join(' '))}"></div></div>
@@ -1641,8 +1684,7 @@ function joinHTML(){
      <p class="help">You type your card on our card company's secure page; we never see it. ${me?'':'Your chapter president hears the minute you join.'}</p>
      <button type="button" class="jask" id="joinAsk">Questions first? Send ${esc(leadFirst(ch))} a note instead</button>
     </div></form>
-   <div class="card jstart rise"><i class="ph-bold ph-flag-banner"></i><div><b>No chapter near you?</b><span>Start one. Bring your crew, we bring the club, events and app.</span></div>
-    <button type="button" class="btn ghost jsq" id="startCh">Start a chapter in my area</button></div>`;
+   <div class="hmlist hmgap">${hmRow('flag-banner','No chapter near you?','Start one in your area','id="startCh" type="button"')}</div>`;
 }
 /* start your own chapter (David, Dec 4 2026): a request to Ross and the admins, no payment */
 function startHTML(){
@@ -1662,6 +1704,7 @@ function startHTML(){
    </div></form>`;
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('#startCh2')){S.joinStart=true;setTimeout(()=>{if(S.hpage==='join'){renderHome();$('#v-home').scrollTop=0}},0)}
   if(e.target.closest('#startCh')){S.joinStart=true;renderHome();$('#v-home').scrollTop=0}
   if(e.target.closest('#startBack')){S.joinStart=false;renderHome();$('#v-home').scrollTop=0}});
 document.addEventListener('submit',e=>{if(e.target.id!=='startForm')return;e.preventDefault();
@@ -1729,7 +1772,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('#joinAsk');if(!b
 document.addEventListener('click',e=>{if(e.target.closest('#joinAgain')){S.joinSent=null;S.joinStart=false;save();renderHome()}});
 /* club leaders: tap for bio and contact */
 function leadersHTML(){
-  return pageHead('Club leaders')+`<div class="leadgrid rise">${Object.values(LEAD_X).map(L=>`<button class="card leadcard" data-leader="${L.id}"><img src="${L.img}" alt="" loading="lazy"><div><b>${esc(L.name)}</b><span>${esc(L.role)}</span><small>${esc(L.chapters)}</small></div><i class="ph-bold ph-caret-right"></i></button>`).join('')}</div>`;
+  return pageHead('Club leaders')+`<div class="hmlist rise">${Object.values(LEAD_X).map(L=>hmRow(`<img src="${L.img}" alt="" loading="lazy">`,esc(L.name),`${esc(L.role)}<br>${esc(L.chapters)}`,`data-leader="${L.id}"`,{c:'big'})).join('')}</div>
+   <div class="hmlist hmgap">${hmRow('flag-banner','No chapter near you?','Start one in your area','data-sub="home|join" id="startCh2"')}</div>`;
 }
 function openLeader(id){
   const L=LEAD_X[id];if(!L)return;
@@ -1746,22 +1790,22 @@ document.addEventListener('click',e=>{
 /* club shop: only the store */
 function shopHTML(){
   const evs=EVENTS.filter(e=>!e.status&&!isPast(e.date)&&e.url);   /* no entry to buy yet: not shown */
-  const item=(img,t,price,meta,url,fit)=>`<a class="card shopitem" href="${safeUrl(url)}" ${ext}><div class="simg ${fit||''}"><img src="${img}" alt="" loading="lazy"></div><div class="sbody"><b>${t}</b><div class="meta">${meta}</div><div class="sprice">${price}</div><span class="btn small">Buy on club store</span></div></a>`;
+  const row=(img,t,price,meta,url,c)=>hmRow(`<img src="${img}" alt="" loading="lazy">`,t,meta,`href="${safeUrl(url)}" ${ext}`,{c:'big '+(c||''),r:`<span class="hmcd">${price}</span>`});
   return pageHead('Club shop','Checkout is on the club store.')+`
-   <h3 class="shophead">Club gear</h3><div class="shopgrid rise">${item(UP+'2026/06/RNGC-POLO-26-1-324x324.webp','RNGC Golf Polo, The OG Classic','$60 - $65','Sizes S to 4XL',SHOP+'rngc-golf-polo-the-og-classic/')}</div>
-   <h3 class="shophead">Memberships</h3><div class="shopgrid">${PLANS.map(p=>item(p.chapter==='National'?UP+'2026/06/ROSS-PREZ-NATIONAL-324x324.webp':LEAD_X[PRES[p.chapter]].img,p.name+' membership','$'+p.price+' per year',p.chapter==='National'?'For fans anywhere':'GHIN handicap, laser bag tag',p.url,'contain')).join('')}</div>
-   ${evs.length?`<h3 class="shophead">Event entries</h3><div class="shopgrid">${evs.map(e=>item(e.img,e.name,e.price,fmtDate(e.date).dow+', '+fmtDate(e.date).m+' '+fmtDate(e.date).d+' - '+e.where,e.url,'fit-top')).join('')}</div>`:''}
-   <a class="btn ghost" style="margin-top:16px" href="${SITE}/shop/" ${ext}><i class="ph-bold ph-storefront"></i> Open the full club store</a>`;
+   <a class="card hmshow" href="${safeUrl(SHOP+'rngc-golf-polo-the-og-classic/')}" ${ext}><img src="${UP}2026/06/RNGC-POLO-26-1-324x324.webp" alt="" loading="lazy"><span><b>RNGC Golf Polo, The OG Classic</b><small>Sizes S to 4XL</small><em>$60 to $65</em><u>Buy</u></span></a>
+   ${hmHead('Memberships')}<div class="hmlist">${PLANS.map(p=>row(p.chapter==='National'?UP+'2026/06/ROSS-PREZ-NATIONAL-324x324.webp':LEAD_X[PRES[p.chapter]].img,p.name,'$'+p.price+'<small>a year</small>',p.chapter==='National'?'For fans anywhere':'GHIN handicap, laser bag tag',p.url)).join('')}</div>
+   ${evs.length?hmHead('Event entries')+`<div class="hmlist">${evs.map(e=>{const d=fmtDate(e.date),m=String(e.price||'').match(/^(\$[\d,.]+)\s*(.*)$/);return row(e.img,esc(e.name),m?esc(m[1])+(m[2]?`<small>${esc(m[2])}</small>`:''):'',`${d.dow}, ${d.m} ${d.d}, ${esc(e.where)}${m?'':'<br>'+esc(e.price)}`,e.url,'sqr')}).join('')}</div>`:''}
+   <div class="hmlist hmgap">${hmRow('storefront','Full club store','Opens the store site',`href="${SITE}/shop/" ${ext}`)}</div>`;
 }
 /* club news: own page */
 const INTERVIEWS=[['Jzl6c1z3H9Y','Charles Woodson talks golf, Raiders legacy and Lake Tahoe'],['RSqMjjuzWA8','Derek Carr in Lake Tahoe: golf, the Raiders and life after football'],['lT_1-HuLAfo','Rich Eisen talks Raiders, Jets and golf at Edgewood Tahoe'],['XXqf9MVxXLM','Mervyn Fernandez on the Bay Area rivalry and Alumni Weekend'],['T6cvMTRLq0I','Matt Leinart talks Raiders, USC and golf at Lake Tahoe'],['PU1tMFodGiQ','Ray Romano talks golf and Raiders hopes at Edgewood Tahoe'],['9AuhZ22Fqt4','Carson Daly talks golf and his love for the Raiders'],['UJqjaeqE62w','Dylan Dreyer talks golf and weather at Edgewood'],['HkRwaS3zIoY','Big Sloan talks Raiders, Long Beach and golf at Cherry Park'],['y1_enhJEKeU','Mellow Man Ace on music, golf and Raider Nation']];
 function aboutHTML(){
-  return pageHead('About the club','Raiders, travel and golf.')+`<div class="card rise" style="padding:18px"><p style="margin:0;font-size:16px;line-height:1.6">We are a national club for everything Raiders, travel and golf. We connect members with Raiders alumni, celebrities and one-of-a-kind experiences through our events and our videos. Join us as we follow our team around the country and tee it up everywhere we go.</p>
-   <div class="acts" style="margin-top:14px"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join a chapter</button>${seeEvents()}<button class="btn ghost" data-sub="home|photos"><i class="ph-bold ph-images"></i> Club photos</button></div>${CLUBINFO}</div>
-   <h3 class="shophead" style="margin-top:22px">Interviews</h3><p class="sub" style="margin-top:0">Raiders legends and famous fans on the course. Opens on YouTube.</p>
-   <div class="vidgrid rise">${INTERVIEWS.map(([id,t])=>`<a class="card vid" href="https://www.youtube.com/watch?v=${id}" ${ext}><span class="vthumb"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><i class="ph-fill ph-play-circle"></i></span><b>${esc(t)}</b></a>`).join('')}</div>
-   <h3 class="shophead" style="margin-top:22px">Follow the club</h3>
-   <div class="acts"><a class="btn ghost" href="https://www.instagram.com/raidernationgolfclub" ${ext}><i class="ph-bold ph-instagram-logo"></i> Instagram</a><a class="btn ghost" href="https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ" ${ext}><i class="ph-bold ph-youtube-logo"></i> YouTube</a></div>`;
+  return pageHead('About the club')+`<div class="card hmtext"><p>We are a national club for everything Raiders, travel and golf. We connect members with Raiders alumni, celebrities and one-of-a-kind experiences through our events and our videos. Join us as we follow our team around the country and tee it up everywhere we go.</p></div>
+   <div class="hmtwo">${S.member?hmRow('images','Club photos','','data-sub="home|photos"',{r:'',c:'half'}):hmRow('identification-badge','Join a chapter','','data-sub="home|join"',{r:'',c:'half'})}${hmRow('calendar-check','See events','',locked('events')?'href="/events/"':'data-sub="events|up"',{r:'',c:'half'})}</div>
+   ${hmHead('Interviews')}<p class="hmsub">Raiders legends and famous fans on the course. Opens on YouTube.</p>
+   <div class="vidgrid hmvid rise">${INTERVIEWS.map(([id,t])=>`<a class="card vid" href="https://www.youtube.com/watch?v=${id}" ${ext}><span class="vthumb"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><i class="ph-fill ph-play-circle"></i></span><b>${esc(t)}</b></a>`).join('')}</div>
+   ${hmHead('Chapters')}<div class="hmtwo">${[['so-cal','SoCal'],['nor-cal','NorCal'],['nevada','Las Vegas'],['national','National']].map(([u,t])=>hmRow('map-pin',t,'',`href="/${u}/"`,{r:'',c:'half'})).join('')}</div>
+   ${FOLLOW()}${CLUBINFO}`;
 }
 function photosHTML(){
   if(window.RNGCPHOTOS)return RNGCPHOTOS.html();
@@ -1771,15 +1815,15 @@ function photosHTML(){
 document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(!z)return;openSheet(`<img class="zoomimg" src="${z.dataset.zoom}" alt=""><div class="acts" style="margin-top:10px"><button class="btn ghost" data-zoomclose>Close</button></div>`)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-zoomclose]'))closeSheet()});
 function newsHTML(){
-  return pageHead('Club news')+(window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canLead()?'<div class="acts" style="margin:0 0 12px"><button class="btn" data-cnpost><i class="ph-bold ph-plus"></i> Post news</button></div>':'')+`<div class="stack newsgrid rise">${NEWS.filter(n=>!n.until||!isPast(n.until)).map(n=>`<button class="card news" data-news="${n.id}"><img class="thumb" src="${n.th||n.img}" alt="" loading="lazy"><div><span class="pill">${esc(n.tag)}</span><h3 style="margin-top:6px">${esc(n.title)}</h3><div class="meta">${esc(n.meta)}</div></div></button>`).join('')}</div>`;
+  return `<h2 class="sr">Club news</h2><div class="hmlist hmtop rise">${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canLead()?hmRow('plus','Post news','Every member can read it','data-cnpost',{c:'main'}):''}${NEWS.filter(n=>!n.until||!isPast(n.until)).map(n=>hmRow(`<img src="${n.th||n.img}" alt="" loading="lazy">`,esc(n.title),[n.tag,n.meta].filter(Boolean).map(esc).join(', '),`data-news="${n.id}"`,{c:'big sqr'})).join('')}</div>`;
 }
 /* sponsors: own page with logos */
 function sponsorsHTML(){
   const logo=s=>s.logo?`<img src="${s.logo}" alt="${esc(s.n)} logo" loading="lazy" ${s.zoom?`style="transform:scale(${s.zoom})"`:''} onerror="this.parentNode.innerHTML='<span class=wm>${esc(s.n).replace(/'/g,'&#39;')}</span>'">`:`<span class="wm">${esc(s.n)}</span>`;
   return pageHead('Sponsors and partners')+`
-   <div class="spongrid rise">${SPONS_X.filter(s=>!s.hide).map(s=>{const inner=`<div class="slogo ${s.dark?'light':''}">${logo(s)}</div><b>${esc(s.n)}</b><small>${esc(s.what)}</small>`;
-     return s.site?`<a class="card sponcard" href="${s.site}" ${ext}>${inner}</a>`:`<div class="card sponcard">${inner}</div>`}).join('')}</div>
-   <div class="card sponcta"><div><b>Sponsor the club</b><p>Put your brand in front of Raiders fans at every scramble, the Raider Cup and on the club channels.</p></div><button class="btn" id="sponBtn"><i class="ph-bold ph-handshake"></i> Talk to Ross</button></div>`;
+   <div class="hmlist rise">${SPONS_X.filter(s=>!s.hide).map(s=>{const d=`<span class="slogo mini ${s.dark?'light':''}">${logo(s)}</span>`;
+     return s.site?hmRow(d,esc(s.n),esc(s.what),`href="${s.site}" ${ext}`,{c:'hmlogo'}):`<div class="card mem hm hmlogo"><span class="av">${d}</span><span><b>${esc(s.n)}</b><small>${esc(s.what)}</small></span></div>`}).join('')}</div>
+   ${hmHead('Sponsor the club')}<div class="hmlist">${hmRow('handshake','Talk to Ross','Your brand in front of Raiders fans','id="sponBtn"',{c:'main'})}</div>`;
 }
 document.addEventListener('click',e=>{if(e.target.closest('#sponBtn'))openSponsor()});
 const openSponsor=()=>openSheet(`<h3>Sponsor the club</h3><p class="help" style="margin:0 0 4px">This goes to Ross Ricks, club president.</p>
@@ -3337,8 +3381,7 @@ function syncTop(){const b=document.querySelector('.topjoin');if(!b)return;
   else{b.dataset.sub='home|join';b.innerHTML='<i class="ph-bold ph-identification-badge"></i> Join the club'}}
 const PERKS=[['map-trifold','Member map','See members near you and who is going to each game'],['ticket','Ticket exchange','Buy, sell and trade seats for every Raiders game'],['chats-circle','Chat with members','Start a talk or reply. Guests can read only'],['golf','Scorecards and handicap','Club leaderboard, chapter cup, official handicap'],['paper-plane-tilt','Your own invite link','Bring friends into your chapter']];
 const perksHTML=()=>`<ul class="perks">${PERKS.map(([i,t,d])=>`<li><i class="ph-bold ph-${i}"></i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>`;
-function guestCard(){return `<div class="card guestcard"><h3>What members get</h3>${perksHTML()}
-  <div class="acts" style="margin-top:14px"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join from $75 a year</button><button class="btn ghost" data-signin><i class="ph-bold ph-sign-in"></i> Member sign in</button></div></div>`}
+function guestCard(){return hmHead('What members get')+`<div class="card hmperks">${perksHTML()}</div>${hmRow('identification-badge','Join from $75 a year','Pick your chapter and pay online','data-sub="home|join"',{c:'main'})}`}
 /* Invite a friend: one tap, the QR code (David, Dec 25 2026). The page with every way to share is still in the menu. */
 async function openInvQR(){try{const qr=await loadQR(),q=qr(0,'M');q.addData(invLink());q.make();
   openSheet(`<h3 style="margin:0;text-align:center">Scan to join the club</h3>
@@ -3348,19 +3391,12 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-invqr]'))openIn
 function inviteHTML(){
   if(!S.member)return pageHead('Invite a friend')+`<div class="card gate rise"><i class="ph-fill ph-paper-plane-tilt"></i><h3>Invite links are for members</h3><p>Every member gets their own link to bring friends into their chapter. Got a link from a member? Open it and you land on their invite.</p><div class="acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button><button class="btn ghost" data-signin><i class="ph-bold ph-sign-in"></i> Sign in</button></div></div>`;
   if(!canInvite())return pageHead('Invite a friend')+`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Invites are off</h3><p>${S.cfg.club.invites?'Club leaders hand out invite links right now.':'Club leaders turned invite links off for now.'} Ask your chapter president to bring someone in.</p><div class="acts"><button class="btn ghost" data-sub="home|leaders">Club leaders</button></div></div>`;
-  const L=S.invLog||{},ex=S.cfg.club.invExpire;
-  return pageHead('Invite a friend')+`<div class="invcols rise">
-   <div class="card"><h3>Your invite link</h3>
-    <label for="invCh">Invite them to</label><select class="field" id="invCh">${PLANS.map(p=>`<option value="${p.chapter}" ${invChapter()===p.chapter?'selected':''}>${esc(chName(p.chapter))} - $${p.price} a year</option>`).join('')}</select>
-    <div class="invlink"><input class="field" readonly value="${esc(invLink())}" aria-label="Your invite link" data-invsel><button class="btn small" data-inv="copy"><i class="ph-bold ph-copy"></i> Copy link</button></div>
-    <div class="invacts"><button class="btn ghost" data-inv="share"><i class="ph-bold ph-share-network"></i> Share link</button><a class="btn ghost" data-inv="text" href="sms:?&body=${encodeURIComponent(invMsg())}"><i class="ph-bold ph-chat-text"></i> Text</a><a class="btn ghost" data-inv="email" href="mailto:?subject=${encodeURIComponent('Join me in Raider Nation Golf Club')}&body=${encodeURIComponent(invMsg())}"><i class="ph-bold ph-envelope-simple"></i> Email</a><button class="btn ghost" data-inv="preview"><i class="ph-bold ph-eye"></i> See what they see</button></div>
-    <p class="help">${ex==='never'?'Your link does not expire.':'Links work for '+ex+' days, then you get a fresh one.'}${S.cfg.club.invApprove?' The chapter president approves new members first.':''}</p>
-    <div class="invstats"><div><b>${L.shared||0}</b><small>Shared</small></div><div><b>-</b><small>Opened</small></div><div><b>-</b><small>Joined</small></div></div>
-   </div>
-   <div class="card"><h3>What your friend sees</h3>
-    <div class="invprev"><img src="assets/logo/ross-ball-static.svg" alt=""><b>${esc(S.name||'A member')} wants you in</b><p>${esc(chName(invChapter()))} - golf, travel and Raiders football</p></div>
-    ${perksHTML()}
-   </div></div>`;
+  const L=S.invLog||{},ex=S.cfg.club.invExpire,way=(ic,t,at)=>hmRow(ic,t,'',at,{r:'',c:'half'});
+  return pageHead('Invite a friend')+`<div class="hmlist rise">${hmRow('qr-code','Show your QR code','They scan it and join','data-invqr',{c:'main'})}</div>
+   <div class="hmtwo">${way('chat-text','Text it',`data-inv="text" href="sms:?&body=${encodeURIComponent(invMsg())}"`)}${way('envelope-simple','Email it',`data-inv="email" href="mailto:?subject=${encodeURIComponent('Join me in Raider Nation Golf Club')}&body=${encodeURIComponent(invMsg())}"`)}${way('copy','Copy link','data-inv="copy"')}${way('share-network','Share','data-inv="share"')}</div>
+   <div class="card hminv"><label for="invCh">Invite them to</label><select class="field" id="invCh">${PLANS.map(p=>`<option value="${p.chapter}" ${invChapter()===p.chapter?'selected':''}>${esc(chName(p.chapter))} - $${p.price} a year</option>`).join('')}</select>
+    <p>${ex==='never'?'Your link does not expire.':'Your link works for '+ex+' days, then you get a fresh one.'}${S.cfg.club.invApprove?' The chapter president approves new members first.':''}${L.shared?` You've shared it ${L.shared===1?'once':L.shared+' times'}.`:''}</p></div>
+   ${hmHead('What your friend gets','<button type="button" class="linkbtn" data-inv="preview">See what they see</button>')}<div class="card hmperks">${perksHTML()}</div>`;
 }
 function invCopy(){const t=invLink(),done=()=>{S.invLog=S.invLog||{};S.invLog.shared=(S.invLog.shared||0)+1;save();toast('Invite link copied');refreshInvite()};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,()=>{fallbackCopy(t);done()});else{fallbackCopy(t);done()}}
@@ -3584,8 +3620,8 @@ syncTop();
 <script src="holeview.js?v=1"></script>
 <script src="scorecard/coursetags.js?v=1"></script>
 <script src="fun.js?v=1"></script>
-<script src="feed.js?v=6-api"></script>
-<script src="clubhouse.js?v=3-ev"></script>
+<script src="feed.js?v=7-api"></script>
+<script src="clubhouse.js?v=4-ev"></script>
 <script src="photos.js?v=6-api"></script>
 <script src="fantasy.js?v=3"></script>
 <script src="guestpass.js?v=club21"></script>
