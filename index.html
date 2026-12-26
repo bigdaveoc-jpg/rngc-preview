@@ -1804,6 +1804,8 @@ function evSay(e){
 const evCash=e=>(String(e.price||'').match(/\$[\d,]+/)||[''])[0];
 /* one row of icons with their names, evenly spread: up to 4 across, 5 as 3 and 2, 6 as 3 and 3 */
 const evBtns=(a,c='')=>{a=a.filter(Boolean);const n=a.length;return n?`<div class="evi ${c} ${n===5?'five':''}" style="--n:${n>4?(n>6?4:3):n}">${a.join('')}</div>`:''};
+/* leaders: the guided GPS walk (scorecard/coursetags.js) one tap from the card (David, Dec 25 2026). It opens anywhere; tagging needs them at the course */
+const evGps=e=>{try{const T=window.RNGCTAGS;return T&&T.open&&T.leader()&&T.okId(e.course)?`<button class="btn small ghost" data-tagcourse="${esc(e.course)}"><i class="ph-bold ph-map-pin"></i> Set up GPS</button>`:''}catch(x){return ''}};
 function evCard(e){
   const f=fmtDate(e.date),past=isPast(e.date),going=!!S.rsvp[e.id],w=evSay(e),id=esc(e.id),C=window.RNGCCHAPTER&&S.authMe?RNGCCHAPTER:null;
   const live=!past&&window.RNGCLIVE&&RNGCLIVE.isLive(e.id),today=e.date===ptToday(),card=!past&&SCORECARD_EVENTS.includes(e.id);
@@ -1829,7 +1831,7 @@ function evCard(e){
      main!=='pay'&&pay('ghost',cash?'Pay '+cash:zel?'Pay':'Register'),zel&&reg&&`<a class="btn small ghost" href="${safeUrl(e.url)}" ${ext}><i class="ph-bold ph-arrow-square-out"></i> Register</a>`,
      !day&&`<button class="btn small ghost ${going?'on':''}" data-rsvp="${id}" aria-pressed="${going}"><i class="ph-bold ph-${going?'check':'star'}"></i> Interested</button>`,
      day&&!start&&window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e)])
-    +evBtns([setup&&b('ghost',`data-evinfo="${id}"`,'gear-six','Event setup'),setup&&b('ghost',`data-evshare="${id}"`,'share-network','Share'),card&&typeof passBtn==='function'&&passBtn(e).replace('Guest pass QR','Guest pass'),
+    +evBtns([setup&&b('ghost',`data-evinfo="${id}"`,'gear-six','Event setup'),setup&&b('ghost',`data-evshare="${id}"`,'share-network','Share'),setup&&evGps(e),card&&typeof passBtn==='function'&&passBtn(e).replace('Guest pass QR','Guest pass'),
      !setup&&card&&C&&C.canEdit(e.chapter)&&l('ghost','setup','pencil-simple','Edit event'),!setup&&pic],'lead')}
    ${e.rules&&!past?`<details class="evrules"><summary>Event rules</summary><p class="meta">${esc(e.rules)}</p></details>`:''}
   </article>`;
