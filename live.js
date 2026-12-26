@@ -33,6 +33,10 @@ const L={ev:null,live:false,feed:[],talkOn:true,lines:[],admin:false,at:0};
 const isLive=id=>!!(L.live&&L.ev&&(!id||L.ev.id===id));
 
 const css=`.rl-banner:empty{display:none}
+.rl-az{display:block;background:none;border:0;padding:0;margin:0 -16px 12px;width:calc(100% + 32px);cursor:zoom-in}
+.rl-az img{display:block;width:100%;height:auto}
+@media(min-width:700px){.rl-az{width:100%;max-width:960px;margin:16px auto}.rl-az img{border-radius:20px}}
+@media(max-width:699px){.rl-n.az .rl-fly{display:block;margin:-12px -16px 0}.rl-n.az .rl-fly button{display:block;width:100%;border:0;padding:0;background:none}.rl-n.az .rl-fly img{display:block;width:100%;height:auto}.rl-n.az .rl-t{margin-top:10px}.rl-n.az::before{display:none}}
 .rl-dot,.rl-pill i,.rl-on i{width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block;animation:rlPulse 1.4s ease-in-out infinite}
 .rl-pill{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 10px;border-radius:4px;background:#C8161F;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em}
 @keyframes rlPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
@@ -115,8 +119,16 @@ const NUM={};
 function num(id){if(NUM[id]===undefined){NUM[id]='';call('/event/board',{ev:id}).then(j=>{const t=(j.field&&j.field.teams)||[],p=t.reduce((a,x)=>a+(x.players||[]).length,0);
   if(p){NUM[id]=`${t.length} group${t.length===1?'':'s'}, ${p} player${p===1?'':'s'}`;paint()}}).catch(()=>{delete NUM[id]})}return NUM[id]||''}
 /* the newer flyer made for Facebook, picked for this event's header (David, Dec 26 2026); every other event shows its own uploaded flyer */
-const NEWFLY={e202612260224:'assets/flyers/fall-of-the-titans-fire.webp'},ART={e202612260224:'assets/flyers/fall-of-the-titans-art.webp'};
-function bannerInner(){if(!isLive())return '';const e=L.ev,pr=prefs(),nm=parts(e.name),f=L.feed[0];
+const AZ='e20270102ae60';
+const NEWFLY={[AZ]:'assets/flyers/arizona-invasion-facebook.jpg',e202612260224:'assets/flyers/fall-of-the-titans-fire.webp'},ART={e202612260224:'assets/flyers/fall-of-the-titans-art.webp'};
+function upcomingCover(){
+  if(ROOT||typeof EVENTS==='undefined'||!Array.isArray(EVENTS))return '';
+  const event=EVENTS.find(e=>e.id===AZ);
+  if(!event||event.status||event.cancelled||event.date!=='2027-01-02'||pacific()>event.date)return '';
+  const src=NEWFLY[AZ];
+  return `<button type="button" class="rl-az" data-zoom="${src}" aria-label="Open the Arizona Invasion flyer"><img src="${src}" width="1920" height="1005" fetchpriority="high" alt="Arizona Invasion at We-Ko-Pa, Saturday, January 2"></button>`;
+}
+function bannerInner(){if(!isLive())return upcomingCover();const e=L.ev,pr=prefs(),nm=parts(e.name),f=L.feed[0];
   const sub=[nm.slice(1).map(calm).join(', '),parts(e.where).map(calm).join(', '),e.start].filter(Boolean).map(esc).join('<br>');
   /* the flyer as it is right now (it can change while the page is open); only an uploaded flyer counts, never the stand-in club photo */
   const now=typeof EVENTS!=='undefined'&&Array.isArray(EVENTS)&&EVENTS.find(x=>x.id===e.id)||e,fly=!ROOT&&NEWFLY[e.id]||now.flyer||'',out=!ROOT&&matchMedia('(min-width:700px)').matches&&typeof visitor==='function'&&visitor(),bg=fly?` style="background-image:url('${esc(fly)}')"`:'';
@@ -129,7 +141,7 @@ function bannerInner(){if(!isLive())return '';const e=L.ev,pr=prefs(),nm=parts(e
    :`<a class="rl-go" href="${evUrl('event')}"><i class="ph-bold ph-pencil-simple-line"></i> Keep score</a>
    <div class="rl-two"><a class="rl-r" href="${evUrl('board')}"><span class="rl-ic"><i class="ph-fill ph-ranking"></i></span><span><b>Leaderboard</b><small aria-live="polite">${f?`${esc(f.title)}. ${esc(f.body)}, ${ago(f.at)==='now'?'just now':ago(f.at)+' ago'}`:esc(num(e.id)||'Live scores from every group')}</small></span><i class="ph-bold ph-caret-right"></i></a>
    ${!ROOT&&typeof window.passLiveBox==='function'?window.passLiveBox(e.id):''}</div>`;
-  const pic=!ROOT&&ART[e.id]||'',sec=`<section class="rl-n${fly?' fly':''}${pic?' art':''}"${pic?` style="--art:url('${pic}')"`:''} aria-label="Live event">`;
+  const pic=!ROOT&&ART[e.id]||'',sec=`<section class="rl-n${!ROOT&&e.id===AZ?' az':''}${fly?' fly':''}${pic?' art':''}"${pic?` style="--art:url('${pic}')"`:''} aria-label="Live event">`;
   return fly?`${sec}<div class="rl-glow"${bg}></div><div class="rl-fly"><button type="button" data-zoom="${esc(fly)}" aria-label="Open the flyer for ${esc(nm[0]||e.name)}"><img loading="lazy" src="${esc(fly)}" alt="Flyer for ${esc(nm[0]||e.name)}"></button></div><div class="rl-in">${head}${act}</div></section>`
    :`${sec}${head}${act}</section>`}
 /* the banner's fingerprint, guest code aside (that row redraws itself): when it is the same as what's on screen, leave it, so the flyer never blinks */
