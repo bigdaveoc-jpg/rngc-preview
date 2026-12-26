@@ -1096,24 +1096,32 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 #v-events .toptabs .chip.chip{align-items:center}#v-events .toptabs .chip i{line-height:1;transform:none}
 #v-events .evtabs.evtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;padding-top:0;margin-bottom:12px}
 #v-events .evtabs .chip.chip{justify-content:center;align-items:center;min-height:48px;padding:0}#v-events .evtabs .chip i{line-height:1}
-.evc.evc{display:block;padding:14px}
-.evh{display:flex;gap:12px;align-items:stretch}
-.evc .evh .date{flex:none;width:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border-radius:8px;align-self:flex-start;height:72px}
-.evc .evh .date b{font-size:28px}.evc .evh .date span{font-size:13px;color:var(--silver)}
+.evc.evc{display:block;padding:16px 0;margin:0;background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.evgrid>.evc:first-child{border-top:0;padding-top:4px}
+.evh{display:flex;gap:14px;align-items:stretch}
+.evth,.evc .evh .date{flex:none;width:112px;height:140px;border-radius:8px;overflow:hidden;padding:0;position:relative;background:var(--panel);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.evth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.evc .evh .date{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.evc .evh .date b{font-size:44px;line-height:1}.evc .evh .date span{font-size:17px;color:var(--silver)}
 .evt{flex:1;min-width:0;align-self:center}
-.evc .evt h3{font-size:22px;overflow-wrap:anywhere}
-.evc .evt .where{margin:3px 0 0;font-size:15px;line-height:1.3;color:var(--silver-2)}
-.evwhen{margin:3px 0 0;font-size:15px;font-weight:700;color:var(--text)}
+.evwhen{margin:0 0 5px;font-size:16px;line-height:1.3;font-weight:700;color:var(--text)}
+.evc .evt h3{font-size:28px;line-height:1.05;overflow-wrap:anywhere;text-wrap:balance}
+.evc .evt .where{margin:6px 0 0;font-size:16px;line-height:1.35;color:var(--silver-2)}
 .evlive{display:inline-flex;align-items:center;gap:6px;color:#ff8a8f}.evlive i{width:9px;height:9px;border-radius:50%;background:#ff4c55}
-.evth{flex:none;width:58px;height:72px;border-radius:8px;overflow:hidden;padding:0;position:relative;background:var(--panel)}
-.evth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.evc .note{margin:12px 0 0;font-size:15px;line-height:1.45;color:#c3c9d2}
-.evrules summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.evrules .meta{white-space:pre-line}
-.evb{display:grid;font-size:15px;grid-template-columns:repeat(auto-fit,minmax(max(7.8em,34%),1fr));gap:8px;margin-top:12px}
-.evb .btn.btn{width:100%;min-width:0;min-height:48px;padding:0 8px;font-size:15px}
-.evb>:last-child:nth-child(odd):not(.wide){grid-column:1/-1}
-.evb .wide{grid-column:1/-1}.evb .wide~:last-child:nth-child(odd){grid-column:auto}.evb .wide~:last-child:nth-child(even){grid-column:1/-1}
-.evb.evlead{padding-top:12px;border-top:1px solid var(--line)}
+.evc .note{margin:14px 0 0;font-size:16px;line-height:1.5;color:#c3c9d2;text-wrap:pretty}
+.evrules summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}.evrules .meta{white-space:pre-line}
+/* one bright button, then flat icons with their names, evenly spread: no wall of boxes */
+.evmain.evmain{width:100%;margin-top:14px;min-height:54px;font-size:18px}
+.evi{display:grid;grid-template-columns:repeat(var(--n,4),1fr);margin-top:8px}
+.evi .btn.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:auto;min-width:0;min-height:66px;padding:6px 2px;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:8px;font-size:14px;font-weight:600;line-height:1.15;text-align:center;color:var(--text);white-space:normal}
+.evi .btn.btn i{font-size:25px;line-height:1;color:var(--silver)}
+.evi .btn.on i{color:#8fd6a3}
+.evi.five{grid-template-columns:repeat(6,1fr)}.evi.five>*{grid-column:span 2}.evi.five>:nth-child(n+4){grid-column:span 3}
+.evi.lead{margin-top:8px;border-radius:8px;background:rgba(255,255,255,.045)}
+.evc.evc.past{display:flex;align-items:center;gap:8px;padding:12px 0}.evc.past .evh{flex:1;min-width:0;gap:12px}.evc.past .evth{width:60px;height:75px;box-shadow:none}.evc.past .evt h3{font-size:22px}.evc.past .evi{flex:none;margin:0;grid-template-columns:repeat(var(--n),62px)}
+@media (max-width:999px){#v-events .toptabs,#v-games .toptabs{padding-top:0}#v-games.view,#v-events.view{padding-top:calc(60px + env(safe-area-inset-top))}#v-events .toptabs .chip.chip{min-height:46px;padding-bottom:8px;font-size:20px}#v-events .evtabs .chip.chip{min-height:46px}}
+@media (max-width:350px){.evth,.evc .evh .date{width:92px;height:116px}.evc .evt h3{font-size:24px}.evi .btn.btn{font-size:13px}}
+@media (min-width:1000px){.evgrid{gap:0 40px!important}.evmain.evmain{max-width:460px}}
 /* Home: two even buttons, and the invite code (Dec 25 2026) */
 .hero .acts.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.6em,1fr));max-width:420px}.hero .acts.two .btn{width:100%;padding:0 6px}
 .invqr{background:#fff;padding:16px;border-radius:10px;max-width:300px;margin:14px auto 16px}.invqr svg{display:block;width:100%;height:auto}
@@ -1793,8 +1801,8 @@ function evSay(e){
   const size=/blind draw/i.test(e.name+' '+e.note)?(e.cap?e.cap+' players max':''):String(e.spots||'').replace(/^Singles · /,'');
   return {title,time,text:[fmt,...rest,size].filter(Boolean).map(x=>x.replace(/[.\s]+$/,'')+'.').join(' ')}}
 const evCash=e=>(String(e.price||'').match(/\$[\d,]+/)||[''])[0];
-/* two buttons to a row, one bright one, and an odd last button takes the whole row */
-const evBtns=(a,c='')=>{a=a.filter(Boolean);return a.length?`<div class="evb ${c}">${a.join('')}</div>`:''};
+/* one row of icons with their names, evenly spread: up to 4 across, 5 as 3 and 2, 6 as 3 and 3 */
+const evBtns=(a,c='')=>{a=a.filter(Boolean);const n=a.length;return n?`<div class="evi ${c} ${n===5?'five':''}" style="--n:${n>4?(n>6?4:3):n}">${a.join('')}</div>`:''};
 function evCard(e){
   const f=fmtDate(e.date),past=isPast(e.date),going=!!S.rsvp[e.id],w=evSay(e),id=esc(e.id),C=window.RNGCCHAPTER&&S.authMe?RNGCCHAPTER:null;
   const live=!past&&window.RNGCLIVE&&RNGCLIVE.isLive(e.id),today=e.date===ptToday(),card=!past&&SCORECARD_EVENTS.includes(e.id);
@@ -1804,22 +1812,25 @@ function evCard(e){
   const b=(cls,at,ic,t)=>`<button class="btn small ${cls}" ${at}><i class="ph-bold ph-${ic}"></i> ${t}</button>`,l=(cls,h,ic,t)=>`<a class="btn small ${cls}" href="${esc(scUrl(e.id,h))}"><i class="ph-bold ph-${ic}"></i> ${t}</a>`;
   const score=card&&near&&!e.closed,day=today||live;
   const extra=[past?'':e.chapter&&e.chapter!=='National'?e.chapter+' chapter.':'',past||zel||reg?'':esc(e.price)].filter(Boolean).join(' ');
+  /* the one thing to do now is the bright button; the rest are the icons under it */
+  const pay=(c,t)=>zel?b(c,`data-zelle="${id}"`,'qr-code',t):reg?`<a class="btn small ${c}" href="${safeUrl(e.url)}" ${ext}><i class="ph-bold ph-arrow-square-out"></i> ${t}</a>`:'';
+  const main=start?'start':score&&day?'score':zel||reg?'pay':'',wide=h=>h.replace('btn small ','btn evmain ').replace('btn small"','btn evmain"');
+  const big=main==='start'?wide(b('',`data-evgo="${id}"`,'play','Start event')):main==='score'?wide(l('','event','pencil-simple-line','Keep score')):main==='pay'?wide(pay('',cash?'Pay '+cash:zel?'Pay with Zelle':'Register')):'';
+  const pic=C&&C.canPic&&C.canPic(e)&&b('ghost',`data-evpic="${id}"`,'image',e.flyer?'Change picture':'Add picture');
+  const when=`${f.dow}, ${f.m} ${f.d}`+(live?'<br><span class="evlive"><i></i>Live now</span>':e.closed&&!past?', final':w.time?'<br>'+esc(w.time):'');
   return `<article class="card ev evc ${past?'past':''}" id="ev-${id}">
-   <div class="evh"><div class="date"><span>${f.m}</span><b>${f.d}</b></div>
-    <div class="evt"><h3>${esc(w.title)}</h3><p class="where">${esc(calmPlace(e.where))}</p>${live||e.closed&&!past||w.time?`<p class="evwhen">${live?'<span class="evlive"><i></i>Live now</span>':e.closed?'Final':esc(w.time)}</p>`:''}</div>
-    ${e.flyer?`<button class="evth" data-zoom="${esc(e.flyer)}" aria-label="Open the flyer for ${esc(w.title)}"><img src="${esc(e.flyer)}" alt="" loading="lazy"></button>`:''}</div>
+   <div class="evh">${e.flyer?`<button class="evth" data-zoom="${esc(e.flyer)}" aria-label="Open the flyer for ${esc(w.title)}"><img src="${esc(e.flyer)}" alt="" loading="lazy"></button>`:past?'':`<div class="date" aria-hidden="true"><span>${f.m}</span><b>${f.d}</b></div>`}
+    <div class="evt"><p class="evwhen">${when}</p><h3>${esc(w.title)}</h3><p class="where">${esc(calmPlace(e.where))}</p></div></div>
    ${past?'':`<p class="note">${esc([w.text,extra].filter(Boolean).join(' '))}</p>`}
-   ${e.rules&&!past?`<details class="evrules"><summary>Event rules</summary><p class="meta">${esc(e.rules)}</p></details>`:''}
-   ${past?evBtns([window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e),window.RNGCPHOTOS&&RNGCPHOTOS.addBtn(e),C&&C.canPic&&C.canPic(e)&&b('ghost',`data-evpic="${id}"`,'image',e.flyer?'Change picture':'Add picture')])
-    :evBtns([start&&b('',`data-evgo="${id}"`,'play','Start event').replace('btn small','btn small wide'),
-     score&&l(start||!day?'ghost':'','event','pencil-simple-line','Keep score'),(score||card&&e.closed)&&l('ghost','board','ranking','Leaderboard'),window.RNGCHOLES&&RNGCHOLES.btn(e.course),
-     zel&&b(day?'ghost':'',`data-zelle="${id}"`,'qr-code',cash?'Pay '+cash:'Pay with Zelle'),
-     reg&&`<a class="btn small ${day||zel?'ghost':''}" href="${safeUrl(e.url)}" ${ext}><i class="ph-bold ph-arrow-square-out"></i> ${cash&&!zel?'Pay '+cash:'Register'}</a>`,
+   ${big}
+   ${past?evBtns([window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e),window.RNGCPHOTOS&&RNGCPHOTOS.addBtn(e).replace('Add photos','Add'),pic&&pic.replace(/(Change|Add) picture/,'Flyer')])
+    :evBtns([score&&main!=='score'&&l('ghost','event','pencil-simple-line','Keep score'),(score||card&&e.closed)&&l('ghost','board','ranking','Leaderboard'),window.RNGCHOLES&&RNGCHOLES.btn(e.course),
+     main!=='pay'&&pay('ghost',cash?'Pay '+cash:zel?'Pay':'Register'),zel&&reg&&`<a class="btn small ghost" href="${safeUrl(e.url)}" ${ext}><i class="ph-bold ph-arrow-square-out"></i> Register</a>`,
      !day&&`<button class="btn small ghost ${going?'on':''}" data-rsvp="${id}" aria-pressed="${going}"><i class="ph-bold ph-${going?'check':'star'}"></i> Interested</button>`,
-     day&&window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e)])
-    +evBtns([card&&typeof passBtn==='function'&&passBtn(e).replace('Guest pass QR','Guest pass'),setup&&b('ghost',`data-evinfo="${id}"`,'gear-six','Event setup'),setup&&b('ghost',`data-evshare="${id}"`,'share-network','Share'),
-     !setup&&card&&C&&C.canEdit(e.chapter)&&l('ghost','setup','pencil-simple','Edit event'),
-     !setup&&C&&C.canPic&&C.canPic(e)&&b('ghost',`data-evpic="${id}"`,'image',e.flyer?'Change picture':'Add picture')],'evlead')}
+     day&&!start&&window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e)])
+    +evBtns([setup&&b('ghost',`data-evinfo="${id}"`,'gear-six','Event setup'),setup&&b('ghost',`data-evshare="${id}"`,'share-network','Share'),card&&typeof passBtn==='function'&&passBtn(e).replace('Guest pass QR','Guest pass'),
+     !setup&&card&&C&&C.canEdit(e.chapter)&&l('ghost','setup','pencil-simple','Edit event'),!setup&&pic],'lead')}
+   ${e.rules&&!past?`<details class="evrules"><summary>Event rules</summary><p class="meta">${esc(e.rules)}</p></details>`:''}
   </article>`;
 }
 /* the page's tabs, evenly spread; leaders get New event on the same line */
