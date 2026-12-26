@@ -1812,7 +1812,7 @@ function evCard(e){
    ${e.rules&&!past?`<details class="evrules"><summary>Event rules</summary><p class="meta">${esc(e.rules)}</p></details>`:''}
    ${past?evBtns([window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e),window.RNGCPHOTOS&&RNGCPHOTOS.addBtn(e),C&&C.canPic&&C.canPic(e)&&b('ghost',`data-evpic="${id}"`,'image',e.flyer?'Change picture':'Add picture')])
     :evBtns([start&&b('',`data-evgo="${id}"`,'play','Start event').replace('btn small','btn small wide'),
-     score&&l(start||!day?'ghost':'','event','pencil-simple-line','Keep score'),(score||card&&e.closed)&&l('ghost','board','ranking','Leaderboard'),
+     score&&l(start||!day?'ghost':'','event','pencil-simple-line','Keep score'),(score||card&&e.closed)&&l('ghost','board','ranking','Leaderboard'),window.RNGCHOLES&&RNGCHOLES.btn(e.course),
      zel&&b(day?'ghost':'',`data-zelle="${id}"`,'qr-code',cash?'Pay '+cash:'Pay with Zelle'),
      reg&&`<a class="btn small ${day||zel?'ghost':''}" href="${safeUrl(e.url)}" ${ext}><i class="ph-bold ph-arrow-square-out"></i> ${cash&&!zel?'Pay '+cash:'Register'}</a>`,
      !day&&`<button class="btn small ghost ${going?'on':''}" data-rsvp="${id}" aria-pressed="${going}"><i class="ph-bold ph-${going?'check':'star'}"></i> Interested</button>`,
@@ -1825,7 +1825,7 @@ function evCard(e){
 /* the page's tabs, evenly spread; leaders get New event on the same line */
 const evTabs=()=>subChips('events').replace('chips subchips','chips subchips evtabs').replace(/<\/div>$/,(window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canLead()?'<button class="chip" data-evnew aria-label="New event"><i class="ph-bold ph-plus"></i> New</button>':'')+'</div>');
 function renderEvents(){
-  if(!S.eview||S.eview==='list')S.eview='up';
+  if(!S.eview||S.eview==='list')S.eview='up';if(window.RNGCHOLES)RNGCHOLES.warm();
   const pg=S.eview,v=$('#v-events');
   const list=EVENTS.filter(e=>!e.status&&(inChapter(e.chapter)||e.chapter==='National'));
   const up=list.filter(e=>!isPast(e.date)).sort((a,b)=>a.date<b.date?-1:1),past=list.filter(e=>isPast(e.date)).sort((a,b)=>a.date<b.date?1:-1);
@@ -1957,6 +1957,7 @@ function coursePage(){const i=cInfo();
      ${window.RGCE?RGCE.btn(S.selLib||i.lib):''}</div>`+
    (i.addr||i.phone?`<p class="sub" style="margin-top:8px">${esc([i.addr,i.phone].filter(Boolean).join(' · '))}</p>`:'')+
    (i.found?'':cEvHtml(cEvs(i.trip?i.trip.id:i.id),i.note,i.trip?null:i.id))+
+   (window.RNGCHOLES&&c&&c.maps?RNGCHOLES.grid(S.selLib||i.lib):'')+   /* every hole's map, no round needed (holeview.js) */
    (c?tbl("Men's tees",men)+tbl("Women's tees",wom):`<p class="note" style="margin-top:14px"><i class="ph-bold ph-info"></i><span>No scorecard on file yet. Start a round in Golf and add the card there.</span></p>`)+
    (c?`<p class="findsrc">${CSRC}</p>`:'')+(window.RGCE?RGCE.stamp(S.selLib||i.lib):'')}
 function cEvHtml(ev,note,id){const up=ev.filter(e=>!isPast(e.date)).sort((a,b)=>a.date<b.date?-1:1);
@@ -3562,6 +3563,7 @@ syncTop();
 <script src="pay.js?v=10"></script>
 <script src="chapter.js?v=18-api"></script>
 <script src="courseedit.js?v=2-api"></script>
+<script src="holeview.js?v=1"></script>
 <script src="fun.js?v=1"></script>
 <script src="feed.js?v=6-api"></script>
 <script src="clubhouse.js?v=3-ev"></script>
@@ -3573,7 +3575,7 @@ syncTop();
 <script>
 /* quiet updates (autoupdate.js): never while a sheet, the sign-in or the golf screen is busy; after the reload the person
    lands back on the same page, golf hole included, at the same spot */
-window.rngcSafe=function(){if(document.querySelector('#sheet.on,#rlSheet:not([hidden]),.signin:not([hidden]),#chat.on'))return false;
+window.rngcSafe=function(){if(document.querySelector('#sheet.on,#hvBox:not([hidden]),#rlSheet:not([hidden]),.signin:not([hidden]),#chat.on'))return false;
   try{const w=document.getElementById('golfFrame').contentWindow;if(S.tab==='golf'&&w&&w.rngcSafe&&!w.rngcSafe())return false}catch(e){}return true};
 window.rngcBeforeReload=function(){let fh='';try{fh=S.tab==='golf'?document.getElementById('golfFrame').contentWindow.location.hash:''}catch(e){}
   const v=document.getElementById('v-'+S.tab);
