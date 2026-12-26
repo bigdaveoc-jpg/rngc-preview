@@ -1156,12 +1156,13 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 .hmshow{display:grid;grid-template-columns:44% minmax(0,1fr);overflow:hidden;padding:0;color:var(--text);text-decoration:none}.hmshow img{width:100%;height:100%;min-height:180px;object-fit:cover;background:#000}.hmshow>span{display:grid;align-content:center;justify-items:start;gap:4px;padding:16px}
 .hmshow b{font-family:var(--display);font-size:22px;line-height:1.05;text-transform:uppercase}.hmshow small{color:var(--muted);font-size:14px}.hmshow em{margin-top:4px;font:800 26px/1 var(--display)}.hmshow u{display:grid;place-items:center;min-height:44px;margin-top:8px;padding:0 22px;border-radius:10px;background:var(--silver);color:var(--on-silver);font-weight:700;text-decoration:none}
 .plan3{cursor:pointer}.plan3 .av{position:relative;color:transparent}.plan3 input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.plan3:has(input:checked){border-color:var(--silver-2)}.plan3:has(input:checked) .av{background:var(--silver);border-color:var(--silver);color:var(--on-silver)}.plan3:has(input:focus-visible){outline:2px solid var(--silver);outline-offset:2px}
-.hmvid{grid-template-columns:1fr 1fr;gap:10px}
+.hmvid,#v-home .photogrid{grid-template-columns:1fr 1fr;gap:10px}
 .hmfol{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.hmfol a{display:grid;justify-items:center;gap:6px;color:var(--muted);font-size:14px;text-decoration:none}.hmfol .av i{font-size:22px}
 #v-home .cinfo{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-top:12px}#v-home .cinfo a{padding:12px 2px}.hmcopy{margin:4px 0 0;color:var(--muted);font-size:13px;text-align:center}
 @media (max-width:350px){.hm.half{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:10px}.hm.half .av{width:38px;height:38px}.hm.half b{font-size:19px}.hmtabs.hmtabs .chip.chip i{display:none}}
-@media (min-width:700px){.hmtwo{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.hmlist{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}.hmvid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.hmshow{max-width:620px}}
+@media (min-width:700px){.hmtwo{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.hmlist{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}.hmvid,#v-home .photogrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.hmshow{max-width:620px}}
 @media (min-width:1000px){.hmback{display:none}.hmtabs{display:none!important}}
+@media (max-width:350px){.brandtxt b{font-size:15px}.chsel{max-width:112px;padding:0 20px 0 8px;font-size:15px}}   /* smallest phones: the club name and the chapter picker no longer overlap */
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
 <noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}</style></noscript>
@@ -3608,7 +3609,7 @@ syncTop();
 <script src="menus.js?v=9"></script>
 <script src="chat.js?v=2"></script>
 <script src="tailgate.js?v=1"></script>
-<script src="live.js?v=11"></script>
+<script src="live.js?v=12"></script>
 <script src="scorecard/upload.js?v=3"></script>
 <script src="evsetup.js?v=7"></script>
 <script src="pay.js?v=10"></script>
@@ -3619,9 +3620,9 @@ syncTop();
 <script src="fun.js?v=1"></script>
 <script src="feed.js?v=6-api"></script>
 <script src="clubhouse.js?v=3-ev"></script>
-<script src="photos.js?v=5-api"></script>
+<script src="photos.js?v=6-api"></script>
 <script src="fantasy.js?v=3"></script>
-<script src="guestpass.js?v=club20"></script>
+<script src="guestpass.js?v=club21"></script>
 <script src="bright.js?v=5"></script>
 <script src="shop.js?v=club4"></script>
 <script>
