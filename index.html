@@ -1681,7 +1681,7 @@ function joinHTML(){
      <p class="help">You type your card on our card company's secure page; we never see it. ${me?'':'Your chapter president hears the minute you join.'}</p>
      <button type="button" class="jask" id="joinAsk">Questions first? Send ${esc(leadFirst(ch))} a note instead</button>
     </div></form>
-   <div class="hmlist hmgap">${hmRow('flag-pennant','No chapter near you?','Start one in your area','id="startCh" type="button"')}</div>`;
+   <div class="hmlist hmgap">${hmRow('flag-banner','No chapter near you?','Start one in your area','id="startCh" type="button"')}</div>`;
 }
 /* start your own chapter (David, Dec 4 2026): a request to Ross and the admins, no payment */
 function startHTML(){
@@ -1770,7 +1770,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#joinAgain')){S.joinS
 /* club leaders: tap for bio and contact */
 function leadersHTML(){
   return pageHead('Club leaders')+`<div class="hmlist rise">${Object.values(LEAD_X).map(L=>hmRow(`<img src="${L.img}" alt="" loading="lazy">`,esc(L.name),`${esc(L.role)}<br>${esc(L.chapters)}`,`data-leader="${L.id}"`,{c:'big'})).join('')}</div>
-   <div class="hmlist hmgap">${hmRow('flag-pennant','No chapter near you?','Start one in your area','data-sub="home|join" id="startCh2"')}</div>`;
+   <div class="hmlist hmgap">${hmRow('flag-banner','No chapter near you?','Start one in your area','data-sub="home|join" id="startCh2"')}</div>`;
 }
 function openLeader(id){
   const L=LEAD_X[id];if(!L)return;

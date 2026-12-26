@@ -26,7 +26,7 @@ const of=ev=>ITEMS.filter(p=>p.ev===ev);
 const addable=()=>[{id:'',name:'Club album'}].concat(evs().filter(started).sort((a,b)=>a.date<b.date?1:-1).map(e=>({id:e.id,name:e.name+' · '+evDay(e.date)})));
 
 function rerender(){try{if(typeof S==='undefined')return;if(typeof renderHome==='function'&&S.hpage==='photos')renderHome();if(typeof renderEvents==='function')renderEvents()}catch(e){}}
-function load(){LAST=Date.now();return call('/photos').then(j=>{ITEMS=j.items||[];LOADED=true;rerender()}).catch(()=>{})}
+function load(){LAST=Date.now();return call('/photos').then(j=>{ITEMS=j.items||[];LOADED=true;rerender()}).catch(()=>{if(!LOADED){LOADED=true;rerender()}})}
 
 const tile=p=>`<button class="zoomtile" data-ph="${esc(p.id)}" aria-label="Open photo${p.cap?': '+esc(p.cap):''}"><img src="${thumb(p.id)}" alt="${esc(p.cap||'Club photo')}" loading="lazy"></button>`;
 const addBtn=ev=>tok()?`<button class="btn" data-phadd="${esc(ev||'')}"><i class="ph-bold ph-camera-plus"></i> Add photos</button>`
