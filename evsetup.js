@@ -99,7 +99,8 @@ const PANE={
  teams(){const t=teamsOf(),b=benchOf();
   if(ST.upl)return uploadPreview();
   const all1=t.every(g=>g.start===1),going=Object.values(ST.cards||{}).some(c=>c&&c.scores&&Object.keys(c.scores).length);
-  return `<div class="es-pb es-tm"><div class="es-sum"><b id="esCount">${countLine()}</b><button type="button" class="es-sm" data-espaste>Paste a list</button></div>
+  return `<div class="es-pb es-tm"><div class="es-sum"><b id="esCount">${countLine()}</b>${canDraw()?'':'<button type="button" class="es-sm" data-espaste>Paste a list</button>'}</div>
+   ${canDraw()?`<div class="es-g2 es-two"><button type="button" class="es-sm" data-esdraw>Draw teams</button><button type="button" class="es-sm" data-espaste>Paste a list</button></div><div id="esDrawQ" class="es-dq" hidden></div>`:''}
    <div id="esPasteBox" hidden>${dropZone()}</div>
    ${t.length?'':'<p class="meta" id="esTip" style="margin:6px 0 0">Type a name, tap return, type the next one.</p>'}
    ${t.length>1&&!going?`<div class="es-g2" role="group" aria-label="Where the groups start"><button type="button" class="es-sm" data-eswhere="one" aria-pressed="${all1}">All start on hole 1</button><button type="button" class="es-sm" data-eswhere="shotgun" aria-pressed="${!all1}">Shotgun start</button></div>`:''}
@@ -140,6 +141,16 @@ const ALLOW={scramble:100,bestball:85,best2:85,shamble:85,stroke:95,stableford:9
 const size=()=>{const e=evOf(ST.id);return e&&+e.team>=2?Math.min(6,+e.team):4};
 const openSpot=()=>teamsOf().some(g=>g.players.length<size());
 const countLine=()=>teamsOf().length?many(teamsOf().length,'group')+' · '+many(np(),'player'):'Add the players';
+/* Draw teams, a blind draw: everyone on the list, mixed into even groups. The groups keep their holes. Gone once a group has a score */
+const pool=()=>teamsOf().flatMap(g=>g.players).concat(benchOf());
+const scored=()=>Object.values(ST.cards||{}).some(c=>c&&c.scores&&Object.keys(c.scores).length);
+const canDraw=()=>!ST.closed&&!scored()&&pool().length>size();
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function drawTeams(even){const was={teams:JSON.stringify(teamsOf()),bench:JSON.stringify(benchOf())},all=mix(pool().slice()),G=Math.ceil(all.length/size());
+  if(even)all.sort((a,b)=>(a.hcp==null?99:a.hcp)-(b.hcp==null?99:b.hcp));   /* best player of each group first, then back the other way, so the groups come out close */
+  const t=teamsOf();t.forEach(g=>{g.players=[]});while(t.length>G)t.pop();while(t.length<G)if(!makeGroup(nextStart()))return;
+  all.forEach((p,i)=>{const r=Math.floor(i/G),k=i%G;t[even&&r%2?G-1-k:k].players.push(p)});F().bench=[];ST.mv=null;
+  const saved=saveField();ST.undo=Object.assign(was,{n:'Teams drawn',to:''});draw();saved.catch(()=>{})}
 /* handicaps: 12, 8.4, or +2 for a plus player (kept as -2) */
 const readH=v=>{const s=String(v==null?'':v).trim().replace(',','.');if(!/^[+-]?\d{1,2}(\.\d)?$/.test(s))return null;const n=s[0]==='+'?-parseFloat(s.slice(1)):parseFloat(s);return n>=-10&&n<=54?n||0:null};
 const showH=h=>h==null?'':h<0?'+'+(-h):String(h);
@@ -275,6 +286,11 @@ document.addEventListener('click',ev=>{const box=document.getElementById('es');i
   if(b=q('[data-esp]')){const [a,j0]=b.dataset.esp.split(':'),g=a==='b'?'b':+a,j=+j0,mv=ST.mv;ST.mv=mv&&mv.g===g&&mv.j===j?null:{g,j};draw();return}
   if(b=q('[data-esto]')){move(ST.mv.g,ST.mv.j,b.dataset.esto);return}
   if(q('[data-esdel]')){const was={teams:JSON.stringify(teamsOf()),bench:JSON.stringify(benchOf())},p=take(ST.mv.g,ST.mv.j);ST.mv=null;const sv=saveField();ST.undo=Object.assign(was,{n:p.name,to:'is out of the event'});draw();sv.catch(()=>{});return}
+  if(q('[data-esdraw]')){const all=pool(),h=all.filter(p=>p.hcp!=null).length>all.length/2,z=document.getElementById('esDrawQ');
+    if(!h&&!teamsOf().length){drawTeams();return}
+    z.hidden=false;z.innerHTML=`<p><b>Mix all ${all.length} players into ${many(Math.ceil(all.length/size()),'group')}?</b></p><div class="two"><button type="button" class="btn sq" data-esdraw2="">${h?'Random':'Mix them'}</button>${h?'<button type="button" class="btn sq" data-esdraw2="1">Even by handicap</button>':'<button type="button" class="btn ghost sq" data-esdrawx>Not now</button>'}</div>`;return}
+  if(b=q('[data-esdraw2]')){drawTeams(!!b.dataset.esdraw2);return}
+  if(q('[data-esdrawx]')){document.getElementById('esDrawQ').hidden=true;return}
   if(b=q('[data-esint]')){goingAdd([b.dataset.esint]);return}
   if(q('[data-esintall]')){goingAdd(goingLeft());return}
   if(q('[data-esintmore]')){ST.goAll=1;goingDraw();return}
