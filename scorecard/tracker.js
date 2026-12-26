@@ -212,7 +212,7 @@ function trWinner(r){const full=r.players.filter(p=>p.holes===18);if(full.length
 function trStandings(g,rs){const m={};
   for(const r of rs){const w=trWinner(r);
     for(const p of r.players){const x=m[p.id]||(m[p.id]={id:p.id,name:p.name,n:0,w:0,nets:[],pts:[],money:0});x.n++;if(p.holes===18)x.nets.push(p.net-p.par);if(p.holes===18&&p.pts!=null&&r.format==='stableford')x.pts.push(p.pts);if(w&&w.id===p.id)x.w++;if((r.cur||'usd')!=='rb')x.money+=(r.money||{})[p.id]||0}}   /* Raider Bucks rounds live in the wallet, not the cash table */
-  return Object.values(m).sort((a,b)=>b.w-a.w||b.money-a.money||(trAvg(a.nets)??99)-(trAvg(b.nets)??99))}
+  return Object.values(m).sort((a,b)=>b.w-a.w||(BETS_ON?b.money-a.money:0)||(trAvg(a.nets)??99)-(trAvg(b.nets)??99))}
 function trSkins(ids,scores,amt){const led={};let carry=1;
   for(let h=1;h<=18;h++){const v=ids.map(id=>({id,v:scores[id][h]})).sort((a,b)=>a.v-b.v);
     if(v[0].v<v[1].v){for(const id of ids)led[id]=(led[id]||0)+(id===v[0].id?amt*carry*(ids.length-1):-amt*carry);carry=1}else carry++}
@@ -380,7 +380,7 @@ function trTip(my,full){const S_=k=>trSum(my.map(x=>x.p[k]||0)),pn=S_('pn'),pt=S
 
 /* one round as a row: course, date, who, tees, then score, to par, points and money */
 /* one round in the club's look: score in the disc, course, when and who (golf home and the play log) */
-const gmRow=(r,p)=>{const who=r.kind==='event'?esc(r.team||'Club event'):r.players.filter(x=>x.id!=='me').map(x=>esc(first(x.name))).join(', ')||'Solo',pts=p&&p.pts!=null&&r.format==='stableford',m=(r.money||{}).me;
+const gmRow=(r,p)=>{const who=r.kind==='event'?esc(r.team||'Club event'):r.players.filter(x=>x.id!=='me').map(x=>esc(first(x.name))).join(', ')||'Solo',pts=p&&p.pts!=null&&r.format==='stableford',m=BETS_ON?(r.money||{}).me:0;
     return`<button class="card gm" data-round="${r.id}"><span class="gmav gmsc">${p?(pts?p.pts:p.gross):esc(String(r.pos||'-'))}</span><span><b>${esc(r.kind==='event'?r.name:r.cname)}</b><small>${trDay(r.date)} · ${who}</small><small class="${p&&!pts?cls(p.gross-p.par):''}">${p?(pts?'points, '+p.gross+' strokes':(x=>x==='E'?'Even par':x+' to par')(toPar(p.gross-p.par))+(p.holes<18?', '+p.holes+' holes':'')):esc(r.result||'Club event')}${m?', '+(m>0?'won ':'lost ')+money(Math.abs(m)):''}</small></span><i class="ph-bold ph-caret-right"></i></button>`};
 /* a plain row: icon disc (or a word or number), name, small line, what sits on the right */
 const gmDisc=i=>/^ph-/.test(i)?`<span class="gmav"><i class="ph-bold ${i}"></i></span>`:`<span class="gmav gmsc">${i}</span>`;
@@ -490,10 +490,10 @@ function trGroup(id){const g=G.groups.find(x=>x.id===id);if(!g){location.hash='#
   $('#app').innerHTML=trBar(g.name,g.members.length+' players · '+rs.length+' round'+(rs.length===1?'':'s'),trBack('#/groups'))+`
    <a class="btn block" style="margin-top:12px" href="#/new/${g.id}"><i class="ph-bold ph-flag"></i> Start a round with this group</a>
    <div class="lbl">Season table</div>
-   ${tbl.length?`<section class="card" style="padding:4px 12px"><table class="stbl"><thead><tr><th>Player</th><th>Rounds</th><th>Wins</th><th>${STB?'Avg pts':'Avg net'}</th><th>Money</th></tr></thead><tbody>
-     ${tbl.map(x=>`<tr><td>${esc(first(nm(x.id)))}</td><td>${x.n}</td><td>${x.w}</td><td>${STB?(x.pts.length?trOne(trAvg(x.pts)):'-'):x.nets.length?toPar(Math.round(trAvg(x.nets)*10)/10):'-'}</td><td class="${x.money>0?'under':x.money<0?'over':''}">${x.money>0?'+':''}${money(x.money)}</td></tr>`).join('')}</tbody></table></section>
-     <details class="whyd"><summary><i class="ph-bold ph-caret-right"></i> How wins and money work</summary><p class="note"><i class="ph-bold ph-info"></i><span>${STB?'Avg pts is your average Stableford points. ':''}A win is the low net score of the round, or the most points in a Stableford round, ties count for nobody. Money adds up the side bets from each round below, tap a round to see its bets.</span></p></details>
-     <button class="btn ghost block" id="shareT" style="margin-top:8px"><i class="ph-bold ph-share-fat"></i> Send the season money to the group</button>`
+   ${tbl.length?`<section class="card" style="padding:4px 12px"><table class="stbl"><thead><tr><th>Player</th><th>Rounds</th><th>Wins</th><th>${STB?'Avg pts':'Avg net'}</th>${BETS_ON?'<th>Money</th>':''}</tr></thead><tbody>
+     ${tbl.map(x=>`<tr><td>${esc(first(nm(x.id)))}</td><td>${x.n}</td><td>${x.w}</td><td>${STB?(x.pts.length?trOne(trAvg(x.pts)):'-'):x.nets.length?toPar(Math.round(trAvg(x.nets)*10)/10):'-'}</td>${BETS_ON?`<td class="${x.money>0?'under':x.money<0?'over':''}">${x.money>0?'+':''}${money(x.money)}</td>`:''}</tr>`).join('')}</tbody></table></section>
+     <details class="whyd"><summary><i class="ph-bold ph-caret-right"></i> How wins ${BETS_ON?'and money ':''}work</summary><p class="note"><i class="ph-bold ph-info"></i><span>${STB?'Avg pts is your average Stableford points. ':''}A win is the low net score of the round, or the most points in a Stableford round, ties count for nobody.${BETS_ON?' Money adds up the side bets from each round below, tap a round to see its bets.':''}</span></p></details>
+     ${BETS_ON?'<button class="btn ghost block" id="shareT" style="margin-top:8px"><i class="ph-bold ph-share-fat"></i> Send the season money to the group</button>':''}`
     :'<section class="card tcard"><div class="trow"><span class="muted">No rounds yet. Start one and the table fills in.</span></div></section>'}
    <details class="whyd" id="gMem"${(G.pref||{}).gmem?' open':''} style="margin-top:14px"><summary><i class="ph-bold ph-caret-right"></i> Members · ${g.members.length}${mgr?' · add, remove, handicaps':''}</summary>
    <section class="card tcard">${g.members.map(m=>`<div class="trow"><div><b>${esc(m.name)}${m.id===g.manager?' <span class="tag rngc">Manager</span>':''}${m.id==='me'?' <span class="tag">You</span>':''}</b>
@@ -502,8 +502,8 @@ function trGroup(id){const g=G.groups.find(x=>x.id===id);if(!g){location.hash='#
     ${mgr?`<button class="btn ghost block" style="margin:10px 0" id="addM"><i class="ph-bold ph-user-plus"></i> Add a member</button>`:''}</section>
    <p class="note"><i class="ph-bold ph-lock-simple"></i><span>${mgr?'You manage this group, so you can add and remove people and fix anyone\'s handicap.':esc(first(man.name))+' manages this group. You can fix your own handicap.'}</span></p></details>
    <div class="lbl">Rounds</div>
-   <section class="card tcard${rs.length>3?' clip3':''}" id="gRounds">${rs.length?rs.map(r=>{const w=trWinner(r);return `<button class="rrow" data-round="${r.id}"><div><b>${trDay(r.date)} · ${esc(r.cname)}</b><span>${r.players.map(p=>esc(first(nm(p.id)))+' '+p.gross).join(' · ')}</span>${r.money&&Object.keys(r.money).length?`<span style="display:block">${r.bets&&r.bets.length?esc(r.bets.join(' + '))+': ':'Bets: '}${r.players.map(p=>{const v=r.money[p.id]||0;return esc(first(nm(p.id)))+' '+(v>0?'+':'')+money(v)}).join(' · ')}</span>`:''}</div><div class="sc" style="font-size:20px">${w?esc(first(nm(w.id))):'-'}<small>${w?(r.format==='stableford'&&w.pts!=null?'most points':'low net'):'net tie'}</small></div></button>`}).join('')
-     :'<div class="trow"><span class="muted">None yet</span></div>'}${rs.some(r=>r.money&&Object.keys(r.money).length)?`<div class="trow"><span><b>These ${rs.length} rounds add up to</b><br><span class="muted">${tbl.map(x=>esc(first(nm(x.id)))+' '+(x.money>0?'+':'')+money(x.money)).join(' · ')}, same as the season table. Wins count low net only; money comes from the bets, so a player can win money without a win.</span></span></div>`:''}</section>
+   <section class="card tcard${rs.length>3?' clip3':''}" id="gRounds">${rs.length?rs.map(r=>{const w=trWinner(r);return `<button class="rrow" data-round="${r.id}"><div><b>${trDay(r.date)} · ${esc(r.cname)}</b><span>${r.players.map(p=>esc(first(nm(p.id)))+' '+p.gross).join(' · ')}</span>${BETS_ON&&r.money&&Object.keys(r.money).length?`<span style="display:block">${r.bets&&r.bets.length?esc(r.bets.join(' + '))+': ':'Bets: '}${r.players.map(p=>{const v=r.money[p.id]||0;return esc(first(nm(p.id)))+' '+(v>0?'+':'')+money(v)}).join(' · ')}</span>`:''}</div><div class="sc" style="font-size:20px">${w?esc(first(nm(w.id))):'-'}<small>${w?(r.format==='stableford'&&w.pts!=null?'most points':'low net'):'net tie'}</small></div></button>`}).join('')
+     :'<div class="trow"><span class="muted">None yet</span></div>'}${BETS_ON&&rs.some(r=>r.money&&Object.keys(r.money).length)?`<div class="trow"><span><b>These ${rs.length} rounds add up to</b><br><span class="muted">${tbl.map(x=>esc(first(nm(x.id)))+' '+(x.money>0?'+':'')+money(x.money)).join(' · ')}, same as the season table. Wins count low net only; money comes from the bets, so a player can win money without a win.</span></span></div>`:''}</section>
    ${rs.length>3?`<button class="btn ghost block" id="allR" style="margin-top:8px">Show all ${rs.length} rounds</button>`:''}
    ${mgr?`<button class="linkbtn" id="delG" style="margin:16px 0 28px">Delete this group</button>`:'<div style="height:28px"></div>'}`;
   const shT=$('#shareT');if(shT)shT.onclick=()=>trShare(shT,`${g.name} season money, ${rs.length} round${rs.length===1?'':'s'}\n${tbl.map(x=>first(nm(x.id))+'  '+(x.money>0?'+':'')+money(x.money)+'  ('+x.w+' win'+(x.w===1?'':'s')+')').join('\n')}\n\nFrom the RNGC golf app. A tally only.`);
@@ -579,7 +579,7 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
   const pw=!!(G.pref||{}).w,tees=c.tees.map(x=>({...x,w:trIsW(c,x)})),tg=[["Men's tees",tees.filter(t=>!t.w)],["Women's tees",tees.filter(t=>t.w)]].filter(x=>x[1].length);
   if(pw)tg.reverse();const selW=(tees.find(t=>t.id===NR.tee)||{}).w,noW=pw&&!tees.some(t=>t.w);
   const teeBtns=ts=>`<div class="teel">${ts.map(x=>{const yd=trSum(x.y||[]);return `<button data-tee="${x.id}" data-w="${x.w?1:0}" aria-pressed="${x.id===NR.tee}"><b>${esc(x.name.replace(/ · W$/,''))}</b><span>${yd?yd.toLocaleString()+' yds':'Yards not set'}</span></button>`}).join('')}</div>`;
-  const canNassau=count===2||count===4;if(!canNassau&&NR.game.startsWith('na'))NR.game='none';if(count<2)NR.game='none';
+  const canNassau=count===2||count===4;if(!canNassau&&NR.game.startsWith('na'))NR.game='none';if(count<2||!BETS_ON)NR.game='none';
   const crewM=!g&&NR.crew,saved=G.groups.filter(x=>!x.demo);
   $('#app').className='wrap gmpg';
   $('#app').innerHTML=trBar(g?g.name:crewM?'Group round':'Solo round',g?'Group round':crewM?'You + up to 3 players':'Just you',trBack(g?'#/group/'+g.id:'#/me'))+`
@@ -604,8 +604,8 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
    <div class="lbl">Handicaps ${hlp('net')}</div>
    <div class="seg" role="group" aria-label="Handicaps"><button data-h="0" aria-pressed="${!NR.hcp}">Gross, no strokes</button><button data-h="1" aria-pressed="${NR.hcp}">Net, with strokes</button></div>
    <p class="muted" style="font-size:14px;margin-top:6px">${NR.hcp?'Net: your handicap strokes come off, so players of any level have a fair shot.':'Gross: just the strokes you took, no handicap.'}</p>
-   ${count===1?`<p class="muted" style="font-size:14px;margin:8px 0 0">Playing with a buddy? Tap Add a player above for skins or a Nassau.</p></details>`:''}
-   ${count>1?`<div class="lbl">Side game ${hlp('skins')}</div>
+   ${count===1?`<p class="muted" style="font-size:14px;margin:8px 0 0">Playing with a buddy? Tap Add a player above${BETS_ON?' for skins or a Nassau':' and one phone keeps score for everyone'}.</p></details>`:''}
+   ${BETS_ON&&count>1?`<div class="lbl">Side game ${hlp('skins')}</div>
    <div class="chips2">${Object.entries(GAMES).filter(([k])=>canNassau||!k.startsWith('na')).map(([k,[l]])=>`<button class="chip2" data-game="${k}" aria-pressed="${NR.game===k}">${l}</button>`).join('')}</div>
    ${NR.game.startsWith('na')?`<p class="note"><i class="ph-bold ph-info"></i><span>${count===4?(()=>{const nm=[...NR.who.map(id=>{const p=pool.find(x=>x.id===id);return p?first(p.name):'?'}),...NR.guests.map(p=>first(p.name))];return esc(nm[0]+' & '+nm[2]+' vs '+nm[1]+' & '+nm[3])+', better ball. '})():''}Front 9, back 9 and overall, ${NR.hcp?'net':'gross'}. Change sides from the coin button on the first tee.</span></p>`:''}
    <p class="note"><i class="ph-bold ph-coins"></i><span>The app keeps the money as you score. More bets from the coin button on any hole.</span></p>`:''}
@@ -648,7 +648,7 @@ function trCreate(g){const pool=g?g.members:[],me={id:'me',name:G.me.name,hcp:G.
   G.live[id]={id,kind:g?'group':'solo',group:g?g.id:null,name:g?g.name:(ps.length>1?'Group round':'Solo round'),date:now,dateTxt:trDay(now),course:NR.course,
     cfg:{format:NR.format,tee:NR.tee,hcp:NR.hcp,allow:FORMATS[NR.format].allow,ctp:[],ld:0,skins:'off',buyin:0,sg:ps.length===1?NR.sg||'course':null},players:ps,
     bench:g?g.members.filter(p=>p.id!=='me'&&!NR.who.includes(p.id)).map(p=>({id:p.id,name:p.name,hcp:p.hcp,club:''})):[]};
-  trRecent(NR.course);(G.lastTee||(G.lastTee={}))[NR.course]=NR.tee;if(g){g.format=NR.format;g.game=NR.game}
+  trRecent(NR.course);(G.lastTee||(G.lastTee={}))[NR.course]=NR.tee;if(g){g.format=NR.format;if(BETS_ON)g.game=NR.game}
   const gm=GAMES[NR.game]&&GAMES[NR.game][1];
   if(gm&&ps.length>1){const b={...gm,net:NR.hcp};if(b.type==='skins')b.carry=true;
     if(b.type==='nassau'){const ids=ps.map(p=>p.id);b.a=ids.length===4?[ids[0],ids[2]]:[ids[0]];b.b=ids.length===4?[ids[1],ids[3]]:[ids[1]]}
@@ -947,14 +947,14 @@ function holeYardsWire(n){trGpsStop();{const tl=$('#tagHole');if(tl)tl.onclick=(
     if(g.center>(TEE().y[n-1]||m.yd)+20){src.textContent=`Yards from the tee · GPS shows you're not on this hole yet`;return}
     $('#yF').textContent=g.front;$('#yC').textContent=g.center;{const l=$('#yC').nextElementSibling;if(l)l.textContent=m.tagHole?'Flag, '+RNGCTAGS.day(m.tagHole):'Center'}$('#yB').textContent=g.back;{const tp=$('#yTip');if(tp&&window.RNGCBAG)tp.innerHTML=RNGCBAG.tipHTML(g.center)}{const ty=TEE().y[n-1]||m.yd,dn=ty-g.center;if(dn>25)src.innerHTML=`<b class="ylive"><i class="ph-fill ph-map-pin"></i> From where you stand</b> · the hole is ${ty} from the tee`;else src.textContent=`Yards from the tee box · ${ty} tee to green`}},
    e=>{const src=$('#ySrc');if(src)src.textContent=e.code===1?'Location is off for this page, showing yards from the tee':'No GPS yet, showing yards from the tee';if(e.code===1){G.gps=false;gsave()}},{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
-function betLine(){if(!CASUAL)return'';const bs=myBets();if(!bs.length)return'';const list=field(),led={};
+function betLine(){if(!BETS_ON||!CASUAL)return'';const bs=myBets();if(!bs.length)return'';const list=field(),led={};
   for(const b of bs){const r=settleBet(b,list);for(const[k,v]of Object.entries(r.led))led[k]=(led[k]||0)+v}
   const P=PEOPLE(),me=led.me||0,top=Object.entries(led).filter(([k])=>k!=='me').sort((a,b)=>b[1]-a[1])[0];
   const nl=bs.filter(b=>b.type==='nassau'||b.type==='skins').map(b=>settleBet(b,list).line).filter(Boolean).join(' · ');
   return `<a class="card betl" href="#/bets"><i class="ph-bold ph-coins"></i><span>Bets: you're <b class="${me>0?'under':me<0?'over':''}">${me>0?'+':''}${money(me)}</b>${top&&top[1]>0?` · ${esc(first(P[top[0]]?P[top[0]].name:'?'))} +${money(top[1])}`:''}${nl?`<small class="betst">${esc(nl)}</small>`:''}</span><em>Details <i class="ph-bold ph-caret-right"></i></em></a>`}
 
 /* a custom bet with no winner yet: ask on the card before the round is saved */
-function betWinPrompt(){if(!CASUAL)return'';const P=PEOPLE(),open=myBets().map((b,i)=>[b,i]).filter(([b])=>b.type==='custom'&&!b.winner);if(!open.length)return'';
+function betWinPrompt(){if(!BETS_ON||!CASUAL)return'';const P=PEOPLE(),open=myBets().map((b,i)=>[b,i]).filter(([b])=>b.type==='custom'&&!b.winner);if(!open.length)return'';
   return open.map(([b,i])=>`<section class="card statc"><b style="font-size:15px">Who won "${esc(b.label||'Side bet')}"?</b><div class="r">${b.who.map(pid=>`<button class="chip2" data-bwin="${i}|${pid}">${esc(first(P[pid]?P[pid].name:'?'))}</button>`).join('')}</div></section>`).join('')}
 function wireBetWin(){document.querySelectorAll('[data-bwin]').forEach(b=>b.onclick=()=>{const[i,pid]=b.dataset.bwin.split('|');myBets()[+i].winner=pid;save();review()})}
 
@@ -1063,7 +1063,7 @@ function trGuestLink(join){const mk=trGuestCode&&trGuestCode.exp>Date.now()+8640
   return mk.then(r=>trSite()+'?guest='+r.code+(join?'&join='+join:''))}
 function trBringGuest(){
   $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">Bring a guest</h2>
-   <p class="muted" style="font-size:15px;margin-top:4px">Give a buddy who isn't a member 72 hours of golf in the club app: scorecard, side games, GPS and stats. No card, no sign-up. They get golf only.</p>
+   <p class="muted" style="font-size:15px;margin-top:4px">Give a buddy who isn't a member 72 hours of golf in the club app: scorecard, ${BETS_ON?'side games, ':''}GPS and stats. No card, no sign-up. They get golf only.</p>
    <div id="gqr" style="background:#fff;padding:12px;max-width:240px;margin:14px auto 0;min-height:60px;color:#111;text-align:center">Making the pass...</div>
    <p class="muted" style="text-align:center;font-size:14px;margin:8px 0 0">They scan it with the phone camera, or you text them the link. One link works for your whole group.</p>
    <button class="btn block" id="gqShare" style="margin-top:12px" disabled><i class="ph-bold ph-share-fat"></i> Text the link</button>
@@ -1155,7 +1155,7 @@ function trJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'
 
 /* history rows and round pages show each round in its own currency (dollars or Raider Bucks) */
 /* while Raider Bucks are hidden (bucks.js), an old round played for Bucks shows its golf and leaves the Bucks out */
-const noBucks=(r,draw)=>{if(!r||r.cur!=='rb'||!(window.RNGCBUCKS&&RNGCBUCKS.hidden))return draw();
+const noBucks=(r,draw)=>{if(!r||BETS_ON&&(r.cur!=='rb'||!(window.RNGCBUCKS&&RNGCBUCKS.hidden)))return draw();   /* side betting off (BETS_ON): every round leaves its bets out the same way */
   const k={money:r.money,bets:r.bets,skins:r.skins};r.money={};r.bets=[];r.skins=null;try{return draw()}finally{Object.assign(r,k)}};
 {const _row=trRow;trRow=function(r,p){const pc=window.__cur;window.__cur=r.cur||'usd';try{return noBucks(r,()=>_row(r,p))}finally{window.__cur=pc}};
  const _rd=trRound;trRound=function(id){const r=G.rounds.find(x=>x.id===id);window.__cur=(r&&r.cur)||'usd';return noBucks(r,()=>_rd(id))}}

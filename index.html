@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="storeapp.js?v=1"></script>
 <script src="errlog.js?v=1-api"></script>
 <script src="clubtheme.js?v=7"></script>
 <!-- page menus stay invisible on phones until the menu helper has turned long rows into one button: no flash of the old button row on open (Dec 5 2026); shown anyway after 3 s if the helper never loads -->
@@ -343,6 +344,7 @@ a.card.course{color:inherit;text-decoration:none}
 .tm > span{min-width:0}
 .tl{width:40px;height:40px;object-fit:contain;flex:none}
 .tl.s{width:28px;height:28px}
+.tlt{display:inline-grid;place-items:center;border-radius:10px;background:#1b1f26;color:#eef0f3;font:800 15px/1 var(--display);letter-spacing:.02em}.tlt.s{font-size:12px;border-radius:7px}.mxrow.big .tlt{font-size:22px}.tmav .tlt{background:none}
 .tm b{font-family:var(--display);font-size:19px;text-transform:uppercase;letter-spacing:.02em;line-height:1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm small{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
 .ko,.sc{text-align:center;min-width:84px}
@@ -2094,7 +2096,9 @@ document.addEventListener('click',e=>{
 
 /* ---------- games (Raiders schedule with live ESPN feed, player news, fantasy) ---------- */
 const TEAMS={LV:'Raiders',MIA:'Dolphins',LAC:'Chargers',NO:'Saints',KC:'Chiefs',NE:'Patriots',BUF:'Bills',LAR:'Rams',NYJ:'Jets',SF:'49ers',SEA:'Seahawks',DEN:'Broncos',CLE:'Browns',TEN:'Titans',ARI:'Cardinals'};
-const tlogo=(a,cls)=>`<img class="${cls||'tl'}" src="https://a.espncdn.com/i/teamlogos/nfl/500/${a.toLowerCase()}.png" alt="${TEAMS[a]||a}" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const STOREAPP=!!window.RNGCSTORE;   /* the App Store / Google Play version (storeapp.js): no ESPN, no betting line, no team logos */
+if(STOREAPP)for(let i=GAMES.length-2;i>=0;i--)if(new Date(GAMES[i].date+'T23:59:59')<Date.now()-864e5)GAMES.splice(i,1);   /* no old games or results there either; the last game always stays for Tailgate */
+const tlogo=(a,cls)=>STOREAPP?`<span class="${cls||'tl'} tlt">${a}</span>`:`<img class="${cls||'tl'}" src="https://a.espncdn.com/i/teamlogos/nfl/500/${a.toLowerCase()}.png" alt="${TEAMS[a]||a}" loading="lazy" onerror="this.style.visibility='hidden'">`;
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/football/nfl/',CORE='https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/';
 const LIVE={sched:0,record:null,pred:{},sum:{},news:null,stamp:null};
 const laDate=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
@@ -2109,7 +2113,7 @@ async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.stat
 let rfT;function refreshGames(){clearTimeout(rfT);rfT=setTimeout(()=>{fillGames();fillNews();if((S.hpage||'overview')==='overview')renderHome();
   if(S.sheetGame&&$('#sheet').classList.contains('on'))openGame(S.sheetGame,true)},80)}
 async function loadSchedule(){
-  if(LIVE.sched)return;LIVE.sched=1;
+  if(LIVE.sched||STOREAPP)return;LIVE.sched=1;
   try{
     const d=await getJSON(ESPN+'teams/lv/schedule');
     (d.events||[]).forEach(e=>{
@@ -2153,7 +2157,7 @@ async function loadSummary(g){
   refreshGames();
 }
 async function loadNews(){
-  if(LIVE.news)return;LIVE.news='loading';
+  if(LIVE.news||STOREAPP)return;LIVE.news='loading';
   try{const d=await getJSON(ESPN+'news?team=13&limit=50');
     LIVE.news=(d.articles||[]).filter(a=>/raiders/i.test((a.headline||'')+' '+(a.description||''))&&a.links&&a.links.web).slice(0,8)
       .map(a=>({h:a.headline,d:a.description||'',t:a.published,u:a.links.web.href,img:a.images&&a.images[0]&&a.images[0].url,video:a.type==='Media'}));
@@ -2177,6 +2181,7 @@ function matchup(g){   /* one row a game, in the Members page's look: other team
    <span class="mxr">${g.res?`<b>${esc(g.res.slice(2))}</b><small class="${w==='W'?'good':w==='L'?'bad':''}">${w==='W'?'Won':w==='L'?'Lost':'Tied'}</small>`:g.live?`<b class="good">${esc(g.live)}</b>`:`<b>${g.tbd?'TBD':esc(g.kick)}</b><small>${esc(g.tv||'')}</small>`}</span></button>`;
 }
 function lineHTML(g){
+  if(!window.RNGCBETS)return '';   /* betting line, off for now (storeapp.js) */
   const s=g.eid&&LIVE.sum[g.eid],ln=s&&s.line;if(!ln)return '';
   return `<div class="line">${ln.details?`<span>Line ${esc(ln.details)}</span>`:''}${ln.ou?`<span>O/U ${ln.ou}</span>`:''}${ln.ml!=null?`<span>Raiders ${ln.ml>0?'+':''}${ln.ml}</span>`:''}<span class="src">${esc(ln.prov||'')}</span></div>`;
 }
@@ -2193,9 +2198,9 @@ const FANTASY_ON=false;   /* club fantasy league, hidden for now (David, Dec 25 
 function renderGames(){
   const v=$('#v-games');
   const chip=(k,ic,t)=>`<button class="chip" data-gv="${k}" aria-pressed="${S.gview===k}"><i class="ph-bold ph-${ic}"></i> ${t}</button>`;
-  const seg=evTop('games')+`<div class="seg" role="group" aria-label="Games">${chip('sched','calendar-dots','Schedule')}${chip('tail','map-pin','Tailgate')}${chip('news','newspaper','Player news')}${FANTASY_ON?chip('ff','trophy','Fantasy'):''}</div>`;
+  const seg=evTop('games')+`<div class="seg" role="group" aria-label="Games">${chip('sched','calendar-dots','Schedule')}${chip('tail','map-pin','Tailgate')}${STOREAPP?'':chip('news','newspaper','Player news')}${FANTASY_ON?chip('ff','trophy','Fantasy'):''}</div>`;
   loadSchedule();loadAllPred();
-  if(S.gview==='ff'&&!FANTASY_ON)S.gview='sched';
+  if(S.gview==='ff'&&!FANTASY_ON||S.gview==='news'&&STOREAPP)S.gview='sched';
   if(S.gview==='ff'){v.innerHTML=seg+ffHTML();return}
   document.body.classList.toggle('tgon',S.tab==='events'||S.gview==='tail');
   if(S.gview==='tail'){if(window.RNGCTAIL)RNGCTAIL.render(v,seg);else v.innerHTML=seg;return}
@@ -2284,7 +2289,7 @@ function fillGames(){
   top.innerHTML=heroHTML(up[0]);
   list.innerHTML=`${up.length?hmHead('Schedule','<small>Pacific time</small>'):''}
    <div class="hmlist">${up.map(g=>(g.wk===BYE_WEEK+1?bye:'')+matchup(g)).join('')}</div>
-   ${hmHead('Results',rec?`<small>${esc(rec)} in 2026</small>`:'')}${lost?`<p class="meta" style="margin:0 0 10px">The latest scores didn't load. <button class="linkbtn" data-retry>Try again</button></p>`:''}<div class="hmlist">${played.slice().reverse().map(matchup).join('')}</div>`;
+   ${STOREAPP?(up.length?'':'<p class="meta">The next schedule goes up when the NFL sets it.</p>'):hmHead('Results',rec?`<small>${esc(rec)} in 2026</small>`:'')}${lost&&!STOREAPP?`<p class="meta" style="margin:0 0 10px">The latest scores didn't load. <button class="linkbtn" data-retry>Try again</button></p>`:''}<div class="hmlist">${STOREAPP?'':played.slice().reverse().map(matchup).join('')}</div>`;
   placeSide();
 }
 const retryBtn='<div><button class="btn small ghost" data-retry style="margin-top:10px"><i class="ph-bold ph-arrow-clockwise"></i> Try again</button></div>';
@@ -2334,7 +2339,7 @@ function openGame(id,quiet){
    </div>
    ${g.res?'':authTok()?`<button class="btn full" data-tixgame="${g.id}"><i class="ph-bold ph-ticket"></i> Tickets</button>`:`<a class="btn full" href="${V.tix}" ${ext}><i class="ph-bold ph-ticket"></i> Tickets</a>`}
    <a class="btn ghost full" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(V.n+' '+V.city)}" ${ext}><i class="ph-bold ph-navigation-arrow"></i> Directions</a>
-   <button class="btn ghost full" data-gameday><i class="ph-bold ph-chats-circle"></i> Game Day board</button>`);
+   ${STOREAPP?'':'<button class="btn ghost full" data-gameday><i class="ph-bold ph-chats-circle"></i> Game Day board</button>'}`);
   S.sheetGame=id;
 }
 function ffHTML(){
@@ -2954,7 +2959,7 @@ $('#fab').addEventListener('click',()=>ensureName(()=>{
 }));
 /* ---------- put the club app on your phone (David, Nov 12): Android and computer Chrome get the install box; iPhone gets Share > Add to Home Screen steps ---------- */
 let installEvt=null;
-const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isStandalone=()=>{try{return STOREAPP||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isPhoneUA=()=>isIOS()||/android/i.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(S.tab==='home'&&(S.hpage||'overview')==='overview')renderHome()});
@@ -3129,7 +3134,7 @@ const SUBNAV={
  members:[['Members','dir'],['Tickets','tix'],['Alumni & Hall of Fame','alumni']]
 };
 /* the side menu on a computer lists what sits inside each page too: Games inside Events, my profile and settings inside Members */
-const sideOf=t=>t==='events'?[...SUBNAV.events,...(noGames()?[]:[['Raiders games','in:games:sched'],['Tailgate','in:games:tail'],['Player news','in:games:news']])]
+const sideOf=t=>t==='events'?[...SUBNAV.events,...(noGames()?[]:[['Raiders games','in:games:sched'],['Tailgate','in:games:tail'],...(STOREAPP?[]:[['Player news','in:games:news']])])]
   :t==='members'?[...SUBNAV.members,...SUBNAV.settings.map(([l,k])=>[l,'in:settings:'+k])]:SUBNAV[t]||[];
 const SUB={};
 function subNow(t){
@@ -3594,7 +3599,7 @@ $('#ivBack').addEventListener('click',()=>{inviteMode(false);codeMode(false);set
 $('#siInvite').addEventListener('submit',async e=>{e.preventDefault();const m=$('#ivMsg'),b=e.target.querySelector('button[type=submit]'),password=$('#ivPass').value;
   if(password.length<8){m.textContent='The password needs 8 or more characters.';return}
   b.disabled=true;m.textContent='Saving...';
-  try{signedIn(await authCall('/auth/invite',{code:ivCode,password}));$('#ivPass').value='';inviteMode(false);setTimeout(()=>toast('You are in. Tip: tap Get the app on Home for one tap next time.'),2300)}catch(err){m.textContent=err.message}b.disabled=false});
+  try{signedIn(await authCall('/auth/invite',{code:ivCode,password}));$('#ivPass').value='';inviteMode(false);setTimeout(()=>toast('You are in. '+(isStandalone()?'':'Tip: tap Get the app on Home for one tap next time.')+''),2300)}catch(err){m.textContent=err.message}b.disabled=false});
 function setupMode(on){$('#siForm').hidden=on;$('#siSetup').hidden=!on;$('#suMsg').textContent='';$('#siMsg').textContent='';
   if(on)$('#suEmail').value=$('#siEmail').value.trim()}
 function codeMode(on){suCode=on;$('#suGhinL').textContent=on?'Setup code (email not needed for a 12-letter code)':'GHIN number';$('#suGhin').inputMode=on?'text':'numeric';
@@ -3630,12 +3635,12 @@ $('#siJoin').addEventListener('click',()=>{try{sessionStorage.setItem('rngcGuest
 syncTop();
 </script>
 <script src="bucks.js?v=club4-api"></script>
-<script src="terms.js?v=ross4-api"></script>
+<script src="terms.js?v=ross5-api"></script>
 <script src="suggest.js?v=4-api"></script>
 <script src="menus.js?v=9"></script>
 <script src="chat.js?v=2"></script>
 <script src="tailgate.js?v=2"></script>
-<script src="live.js?v=13"></script>
+<script src="live.js?v=14"></script>
 <script src="scorecard/upload.js?v=3"></script>
 <script src="evsetup.js?v=12"></script>
 <script src="pay.js?v=10"></script>
@@ -3645,10 +3650,10 @@ syncTop();
 <script src="scorecard/coursetags.js?v=1"></script>
 <script src="fun.js?v=1"></script>
 <script src="feed.js?v=7-api"></script>
-<script src="clubhouse.js?v=4-ev"></script>
+<script src="clubhouse.js?v=5-ev"></script>
 <script src="photos.js?v=6-api"></script>
-<script src="fantasy.js?v=3"></script>
-<script src="guestpass.js?v=club22"></script>
+<!-- fantasy.js is not loaded while the league is hidden (FANTASY_ON above). Put this back to bring it back: script src="fantasy.js?v=3" -->
+<script src="guestpass.js?v=club23"></script>
 <script src="bright.js?v=5"></script>
 <script src="shop.js?v=club4"></script>
 <script>

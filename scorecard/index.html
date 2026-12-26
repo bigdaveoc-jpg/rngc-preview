@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../storeapp.js?v=1"></script>
 <script src="../errlog.js?v=1-api"></script>
 <script src="../clubtheme.js?v=7"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -645,6 +646,10 @@ const word=d=>WORDS[d]||(d>0?'+'+d:String(d));
 const dfl=(who,n)=>{const par=CO().par[n-1];return who==='team'?par:par+strokesOn(playHcp(idx(who)),n)};
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
 /* side bets are in dollars (settled off-app) or Raider Bucks (club points, see ../bucks.js); history pages set window.__cur per round */
+/* side betting is off for now (RNGCBETS in ../storeapp.js, David, Dec 26 2026). false takes side bets and every money line off the screens:
+   the coin button, the bets page, the side game picker, skins pots and the money in old rounds and groups. Nothing is deleted: bets
+   already on a phone stay saved and still get stored with the round */
+const BETS_ON=window.RNGCBETS===true;
 const curNow=()=>window.__cur||S.betCur||'usd';
 const money=n=>curNow()==='rb'&&window.RNGCBUCKS?RNGCBUCKS.fmt(n):(n<0?'-':'')+'$'+Math.abs(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
 /* World Handicap System: course handicap from the tee's slope and rating; playing handicap applies the event allowance */
@@ -827,7 +832,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#sizeBtn')||typeof G
   route()});
 const sunBtn=()=>`<button class="ib" id="sunBtn" aria-pressed="${sunOn()}" aria-label="Sun mode, high contrast for bright light" title="Sun mode"><i class="ph-${sunOn()?'fill':'bold'} ph-sun"></i><span>Bright</span></button>`;
 const boardBtn=()=>`<a class="ib" href="#/board" aria-label="Live leaderboard"><i class="ph-bold ph-ranking"></i></a>`;
-const betsBtn=()=>`<a class="ib" href="#/bets" aria-label="Side bets"><i class="ph-bold ph-coins"></i></a>`;
+const betsBtn=()=>!BETS_ON?'':`<a class="ib" href="#/bets" aria-label="Side bets"><i class="ph-bold ph-coins"></i></a>`;
 const sunOn=()=>typeof G!=='undefined'&&G.pref&&G.pref.sun!=null?!!G.pref.sun:!!S.sun;
 /* bright mode switch rides in every golf header next to text size, so it can be turned off on any screen (David, Nov 14 2026: stuck on bright) */
 const sunAny=()=>location.hash.startsWith('#/tv')?'':sunBtn();
@@ -846,12 +851,12 @@ function route(){const h=location.hash.replace(/^#\/?/,'');window.__cur=/^(me|ev
   if(h.startsWith('field'))return fieldPage();
   if(h.startsWith('card')&&S.team)return review();
   if(h.startsWith('team')&&S.team)return teamPage();
-  if(h.startsWith('bets')&&S.team)return betsPage();
+  if(BETS_ON&&h.startsWith('bets')&&S.team)return betsPage();
   if(h.startsWith('hole')&&S.team){const n=+h.split('/')[1]||order(myTeam().start)[0];return hole(n)}
   if(!CASUAL&&!(/^event(\/|$)/.test(h)||h.startsWith('pick')))return typeof hub==='function'?hub(h):void 0;   /* golf home lives in tracker.js; until it loads, its own route() call draws the screen */
   start()}
 
-const contestLine=()=>{const c=CFG(),a=[];if(c.ctp&&c.ctp.length)a.push('Closest to the pin '+c.ctp.join(', '));if(c.ld)a.push('Long drive '+c.ld);if(c.skins!=='off')a.push((c.skins==='net'?'Net':'Gross')+' skins '+money(c.buyin));return a.join(' · ')};
+const contestLine=()=>{const c=CFG(),a=[];if(c.ctp&&c.ctp.length)a.push('Closest to the pin '+c.ctp.join(', '));if(c.ld)a.push('Long drive '+c.ld);if(c.skins!=='off')a.push((c.skins==='net'?'Net':'Gross')+' skins'+(BETS_ON?' '+money(c.buyin):''));return a.join(' · ')};
 const hcpLine=()=>{const c=CFG();if(!c.hcp)return 'No handicaps, lowest score wins';return F().entry==='team'&&!F().count?'Net, team handicap 25/20/15/10%':'Net, '+c.allow+'% of course handicap'};
 
 function start(){const e=EV(),c=CO(),t=TEE(),cfg=CFG(),me=myTeam();$('#app').className='wrap';
@@ -886,7 +891,7 @@ function teamCard(t){const k=SYNC?(taken(t)?cardOf(t).keeper:''):keeperOf(t);
   <section class="card tcard">${players(t).map(p=>`<div class="trow"><div><b>${esc(p.name)}${p.id===k?' <span class="tag rngc">Scorekeeper</span>':''}${p.id===S.me?' <span class="tag">This phone</span>':''}</b>
     ${REAL_FIELD&&!CASUAL&&!CFG().hcp?'':`<span class="muted">Index ${idx(p.id)} · course ${courseHcp(idx(p.id))}${CFG().hcp&&F().entry!=='team'?' · plays '+playHcp(idx(p.id)):''}</span>`}</div></div>`).join('')}
    ${F().entry==='team'&&CFG().hcp?`<p class="note" style="margin-top:6px"><i class="ph-bold ph-users-three"></i><span>Team handicap ${teamHcp(t)}</span></p>`:''}
-   <div class="row2"><a class="btn ghost" href="#/team"><i class="ph-bold ph-users"></i> Team and handicaps</a><a class="btn ghost" href="#/bets"><i class="ph-bold ph-coins"></i> Side bets</a></div>
+   ${BETS_ON?`<div class="row2"><a class="btn ghost" href="#/team"><i class="ph-bold ph-users"></i> Team and handicaps</a><a class="btn ghost" href="#/bets"><i class="ph-bold ph-coins"></i> Side bets</a></div>`:'<a class="btn ghost block" style="margin:12px 0 4px" href="#/team"><i class="ph-bold ph-users"></i> Team and handicaps</a>'}
    ${CASUAL?'':'<button class="linkbtn" id="changeGroup">Not your group? Pick another</button>'}</section>`}
 function wireTeamCard(){const c=$('#changeGroup');if(c)c.onclick=()=>{location.hash='#/pick'}}
 
@@ -1235,7 +1240,7 @@ function setup(){if(!ADMIN&&!CASUAL){if(SYNC&&!REMOTE_AT&&!SC_ERR){$('#app').inn
   <div class="chips2"><button class="chip2" data-ld="0" aria-pressed="${!cfg.ld}">None</button>${Array.from({length:18},(_,i)=>i+1).filter(h=>c.par[h-1]>3).map(h=>`<button class="chip2" data-ld="${h}" aria-pressed="${cfg.ld===h}">${h}</button>`).join('')}</div>
   <div class="lbl">Skins</div>
   <div class="seg" role="group" aria-label="Skins">${[['off','Off'],['gross','Gross'],['net','Net']].map(([k,l])=>`<button data-sk="${k}" aria-pressed="${cfg.skins===k}">${l}</button>`).join('')}</div>
-  ${cfg.skins!=='off'?`<div class="steprow"><span>Buy-in per ${FORMATS[cfg.format].team?'team':'player'}</span><button class="pm2" data-bi="-5" aria-label="Lower buy-in"><i class="ph-bold ph-minus"></i></button><b>${money(cfg.buyin)}</b><button class="pm2" data-bi="5" aria-label="Raise buy-in"><i class="ph-bold ph-plus"></i></button></div>
+  ${BETS_ON&&cfg.skins!=='off'?`<div class="steprow"><span>Buy-in per ${FORMATS[cfg.format].team?'team':'player'}</span><button class="pm2" data-bi="-5" aria-label="Lower buy-in"><i class="ph-bold ph-minus"></i></button><b>${money(cfg.buyin)}</b><button class="pm2" data-bi="5" aria-label="Raise buy-in"><i class="ph-bold ph-plus"></i></button></div>
    <p class="note"><i class="ph-bold ph-info"></i><span>The pot splits evenly across every skin won. The app only keeps the tally. Players settle the pot among themselves; the club never collects, holds or takes a cut of side money.</span></p>`:''}
   <p class="note" style="margin-top:18px"><i class="ph-bold ph-floppy-disk"></i><span>Changes apply to every phone right away. Scores already entered stay put.</span></p>
   <div class="stick"><div class="navrow"><button class="btn ghost" id="reset" aria-label="Back to the event's defaults"><i class="ph-bold ph-arrow-counter-clockwise"></i></button><a class="btn" href="${HOME}">Done</a></div></div>`;
@@ -1480,9 +1485,9 @@ function board(tv){const e=EV(),c=CO(),list=field(),f=ranked(list.slice()),fm=F(
   const contests=()=>{const parts=[];
     for(const h of cfg.ctp||[]){const r=ctpResults(h);parts.push(`<section class="card ct"><b><i class="ph-bold ph-target"></i> Closest to the pin · hole ${h}</b>${r.length?r.slice(0,3).map((x,i)=>`<div class="trow"><span>${i===0?'<b>':''}${esc(P[x.pid].name)}${i===0?'</b>':''} <span class="muted">${esc(x.t.name)}</span></span><b>${x.ft} ft</b></div>`).join(''):'<div class="muted">Nobody on the green yet</div>'}</section>`)}
     if(cfg.ld){const r=ldResults(cfg.ld);parts.push(`<section class="card ct"><b><i class="ph-bold ph-arrows-out-line-horizontal"></i> Long drive · hole ${cfg.ld}</b>${r.length?r.slice(0,3).map((x,i)=>`<div class="trow"><span>${i===0?'<b>':''}${esc(P[x.pid].name)}${i===0?'</b>':''} <span class="muted">${esc(x.t.name)}</span></span><b>${x.yd} yds</b></div>`).join(''):'<div class="muted">No drives marked yet</div>'}</section>`)}
-    const sk=skinsResults(list);if(sk)parts.push(`<section class="card ct"><b><i class="ph-bold ph-coins"></i> ${cfg.skins==='net'?'Net':'Gross'} skins · pot ${money(sk.pot)}</b>
-      ${sk.won.length?sk.won.map(w=>`<div class="trow"><span>Hole ${w.h} · <b>${esc(w.u.name)}</b></span><b>${money(sk.each)}</b></div>`).join(''):'<div class="muted">No skins yet</div>'}
-      <div class="muted" style="font-size:13px;margin-top:6px">${sk.open?sk.open+' hole'+(sk.open>1?'s':'')+' still open until every group plays them. ':''}Each skin is worth the pot split across all skins won.</div></section>`);
+    const sk=skinsResults(list);if(sk)parts.push(`<section class="card ct"><b><i class="ph-bold ph-coins"></i> ${cfg.skins==='net'?'Net':'Gross'} skins${BETS_ON?' · pot '+money(sk.pot):''}</b>
+      ${sk.won.length?sk.won.map(w=>`<div class="trow"><span>Hole ${w.h} · <b>${esc(w.u.name)}</b></span>${BETS_ON?`<b>${money(sk.each)}</b>`:''}</div>`).join(''):'<div class="muted">No skins yet</div>'}
+      <div class="muted" style="font-size:13px;margin-top:6px">${sk.open?sk.open+' hole'+(sk.open>1?'s':'')+' still open until every group plays them. ':''}${BETS_ON?'Each skin is worth the pot split across all skins won.':sk.open?'':'Low score alone on a hole wins the skin.'}</div></section>`);
     return parts.length?`<div class="ctgrid">${parts.join('')}</div>`:'<section class="card ct"><div class="muted">No contests set up for this event.</div></section>'};
   const hasCt=(cfg.ctp&&cfg.ctp.length)||cfg.ld||cfg.skins!=='off';
   $('#app').innerHTML=(tv?`<div class="bar"><img class="logo" src="${LOGO}" alt=""><div class="t"><b>${esc(e.name)}</b><span>${esc(c.name)} · ${esc(fm.name)} · ${esc(e.date)}</span></div>${liveTag()}</div>`
@@ -1557,12 +1562,12 @@ function tellClub(){try{if(window.parent!==window){window.parent.postMessage({go
 addEventListener('hashchange',tellClub);tellClub();new MutationObserver(tellClub).observe($('#sheet'),{attributes:true,attributeFilter:['class']});fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=61-api"></script>
+<script src="tracker.js?v=62-api"></script>
 <script src="weather.js?v=2"></script>
 <script src="balls.js?v=7"></script>
 <script src="bag.js?v=2"></script>
 <script src="holemap.js?v=4"></script>
-<script src="../live.js?v=13"></script>
+<script src="../live.js?v=14"></script>
 <script>
 /* quiet updates (../autoupdate.js): not while a sheet is open or a score is still on its way to the club server */
 window.rngcRoute=()=>route();

@@ -258,7 +258,7 @@ window.passHomeCard=function(){
   if(!d)setTimeout(()=>passData(e.id).then(()=>{const b=document.getElementById('gphome');if(b)b.outerHTML=window.passHomeCard()})
     .catch(err=>{const b=document.querySelector('#gphome .gpqr');if(b)b.textContent=err.message||'Could not make the pass. Pull down to try again.'}),0);
   return `<div class="card gphome rise" id="gphome"><span class="tag"><i class="ph-fill ph-qr-code"></i> Today &middot; Guest golf pass</span>
-   <h3>${esc(e.name)}</h3><p class="meta">Guests scan with the phone camera. Live scorecard, side games and stats, today plus 72 hours.</p>
+   <h3>${esc(e.name)}</h3><p class="meta">Guests scan with the phone camera. Live scorecard${window.RNGCBETS?', side games':''} and stats, today plus 72 hours.</p>
    ${d?qrBox(d):'<div class="gpqr gpload">Making the code...</div>'}
    <p class="gpcode">${d?esc(e.id.toUpperCase()+'-'+d.code):'&nbsp;'}</p>
    <div class="acts"><button class="btn" data-gpshare="${d?esc(d.link):''}"${d?'':' disabled'}><i class="ph-bold ph-share-network"></i> Share link</button><button class="btn ghost" data-gpqr="${esc(e.id)}"><i class="ph-bold ph-arrows-out"></i> Full screen</button></div></div>`;
@@ -313,7 +313,7 @@ function nameSheet(evId,code,picked){
    <div id="gpNew" class="meta" style="margin:10px 0 0;display:none">Not on the list? No problem. Tap Start golfing and we'll make your guest profile with that name.</div>
    ${picked?`<input type="hidden" id="gpClub" value="${esc(opp)}"><button type="button" class="linkbtn" id="gpReclub" style="margin:10px 0 0">Not with ${esc(picked.name)}? Change club</button>`:`<label class="meta" for="gpClub" style="display:block;margin:12px 0 6px">Your club</label><input class="field" id="gpClub" maxlength="40" value="${esc(opp)}">`}
    <div class="acts" style="margin-top:14px"><button class="btn full" id="gpGo" style="width:100%"><i class="ph-bold ph-golf"></i> ${st==='early'?'Save my pass':'Start golfing'}</button></div>
-   <p class="meta" style="text-align:center;margin:10px 0 0">Free: live scorecard, leaderboard, skins, side games and your stats. Club member? <button class="linkbtn" data-signin style="margin:0">Sign in</button></p>`);
+   <p class="meta" style="text-align:center;margin:10px 0 0">Free: live scorecard, leaderboard${window.RNGCBETS?', skins, side games':''} and your stats. Club member? <button class="linkbtn" data-signin style="margin:0">Sign in</button></p>`);
   const inp=$('#gpName'),hits=$('#gpHits'),mine=$('#gpMine'),nw=$('#gpNew');
   const showPick=()=>{if(!pick){mine.innerHTML='';return}
     mine.innerHTML=`<div class="card gpmine"><i class="ph-fill ph-check-circle"></i><div><b>${esc(pick.name)}</b><span>${esc(grpName(pick.team))}, starts on hole ${pick.start}${pick.mates.length?' with '+esc(pick.mates.map(n=>n.split(' ')[0]).join(', ')):''}</span></div><button class="linkbtn" id="gpUnpick" style="margin:0">Not me</button></div>`;
@@ -358,7 +358,7 @@ function upgradeHTML(p){
   const want=(()=>{try{return localStorage.getItem(WANT_KEY)}catch(e){return null}})();
   return `<div class="card gate rise gpup" style="text-align:left"><h3>Your guest pass ended</h3>
    <p>${p&&p.ename?esc(p.ename)+'. ':''}${p&&p.exp?'Access ended '+esc(fmt(p.exp))+'. ':''}Your rounds and stats are still saved on this phone. Pick a plan and they're right where you left them.</p>
-   <button class="card opt" data-gpwant><span><b>Golf subscription</b><small>The full golf tracking system: scorecard, GPS course data, side games, leaderboards, rounds and stats.</small></span><span class="pr">${want?'<i class="ph-bold ph-check"></i>':'Soon'}<small>${want?'On the list':'Price coming'}</small></span></button>
+   ${window.RNGCSTORE?'':`<button class="card opt" data-gpwant><span><b>Golf subscription</b><small>The full golf tracking system: scorecard, GPS course data, leaderboards, rounds and stats.</small></span><span class="pr">${want?'<i class="ph-bold ph-check"></i>':'Soon'}<small>${want?'On the list':'Price coming'}</small></span></button>`}
    <button class="card opt" data-gpjoin><span><b>Club membership</b><small>Golf plus events, the Raiders game map, ticket exchange and the member chat. Chapter plans add an official GHIN handicap.</small></span><span class="pr">$75<small>a year and up</small></span></button>
    <div class="acts"><button class="btn ghost" data-signin><i class="ph-bold ph-sign-in"></i> I'm already a member</button></div></div>`;
 }
@@ -409,7 +409,7 @@ function openGuestClaim(code,join){
   const p0=P.get();if(p0&&isOpen(status(p0,Date.now()))){goGolf();return}
   club('/pass/look',{code}).then(r=>{
     openSheet(`<h3 style="margin:0">${esc(r.by)} gave you 72 hours of golf</h3><p class="sub" style="margin:4px 0 10px">Raider Nation Golf Club guest pass. No card, no sign-up.</p>
-     <div class="card" style="padding:12px 14px;font-size:14px;color:var(--muted)">The live scorecard${join?' for today\'s round':''}, side games like skins and Nassau, GPS course info, your rounds and stats. Good for 72 hours from now.</div>
+     <div class="card" style="padding:12px 14px;font-size:14px;color:var(--muted)">The live scorecard${join?' for today\'s round':''}${window.RNGCBETS?', side games like skins and Nassau':''}, GPS course info, your rounds and stats. Good for 72 hours from now.</div>
      <label class="meta" for="gpName" style="display:block;margin:12px 0 6px">Your name</label><input class="field" id="gpName" maxlength="24" autocomplete="name">
      <div class="acts" style="margin-top:14px"><button class="btn full" id="gpGo" style="width:100%"><i class="ph-bold ph-golf"></i> Start golfing</button></div>
      <p class="meta" style="text-align:center;margin:10px 0 0">Already a member? <button class="linkbtn" data-signin style="margin:0">Sign in</button></p>`);

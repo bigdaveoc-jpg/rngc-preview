@@ -108,7 +108,7 @@ function num(id){if(NUM[id]===undefined){NUM[id]='';call('/event/board',{ev:id})
 function bannerInner(){if(!isLive())return '';const e=L.ev,pr=prefs(),nm=parts(e.name),f=L.feed[0];
   const sub=[nm.slice(1).map(calm).join(', '),parts(e.where).map(calm).join(', '),e.start].filter(Boolean).map(esc).join('<br>');
   return `<section class="rl-n" aria-label="Live event"><div class="rl-hd"><span class="rl-on"><i></i>Live now${preview&&!L.realLive?' (preview)':''}</span>
-    <button type="button" class="rl-bell${pr.on?' on':''}" data-rl="alerts" aria-label="${pr.on?'Phone alerts are on':'Get phone alerts'}"><i class="ph-bold ph-bell${pr.on?'-ringing':''}"></i></button></div>
+    ${window.RNGCSTORE==='ios'?'':`<button type="button" class="rl-bell${pr.on?' on':''}" data-rl="alerts" aria-label="${pr.on?'Phone alerts are on':'Get phone alerts'}"><i class="ph-bold ph-bell${pr.on?'-ringing':''}"></i></button>`}</div>
    <button type="button" class="rl-t" data-rl="details" aria-label="${esc(e.name)}, event details"><b>${esc(nm[0]||e.name)}</b><span>${sub}</span></button>
    <a class="rl-go" href="${evUrl('event')}"><i class="ph-bold ph-pencil-simple-line"></i> Keep score</a>
    <div class="rl-two"><a class="rl-r" href="${evUrl('board')}"><span class="rl-ic"><i class="ph-fill ph-ranking"></i></span><span><b>Leaderboard</b><small aria-live="polite">${f?`${esc(f.title)}. ${esc(f.body)}, ${ago(f.at)==='now'?'just now':ago(f.at)+' ago'}`:esc(num(e.id)||'Live scores from every group')}</small></span><i class="ph-bold ph-caret-right"></i></a>
@@ -145,7 +145,7 @@ const PK='rngc-alerts';
 function prefs(){try{return Object.assign({on:false,shots:'big',talk:true,live:true,msgs:true,tail:true},JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){return{on:false,shots:'big',talk:true,live:true,msgs:true,tail:true}}}
 function savePrefs(p){try{localStorage.setItem(PK,JSON.stringify(p))}catch(e){}}
 const ios=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const standalone=()=>!!window.RNGCSTORE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const keyBytes=k=>{const p='='.repeat((4-k.length%4)%4),r=atob((k+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 async function subscribe(p,hello){const perm=await Notification.requestPermission();if(perm!=='granted')throw Object.assign(new Error('blocked'),{blocked:true});

@@ -72,7 +72,7 @@ function openPost(){if(!tok()){say('Sign in to post a tee time.');return}
    <label class="chlbl" for="chCo">Course</label><input class="field" id="chCo" maxlength="60" placeholder="Course name" autocomplete="off" required>
    <label class="chlbl" for="chT">Tee time</label><input class="field" id="chT" type="datetime-local" value="${loc(d)}" min="${loc(new Date())}" max="${loc(new Date(Date.now()+13*864e5))}" required>
    <label class="chlbl" for="chN">Open spots</label><select class="field" id="chN"><option value="1">1 player</option><option value="2" selected>2 players</option><option value="3">3 players</option></select>
-   <label class="chlbl" for="chNote">Note (optional)</label><input class="field" id="chNote" maxlength="140" placeholder="Walking, cart, side game..." autocomplete="off">
+   <label class="chlbl" for="chNote">Note (optional)</label><input class="field" id="chNote" maxlength="140" placeholder="Walking, cart${window.RNGCBETS?', side game':''}..." autocomplete="off">
    <button class="btn" type="submit" style="width:100%;margin-top:12px">Post it</button>
    <p class="meta" id="chErr" role="alert" style="min-height:1.2em;margin-top:6px"></p></form>`);
   const f=document.getElementById('chForm'),err=document.getElementById('chErr');
