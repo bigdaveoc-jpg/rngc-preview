@@ -61,9 +61,9 @@ function peek(){if(!tok())return '';if(!BUSY&&(!B||Date.now()-LAST>60000))setTim
   const n=B?(B.out||[]).length:0,lv=liveEv();if(lv)evLoad();else if(!LVCHK){LVCHK=1;[3000,8000].forEach(t=>setTimeout(()=>{if(liveEv())rerender()},t))}
   const tabs=[['out','Out now'],['today','Today'],['game','Need a game']].map(([k,l])=>`<button role="tab" aria-selected="${TAB===k}" class="${TAB===k?'on':''}" data-chtab="${k}">${l}</button>`).join('');
   const body=!B?(ERR?`<p class="chnone">${esc(ERR)}</p>`:`<p class="chnone">Loading the board...</p>`):TAB==='today'?todayHTML():TAB==='game'?gamesHTML():outHTML();
-  return `<section class="ch" aria-label="Clubhouse"><div class="chtop"><span class="chtag">CLUBHOUSE</span>
+  return `<section class="ch" aria-label="Clubhouse"><div class="chtop"><h2 class="chtag" style="margin:0">Clubhouse</h2>
     <span class="chlive">${lv?`<i></i>Event live${n?' · '+n+' out now':''}`:n?`<i></i>${n} out now`:'Nobody out yet'}</span></div>
-    <div class="chtabs" role="tablist" aria-label="Clubhouse views">${tabs}</div><div class="chbody">${body}</div></section>`}
+    <div class="chtabs" role="tablist" aria-label="Clubhouse views">${tabs}</div><div class="card chbody">${body}</div></section>`}
 
 function openPost(){if(!tok()){say('Sign in to post a tee time.');return}
   const d=new Date(Date.now()+36e5);d.setMinutes(Math.ceil(d.getMinutes()/10)*10,0,0);
@@ -91,34 +91,36 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
   if((b=t.closest('[data-choff]'))){e.preventDefault();if(!confirm('Take this tee time down? It leaves the board for everyone.'))return;
     call('/clubhouse/game-off',{id:+b.dataset.choff}).then(()=>{say('Taken down');return load()}).catch(x=>say(errMsg(x)));return}});
 
-const css=`.ch{margin:18px 0 6px;border:1px solid var(--line);background:var(--panel,#16191e)}
-.ch .chtop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
-.ch .chtag{background:var(--silver,#d5dae1);color:var(--on-silver,#0a0b0d);font:800 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;padding:7px 10px}
+const css=`.ch{margin:14px 0 6px}
+.ch .chbody{padding:0;overflow:hidden;margin-top:12px}
+.ch .chtop{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.ch .chtag{font:700 22px/1 var(--display,'Barlow Condensed'),sans-serif;letter-spacing:.02em;text-transform:uppercase}
 .ch .chlive{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--ok,#8fd19e)}
 .ch .chlive i{display:block;width:9px;height:9px;border-radius:50%;background:var(--nxc,#62c184);animation:chpulse 1.8s infinite}
 @keyframes chpulse{0%{box-shadow:0 0 0 0 rgba(98,193,132,.6)}70%{box-shadow:0 0 0 8px rgba(98,193,132,0)}100%{box-shadow:0 0 0 0 rgba(98,193,132,0)}}
 @media (prefers-reduced-motion:reduce){.ch .chlive i{animation:none}}
-.ch .chtabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.ch .chtabs button{min-height:46px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-.ch .chtabs button.on{background:var(--panel-2,#1d2127);color:var(--text);border-bottom-color:var(--silver,#d5dae1)}
-.ch .chrow{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}
-.ch .chrow .av{width:40px;height:40px;font-size:15px}
+.ch .chtabs{display:flex;gap:24px;border-bottom:1px solid var(--line)}
+.ch .chtabs button{min-height:44px;margin-bottom:-1px;padding:0 1px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.ch .chtabs button.on{color:var(--text);border-bottom-color:var(--silver,#d5dae1)}
+.ch .chrow:last-child{border-bottom:0}
+.ch .chrow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}
+.ch .chrow .av{width:44px;height:44px}
 .ch .chw{display:flex;flex-direction:column;min-width:0}
-.ch .chw b{font-size:15px;line-height:1.25}.ch .chw b small{color:var(--muted);font-weight:500}
-.ch .chw span{font-size:13px;color:var(--muted)}
+.ch .chw b{font:700 20px/1.05 var(--display,'Barlow Condensed'),sans-serif;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}.ch .chw b small{color:var(--muted);font:500 14px var(--body);letter-spacing:0;text-transform:none}
+.ch .chw span{margin-top:2px;font-size:14px;color:var(--muted)}
 .ch .chsc{text-align:right}.ch .chsc b{display:block;font:800 26px/1 'Big Shoulders Display',var(--display),sans-serif}
 .ch .chsc b.under{color:var(--ok,#8fd19e)}.ch .chsc small,.ch .chat{font-size:12px;color:var(--muted)}
-.ch .chico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font:800 13px 'Barlow Condensed',sans-serif;background:var(--silver,#d5dae1);color:#0a0b0d}
+.ch .chico{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 13px 'Barlow Condensed',sans-serif;background:var(--silver,#d5dae1);color:#0a0b0d}
 .ch .chico.eagle,.ch .chico.albatross,.ch .chico.ace{background:var(--ok,#8fd19e)}
 .ch .chico.ev{background:#C8161F;color:#fff}.ch a.chev{color:inherit;text-decoration:none}
-.ch .chnone{margin:0;padding:14px;color:var(--muted);font-size:14px}
-.ch .chacts{display:flex;gap:8px;padding:12px 14px;flex-wrap:wrap}.ch .chacts .btn{flex:1;border-radius:0;min-height:44px}
+.ch .chnone{margin:0;padding:14px 14px 0;color:var(--muted);font-size:15px;line-height:1.45}
+.ch .chacts{display:flex;gap:8px;padding:12px 14px;flex-wrap:wrap}.ch .chacts .btn{flex:1;min-height:46px}
 .ch .chacts .btn.small{flex:none}
 .ch .chgame{border-bottom:1px solid var(--line)}.ch .chgame .chacts{padding-top:4px}
 .ch .chgh{display:flex;justify-content:space-between;gap:10px;padding:12px 14px 0}
 .ch .chneed{font:700 15px 'Barlow Condensed',sans-serif;color:var(--warn,#e8a33a);white-space:nowrap}
 .ch .chnote{margin:6px 14px 0;font-size:14px;color:var(--muted)}
-#chForm .chlbl{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}#chForm .field{width:100%;border-radius:0}#chForm .btn{border-radius:0}`;
+#chForm .chlbl{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}#chForm .field{width:100%}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&onHome()&&Date.now()-LAST>30000)load()});

@@ -44,7 +44,7 @@ const css=`.rl-banner:empty{display:none}
 .rl-name{min-width:0;flex:1 1 220px}.rl-name b{display:block;font:800 21px/1.1 var(--display,'Barlow Condensed',sans-serif);text-transform:uppercase;letter-spacing:.02em}
 .rl-name span{color:var(--muted,#9aa2ae);font-size:14px}
 .rl-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
-.rl-acts a,.rl-acts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 12px;border-radius:4px;font-weight:700;font-size:15px;
+.rl-acts a,.rl-acts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 12px;border-radius:10px;font-weight:700;font-size:15px;
   border:1px solid var(--line,#2a2f37);background:rgba(255,255,255,.06);color:var(--text,#eef0f3);text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap}
 .rl-acts .main{background:#C8161F;border-color:#C8161F;color:#fff}
 .rl-acts .on{border-color:rgba(255,255,255,.4)}

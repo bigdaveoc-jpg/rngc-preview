@@ -102,7 +102,7 @@ function html(){
 /* Home overview: newest two, new count */
 function peek(){if(!tok())return '';if(!LOADED&&!BUSY)setTimeout(()=>load(),0);
   const two=ITEMS.slice(0,2);
-  return `<section class="fd fdpeek"><div class="fdph"><h2 class="sec">Club feed${NEW?` <span class="fdnum">${NEW} new</span>`:''}</h2><button class="btn small ghost" data-sub="home|feed">Open the feed</button></div>
+  return `<section class="fd fdpeek"><div class="fdph"><h2 class="sec">Club feed${NEW?` <span class="fdnum">${NEW} new</span>`:''}</h2><button type="button" class="linkbtn" data-sub="home|feed">See all</button></div>
    ${two.length?two.map(itemHTML).join(''):composer()}</section>`}
 
 /* new post */
@@ -227,28 +227,27 @@ document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closes
   call('/feed/comment',{key,text}).then(()=>{DRAFT[key]='';OPEN.add(key);i.blur();return load()}).catch(x=>{say(errMsg(x));i.disabled=false})});
 
 /* styles: square corners, the app's colors */
-const css=`.fd .card{border-radius:6px}
-.fd .fdi{margin:0 0 12px;padding:14px}
+const css=`.fd .fdi{margin:0 0 12px;padding:14px}
 .fd .fdi.held{opacity:.72;border-style:dashed}
 .fd .fdhead{display:flex;align-items:center;gap:10px}
-.fd .fdhead .av{width:40px;height:40px;font-size:15px;flex:none}
+.fd .fdhead .av{flex:none}
 .fd .fdico{font-size:20px}
 .fd .fdwho{display:flex;flex-direction:column;min-width:0;flex:1}
-.fd .fdwho b{font-size:15px;line-height:1.25}
-.fd .fdmeta{color:var(--muted);font-size:13px}
+.fd .fdwho b{font:700 20px/1.05 var(--display);letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.fd .fdmeta{margin-top:2px;color:var(--muted);font-size:14px}
 .fd .fdmeta button{background:none;border:0;color:var(--muted);font:inherit;padding:4px 0;text-decoration:underline;cursor:pointer}
 .fd .fdmenu{display:flex;gap:2px}
-.fd .fdmenu button{background:none;border:0;color:var(--muted);width:40px;height:40px;border-radius:4px;font-size:18px;cursor:pointer}
+.fd .fdmenu button{background:none;border:0;color:var(--muted);width:44px;height:44px;border-radius:50%;font-size:18px;cursor:pointer}
 .fd .fdmenu button:hover{background:var(--panel-2);color:var(--silver)}
 .fd .fdmenu .morebtn{margin:0;display:grid;font-size:22px}
-.fd .fdtitle{margin:10px 0 0;font-size:18px}
+.fd .fdtitle{margin:12px 0 0;font:700 22px/1.05 var(--display);text-transform:uppercase}
 .fd .fdtext{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
 .fd .fdclip{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .fd .fdimg{display:block;width:100%;margin:10px 0 0;padding:0;border:0;background:none;cursor:zoom-in}
-.fd .fdimg img{display:block;width:100%;max-height:520px;object-fit:cover;border-radius:4px}
+.fd .fdimg img{display:block;width:100%;max-height:520px;object-fit:cover;border-radius:12px}
 .fd .fdgrid{display:grid;gap:4px;margin-top:10px;grid-template-columns:1fr 1fr}
 .fd .fdgrid.n1{grid-template-columns:1fr}
-.fd .fdgrid button{position:relative;padding:0;border:0;background:var(--panel-2);aspect-ratio:4/3;overflow:hidden;border-radius:4px;cursor:zoom-in}
+.fd .fdgrid button{position:relative;padding:0;border:0;background:var(--panel-2);aspect-ratio:4/3;overflow:hidden;border-radius:12px;cursor:zoom-in}
 .fd .fdgrid.n1 button{aspect-ratio:auto}
 .fd .fdgrid.n3 button:first-child{grid-row:span 2;aspect-ratio:auto}
 .fd .fdgrid img{width:100%;height:100%;object-fit:cover;display:block}
@@ -271,20 +270,19 @@ const css=`.fd .card{border-radius:6px}
 .fd .fdcm{margin-top:4px}
 .fd .fdk{display:flex;gap:8px;margin-top:10px}
 .fd .fdk .av{width:30px;height:30px;font-size:12px;flex:none}
-.fd .fdk p{margin:0;background:var(--panel-2);padding:7px 10px;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.fd .fdk p{margin:0;background:var(--panel-2);padding:7px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .fd .fdk.held p{opacity:.6;border:1px dashed var(--line)}
 .fd .fdk .fdmeta{display:block;margin:2px 0 0 4px;font-size:12px}
 .fd .fdmore{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:8px 0 0;cursor:pointer;text-decoration:underline}
 .fd .fdadd{display:flex;gap:6px;margin-top:10px}
-.fd .fdadd .field{flex:1;min-height:44px;margin:0;border-radius:4px}
-.fd .fdadd .btn{min-width:48px;padding:0 12px;border-radius:4px}
+.fd .fdadd .field{flex:1;min-height:44px;margin:0}
+.fd .fdadd .btn{min-width:48px;padding:0 12px}
 .fd .fdnew{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;color:var(--muted);font:inherit;font-size:16px;cursor:pointer}
-.fd .fdnew .av{width:40px;height:40px;font-size:15px;flex:none}
+.fd .fdnew .av{flex:none}
 .fd .fdnew span{flex:1}
 .fd .fdnew i{font-size:22px;color:var(--silver)}
 .fd .fdhold{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 12px;color:var(--muted);font-size:14px}
 .fd .fdi .fdhold{margin:10px 0 0}
-.fd .btn,.fd .btn.small{border-radius:4px}
 .fd .fdload{width:100%;margin:4px 0 8px}
 .fd .fdend{text-align:center;margin:8px 0 16px}
 .fd .fdpv{position:relative;margin-top:10px}
@@ -295,9 +293,9 @@ const css=`.fd .card{border-radius:6px}
 .fd .fdq{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 .fd .fdq p{margin:4px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .fd .fdqa{display:flex;flex-direction:column;gap:6px;flex:none}
-.fdpeek{margin:18px 0 6px}
-.fdpeek .fdph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.fdpeek .fdph .sec{margin:0}
+.fdpeek{margin:14px 0 6px}
+.fdpeek .fdph{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-bottom:6px}
+.fdpeek .fdph .sec{margin:0;font-size:22px}.fdpeek .linkbtn{min-height:44px;font-size:15px}
 .fdnum{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:3px;background:#c8102e;color:#fff;font-size:13px;vertical-align:middle;font-family:system-ui,sans-serif}
 .fd .sr,.fdpeek .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);

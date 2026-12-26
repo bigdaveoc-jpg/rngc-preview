@@ -218,7 +218,7 @@ body.gp-partner .tab[data-tab="games"],body.gp-partner .subnav[data-for="games"]
 .gphome .gpcode{margin:14px 0 12px;font-size:22px}
 .gphome .acts{display:flex;gap:8px}
 .gphome .acts .btn{flex:1}
-.rl-guest{margin:12px 0 0;border-radius:4px}
+.rl-guest{margin:12px 0 0;border-radius:12px;border-color:var(--line)}
 `;document.head.appendChild(s)})();
 
 /* leaders: QR for an event */
