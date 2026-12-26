@@ -238,7 +238,7 @@ function trTabs(cur){return `<div class="seg" role="group" aria-label="Golf sect
 function trWire(){document.querySelectorAll('.joinlive').forEach(b=>b.onclick=()=>{const c=prompt('Live round code from your scorekeeper (5 letters and numbers)');if(c)trJoin(c)});document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='courses'){try{parent.postMessage({golfCourses:1},location.origin)}catch(e){}return}location.hash='#/'+b.dataset.tab});
   document.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>location.hash='#/round/'+b.dataset.round)}
 
-function hub(h){$('#app').className='wrap';
+function hub(h){$('#app').className='wrap gmpg';
   if(!G.setup){if(G.rounds.some(r=>!r.demo))G.setup=true;else if(!h.startsWith('welcome')&&!h.startsWith('events'))return trWelcome()}
   const[a,b]=h.split('/');
   if(EMBED)try{parent.postMessage({golf:a==='group'||a==='new'&&b&&b!=='solo'&&b!=='crew'?'groups':a==='round'||a===''||a==='new'||a==='welcome'?'me':a},location.origin)}catch(e){}
@@ -294,7 +294,7 @@ function trMe(){const my=trMine(),full=my.filter(x=>x.p.holes===18&&x.p.par>=66)
    <section class="card gmyou"><h2>Your game</h2>
     <div class="gmst"><button id="editMe"><b>${hcTop}</b><span>Handicap</span></button><div><b>${grossA.length?Math.round(trAvg(grossA)):'-'}</b><span>Average</span></div><div><b>${best?best.p.gross:'-'}</b><span>Best</span></div></div>
     <p>${best?`Best was ${toPar(best.p.gross-best.p.par)==='E'?'even':toPar(best.p.gross-best.p.par)} on ${trDay(best.r.date)}. ${grossA.length} full round${grossA.length===1?'':'s'} so far.`:hcTop==='-'?'Tap Handicap to enter yours, or play 3 full rounds and the app works it out.':'Average and best show after a full 18.'}</p></section>
-   <div class="gmtwo">${pair('button','class="joinlive"','broadcast','Join live','Follow a round')}${TR_TOK()?pair('button','data-bringguest','ticket','Bring a guest','72 hour pass'):''}${window.RNGCBAG?pair('a','href="#/bag"','golf','My bag',RNGCBAG.line()):''}${typeof ballLink==='function'?pair('a','href="#/balls"','crosshair','My shots',(G.balls||[]).length?(G.balls||[]).length+' marked':'Where they land'):''}</div>
+   <div class="gmtwo">${pair('button','class="joinlive"','broadcast','Join live','Follow a round')}${TR_TOK()?pair('button','data-bringguest','ticket','Bring a guest','72 hour pass'):''}${window.RNGCBAG?pair('a','href="#/bag"','golf','My bag',RNGCBAG.line()):''}${typeof ballLink==='function'?pair('a','href="#/balls"','crosshair','My shots',(G.balls||[]).length?(G.balls||[]).length+' marked':'Mark a ball'):''}</div>
    <div class="gmh"><h2>Recent rounds</h2>${my.length?'<a class="linkbtn" href="#/log">See all</a>':''}</div>
    ${my.length?`<div class="gmlist">${my.slice(0,3).map(({r,p})=>gmRow(r,p)).join('')}</div>`:`<p class="gmnone">No rounds yet. Your first one lands here.</p>`}
    ${G.rounds.some(r=>r.demo)?`<p class="note"><i class="ph-bold ph-flask"></i><span>These are sample rounds so you can see how it works. <button class="linkbtn" id="clearDemo" style="margin:0;min-height:0">Clear samples</button></span></p>`:''}
