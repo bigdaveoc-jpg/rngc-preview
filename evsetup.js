@@ -59,7 +59,7 @@ function open(id,tile){const e=evOf(id);if(!e)return;
   if(!C().canInfo(e)){say('Club admins and this chapter\'s president change this event.');return}
   ST={id,tile:tile||'details',field:null,cards:{},here:{},closed:null,started:null,live:false,mv:null,upl:null,loaded:false};
   openSheet('<div id="es" class="es"></div>');draw();
-  call('/event/board',{ev:id}).then(j=>{if(!ST||ST.id!==id)return;ST.field=j.field||{teams:[],bench:[],cfg:{}};ST.cards=j.cards||{};ST.here=j.here||{};ST.closed=j.closed||null;C().ended(id,j.closed);ST.started=j.started||null;ST.live=!!j.live;ST.loaded=true;
+  call('/event/board',{ev:id}).then(j=>{if(!ST||ST.id!==id)return;ST.field=j.field||{teams:[],bench:[],cfg:{}};ST.cards=j.cards||{};ST.here=j.here||{};ST.closed=j.closed||null;C().ended(id,j.closed);ST.started=j.started||null;ST.live=!!j.live;ST.loaded=true;goingLoad(id);lastLoad(id);
     if(!tile&&(isDay(e)||!teamsOf().length&&e.course))ST.tile='teams';draw()},()=>{if(ST&&ST.id===id){ST.loaded=true;ST.err=1;draw()}});
   if(e.course)lib().then(()=>tilesOnly()).catch(()=>{})}
 const isDay=e=>e&&e.date===today();
@@ -99,12 +99,16 @@ const PANE={
  teams(){const t=teamsOf(),b=benchOf();
   if(ST.upl)return uploadPreview();
   const all1=t.every(g=>g.start===1),going=Object.values(ST.cards||{}).some(c=>c&&c.scores&&Object.keys(c.scores).length);
-  return `<div class="es-pb es-tm"><div class="es-sum"><b id="esCount">${countLine()}</b><button type="button" class="es-sm" data-espaste>Paste a list</button></div>
+  return `<div class="es-pb es-tm"><div class="es-sum"><b id="esCount">${countLine()}</b>${canDraw()?'':'<button type="button" class="es-sm" data-espaste>Paste a list</button>'}</div>
+   ${canDraw()?`<div class="es-g2 es-two"><button type="button" class="es-sm" data-esdraw>Draw teams</button><button type="button" class="es-sm" data-espaste>Paste a list</button></div><div id="esDrawQ" class="es-dq" hidden></div>`:''}
    <div id="esPasteBox" hidden>${dropZone()}</div>
    ${t.length?'':'<p class="meta" id="esTip" style="margin:6px 0 0">Type a name, tap return, type the next one.</p>'}
    ${t.length>1&&!going?`<div class="es-g2" role="group" aria-label="Where the groups start"><button type="button" class="es-sm" data-eswhere="one" aria-pressed="${all1}">All start on hole 1</button><button type="button" class="es-sm" data-eswhere="shotgun" aria-pressed="${!all1}">Shotgun start</button></div>`:''}
+   ${t.length>1&&all1&&!ST.closed?(clock(F().start)==null?'<button type="button" class="linkbtn es-tt" data-est="details">Add the first tee time to get a time for each group</button>':`<label class="es-tt">Tee times <select data-esgap aria-label="Minutes between groups"><option value="0">Off</option>${[7,8,9,10,12,15].map(n=>`<option value="${n}" ${n===gapOf()?'selected':''}>${n} min apart</option>`).join('')}</select></label>`):''}
    ${ST.undo?`<div class="es-moving"><span><b>${esc(ST.undo.n)}</b> ${esc(ST.undo.to)}</span><button type="button" class="es-sm" data-esundo>Undo</button></div>`:''}
    ${b.length?`<section class="es-gp" data-drop="bench"><div class="es-gh"><b>Not on a team</b></div>${b.map((p,j)=>rowHTML('b',j,p)).join('')}</section>`:''}
+   <div id="esLast">${lastHTML()}</div>
+   <div id="esGo">${goingHTML()}</div>
    <div id="esGroups">${t.map((g,i)=>grpHTML(g,i)).join('')}${openSpot()?'':grpHTML(null,t.length)}</div></div>
    ${t.length?`<div class="es-pf">${openSpot()?'<button type="button" class="linkbtn" data-esaddg>Add a group</button>':''}<button type="button" class="linkbtn danger" data-esclear>Clear all</button></div><div id="esClearQ" class="es-pb" hidden></div>`:''}`},
  game(e){if(!e.course)return `<div class="es-pb"><p class="meta">Pick the course in Details first. It's saved with the event for the live scorecard.</p><button type="button" class="btn full sq" data-est="details" style="width:100%;margin-top:10px">Pick the course</button></div>`;
@@ -139,6 +143,16 @@ const ALLOW={scramble:100,bestball:85,best2:85,shamble:85,stroke:95,stableford:9
 const size=()=>{const e=evOf(ST.id);return e&&+e.team>=2?Math.min(6,+e.team):4};
 const openSpot=()=>teamsOf().some(g=>g.players.length<size());
 const countLine=()=>teamsOf().length?many(teamsOf().length,'group')+' · '+many(np(),'player'):'Add the players';
+/* Draw teams, a blind draw: everyone on the list, mixed into even groups. The groups keep their holes. Gone once a group has a score */
+const pool=()=>teamsOf().flatMap(g=>g.players).concat(benchOf());
+const scored=()=>Object.values(ST.cards||{}).some(c=>c&&c.scores&&Object.keys(c.scores).length);
+const canDraw=()=>!ST.closed&&!scored()&&pool().length>size();
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function drawTeams(even){const was={teams:JSON.stringify(teamsOf()),bench:JSON.stringify(benchOf())},all=mix(pool().slice()),G=Math.ceil(all.length/size());
+  if(even)all.sort((a,b)=>(a.hcp==null?99:a.hcp)-(b.hcp==null?99:b.hcp));   /* best player of each group first, then back the other way, so the groups come out close */
+  const t=teamsOf();t.forEach(g=>{g.players=[]});while(t.length>G)t.pop();while(t.length<G)if(!makeGroup(nextStart()))return;
+  all.forEach((p,i)=>{const r=Math.floor(i/G),k=i%G;t[even&&r%2?G-1-k:k].players.push(p)});F().bench=[];ST.mv=null;
+  const saved=saveField();ST.undo=Object.assign(was,{n:'Teams drawn',to:''});draw();saved.catch(()=>{})}
 /* handicaps: 12, 8.4, or +2 for a plus player (kept as -2) */
 const readH=v=>{const s=String(v==null?'':v).trim().replace(',','.');if(!/^[+-]?\d{1,2}(\.\d)?$/.test(s))return null;const n=s[0]==='+'?-parseFloat(s.slice(1)):parseFloat(s);return n>=-10&&n<=54?n||0:null};
 const showH=h=>h==null?'':h<0?'+'+(-h):String(h);
@@ -150,10 +164,15 @@ function rowHTML(g,j,p){const on=ST.mv&&ST.mv.g===g&&ST.mv.j===j;
 function actHTML(g,j){const t=teamsOf();return `<div class="es-act">${t.length>1||g==='b'?`<span>Move to</span>${t.map((x,i)=>i===g?'':`<button type="button" class="es-sm" data-esto="${i}" ${x.players.length>=6?'disabled':''} aria-label="Group ${esc(x.id.slice(1))}">${esc(x.id.slice(1))}</button>`).join('')}`:''}${g==='b'?'':'<button type="button" class="es-sm" data-esto="bench">Off the team</button>'}<button type="button" class="es-sm danger" data-esdel>Remove</button></div>`}
 const addHTML=i=>`<div class="es-r new"><span class="es-n" aria-hidden="true">+</span><input class="es-nm" data-esnm="${i}" maxlength="48" placeholder="Player name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Add a player"><input class="es-hc" data-esnh="${i}" inputmode="decimal" maxlength="5" placeholder="Hcp" enterkeyhint="next" autocomplete="off" aria-label="Their handicap, optional"></div>`;
 function grpHTML(g,i){const v=!g,start=v?nextStart():g.start,ps=v?[]:g.players;
-  return `<section class="es-gp" data-drop="${v?'':i}" data-gi="${i}"><div class="es-gh"><b>${v?(teamsOf().length?'Next group':'First group'):'Group '+esc(g.id.slice(1))}</b>${v?'':`<input class="es-tname" data-estn="${i}" maxlength="24" value="${esc(nameOf(g))}" placeholder="Team name" aria-label="Team name, optional">`}
+  return `<section class="es-gp" data-drop="${v?'':i}" data-gi="${i}"><div class="es-gh">${v?`<b>${teamsOf().length?'Next group':'First group'}</b>`:headB(g,i)}${v?'':`<input class="es-tname" data-estn="${i}" maxlength="24" value="${esc(nameOf(g))}" placeholder="Team name" aria-label="Team name, optional">`}
     <label class="es-hl">Hole <select class="es-hole" data-eshole="${i}" aria-label="Starting hole">${Array.from({length:18},(_,h)=>`<option ${h+1===start?'selected':''}>${h+1}</option>`).join('')}</select></label></div>
    ${ps.map((p,j)=>rowHTML(i,j,p)).join('')}${ps.length<size()?addHTML(i):ps.length<6?`<button type="button" class="linkbtn es-xtra" data-esmore="${i}">Add one more</button>`:''}
    ${!v&&!ps.length?`<button type="button" class="linkbtn es-xtra danger" data-esrm="${i}">Remove this group</button>`:''}</section>`}
+/* each group's tee time: the first tee plus so many minutes a group, when they all go off one hole */
+const clock=s=>{const m=/(\d{1,2})(?::(\d\d))?\s*([ap])\.?m/i.exec(String(s||''));if(!m||+m[1]<1||+m[1]>12||+(m[2]||0)>59)return null;return (+m[1]%12+(m[3].toLowerCase()==='p'?12:0))*60+ +(m[2]||0)};
+const gapOf=()=>+((F().cfg||{}).gap||0);
+const teeTime=i=>{const c=clock(F().start),t=teamsOf(),n=gapOf();if(c==null||!n||t.some(g=>g.start!==t[0].start))return '';const m=(c+i*n)%1440;return (Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m<720?' AM':' PM')};
+const headB=(g,i)=>{const w=teeTime(i);return `<b>${w||'Group '+esc(g.id.slice(1))}${w?`<small>Group ${esc(g.id.slice(1))}</small>`:''}</b>`};
 /* where the next group starts: off hole 1 with the rest, or the next open hole on a shotgun */
 function nextStart(){if(ST.vh)return ST.vh;const t=teamsOf(),shot=t.length>1?!t.every(g=>g.start===t[0].start):/shotgun/i.test(F().start||'');
   if(!shot)return t.length?t[0].start:1;let h=1;while(h<18&&t.some(g=>g.start===h))h++;return h}
@@ -163,18 +182,33 @@ function makeGroup(h){const t=teamsOf(),used=new Set(t.map(g=>g.id));if(t.length
 function commit(inp,next){const row=inp.closest('.es-r'),sec=inp.closest('.es-gp'),i=+inp.dataset.esnm,hb=row.querySelector('[data-esnh]');
   let name=inp.value.replace(/[<>"`\\]/g,'').replace(/\s+/g,' ').trim(),h=readH(hb.value);const m=/^(.*[a-z.])[\s,]+\(?([+-]?\d{1,2}(?:\.\d)?)\)?$/i.exec(name);
   if(m&&readH(m[2])!=null){name=m[1].replace(/,$/,'').trim();if(h==null)h=readH(m[2])}   /* "Mike Jones 12" */
-  name=name.slice(0,40);if(!name)return null;if(h==null&&seen()[low(name)]!=null)h=seen()[low(name)];
+  name=name.slice(0,40);if(!name)return null;if(h==null)h=knownH(name);
   if(teamsOf().concat({players:benchOf()}).some(g=>g.players.some(p=>low(p.name)===low(name))))say(name+' is in twice now.');
   let g=teamsOf()[i];const fresh=!g;if(fresh){g=makeGroup(+(sec.querySelector('.es-hole')||{}).value||1);if(!g)return null}
   const p={id:mkId(),name,hcp:h};g.players.push(p);seeH(name,h);const j=g.players.length-1;hint(null);
   row.outerHTML=rowHTML(i,j,p);
-  if(fresh){sec.dataset.drop=i;sec.querySelector('.es-gh b').outerHTML=`<b>Group ${esc(g.id.slice(1))}</b><input class="es-tname" data-estn="${i}" maxlength="24" value="" placeholder="Team name" aria-label="Team name, optional">`}
+  if(fresh){sec.dataset.drop=i;sec.querySelector('.es-gh b').outerHTML=`${headB(g,i)}<input class="es-tname" data-estn="${i}" maxlength="24" value="" placeholder="Team name" aria-label="Team name, optional">`}
   if(g.players.length<size())sec.insertAdjacentHTML('beforeend',addHTML(i));
   else if(!openSpot()&&!document.querySelector(`#esGroups [data-gi="${teamsOf().length}"]`))document.getElementById('esGroups').insertAdjacentHTML('beforeend',grpHTML(null,teamsOf().length));
-  const tip=document.getElementById('esTip');if(tip)tip.remove();const c=document.getElementById('esCount');if(c)c.textContent=countLine();
+  const tip=document.getElementById('esTip');if(tip)tip.remove();const c=document.getElementById('esCount');if(c)c.textContent=countLine();goingDraw();
   saveField().catch(()=>{});
   if(next){const n=sec.querySelector('[data-esnm]')||document.querySelector('#esGroups [data-esnm]');if(n){n.focus();const r=n.getBoundingClientRect();if(r.bottom>innerHeight*.5)n.closest('.es-gp').scrollIntoView({block:'center'})}}
   return p}
+/* handicaps from each player's last event (club server, going.py): one tap fills the empty boxes, and a typed name brings its own */
+const lastLoad=id=>call('/admin/event-last-hcps',{ev:id}).then(j=>{if(!ST||ST.id!==id)return;ST.last=j.hcps||{};lastDraw()},()=>{});
+const knownH=n=>{const a=seen()[low(n)],b=(ST.last||{})[low(n)];return a!=null?a:b!=null?b:null};
+const lastFor=()=>pool().filter(p=>p.hcp==null&&knownH(p.name)!=null);
+const lastHTML=()=>{const n=lastFor().length;return n&&!ST.closed?`<button type="button" class="es-sm" data-eslast>Fill in ${many(n,'handicap')} from their last event</button>`:''};
+const lastDraw=()=>{const z=document.getElementById('esLast');if(z)z.innerHTML=lastHTML()};
+/* who tapped Interested on this event (club server, going.py): a tap puts them in the next open spot, so nobody types those names */
+const goingLoad=id=>call('/admin/event-going',{ev:id}).then(j=>{if(!ST||ST.id!==id)return;ST.going=(j.items||[]).map(x=>String(x.name||'').replace(/[<>"`\\]/g,'').trim().slice(0,40)).filter(Boolean);goingDraw()},()=>{});
+const goingLeft=()=>{const inn=new Set(teamsOf().flatMap(g=>g.players).concat(benchOf()).map(p=>low(p.name))),seenN=new Set();return (ST.going||[]).filter(n=>!inn.has(low(n))&&!seenN.has(low(n))&&seenN.add(low(n)))};
+function goingHTML(){const L=goingLeft();if(!L.length||ST.closed)return '';const show=ST.goAll?L:L.slice(0,8);
+  return `<section class="es-gp es-go"><div class="es-gh"><b>Interested · ${L.length}</b>${L.length>1?'<button type="button" class="es-sm" data-esintall>Add all</button>':''}</div><div class="es-g2">${show.map(n=>`<button type="button" class="es-sm" data-esint="${esc(n)}" aria-label="Add ${esc(n)} to a team"><i aria-hidden="true">+</i><span>${esc(n)}</span></button>`).join('')}</div>${L.length>show.length?`<button type="button" class="linkbtn es-xtra" data-esintmore>Show ${L.length-show.length} more</button>`:''}</section>`}
+const goingDraw=()=>{const g=document.getElementById('esGo');if(g)g.innerHTML=goingHTML()};
+function goingAdd(L){const was={teams:JSON.stringify(teamsOf()),bench:JSON.stringify(benchOf())};let n=0;
+  for(const name of L){const g=teamsOf().find(x=>x.players.length<size())||makeGroup(nextStart());if(!g)break;g.players.push({id:mkId(),name,hcp:knownH(name)});n++}
+  if(!n)return;const saved=saveField();ST.undo=Object.assign(was,{n:n>1?many(n,'player'):L[0],to:n>1?'are in':'is in'});draw();saved.catch(()=>{})}
 /* club members come up as you type, so a tap fills the name in */
 function hint(inp){document.querySelectorAll('#es .es-hint').forEach(x=>x.remove());if(!inp)return;const v=low(inp.value);if(v.length<2)return;
   const D=typeof DIR!=='undefined'?DIR:null;if(D&&!D.items&&!ST.dir){ST.dir=1;if(typeof loadDir==='function')loadDir().then(()=>{if(document.activeElement===inp)hint(inp)})}
@@ -185,7 +219,7 @@ function detailFields(e,n){const sel=(k,v)=>+e.team===v;
   return `${n&&chs.length>1?`<div class="es-lbl" style="margin-top:0">Chapter</div><div class="es-g3">${chs.map(c=>`<button type="button" class="es-sm" data-esch="${c}" aria-pressed="${ST.newev.chapter===c}">${c}</button>`).join('')}</div>`:''}
    <label for="esN">Event name</label><input class="field" id="esN" data-esinfo="name" required minlength="3" maxlength="70" value="${esc(e.name||'')}" placeholder="RNGC vs ...">
    <div class="two"><div><label for="esD">Date</label><input class="field" id="esD" data-esinfo="date" type="date" value="${esc(e.date||'')}"></div>
-    <div><label for="esS">First tee</label><input class="field" id="esS" data-esstart maxlength="40" value="${esc(n?'':(F().start||''))}" placeholder="8:00 am"></div></div>
+    <div><label for="esS">First tee</label><input class="field" id="esS" data-esstart maxlength="40" value="${esc(n?(n.start||''):(F().start||''))}" placeholder="8:00 am"></div></div>
    <label for="esW">Course</label><div class="es-course"><input class="field" id="esW" autocomplete="off" maxlength="90" value="${esc(e.where||'')}" placeholder="Start typing: Los Serranos"><div id="esSug"></div></div>
    <p class="meta${e.course?' es-ok':''}" id="esWhy">${e.course?'✓ '+esc(courseName(e.course)||'On our course list'):'Pick it from the list so the scorecard knows the holes.'}</p>
    ${n?`<button type="button" class="btn full sq" data-esmake style="width:100%;margin-top:6px"><i class="ph-bold ph-plus"></i> Make the event</button><p class="meta" id="esMakeErr" role="alert" style="color:#ffb3b5"></p>`:''}
@@ -265,6 +299,15 @@ document.addEventListener('click',ev=>{const box=document.getElementById('es');i
   if(b=q('[data-esp]')){const [a,j0]=b.dataset.esp.split(':'),g=a==='b'?'b':+a,j=+j0,mv=ST.mv;ST.mv=mv&&mv.g===g&&mv.j===j?null:{g,j};draw();return}
   if(b=q('[data-esto]')){move(ST.mv.g,ST.mv.j,b.dataset.esto);return}
   if(q('[data-esdel]')){const was={teams:JSON.stringify(teamsOf()),bench:JSON.stringify(benchOf())},p=take(ST.mv.g,ST.mv.j);ST.mv=null;const sv=saveField();ST.undo=Object.assign(was,{n:p.name,to:'is out of the event'});draw();sv.catch(()=>{});return}
+  if(q('[data-esdraw]')){const all=pool(),h=all.filter(p=>p.hcp!=null).length>all.length/2,z=document.getElementById('esDrawQ');
+    if(!h&&!teamsOf().length){drawTeams();return}
+    z.hidden=false;z.innerHTML=`<p><b>Mix all ${all.length} players into ${many(Math.ceil(all.length/size()),'group')}?</b></p><div class="two"><button type="button" class="btn sq" data-esdraw2="">${h?'Random':'Mix them'}</button>${h?'<button type="button" class="btn sq" data-esdraw2="1">Even by handicap</button>':'<button type="button" class="btn ghost sq" data-esdrawx>Not now</button>'}</div>`;return}
+  if(b=q('[data-esdraw2]')){drawTeams(!!b.dataset.esdraw2);return}
+  if(q('[data-esdrawx]')){document.getElementById('esDrawQ').hidden=true;return}
+  if(q('[data-eslast]')){const was={teams:JSON.stringify(teamsOf()),bench:JSON.stringify(benchOf())},L=lastFor();L.forEach(p=>{p.hcp=knownH(p.name)});const sv=saveField();ST.undo=Object.assign(was,{n:many(L.length,'handicap'),to:'filled in'});draw();sv.catch(()=>{});return}
+  if(b=q('[data-esint]')){goingAdd([b.dataset.esint]);return}
+  if(q('[data-esintall]')){goingAdd(goingLeft());return}
+  if(q('[data-esintmore]')){ST.goAll=1;goingDraw();return}
   if(b=q('[data-espick]')){const r=b.closest('.es-hint').previousElementSibling,i=r&&r.querySelector('[data-esnm]');if(i){i.value=b.dataset.espick;commit(i,true)}return}
   if(b=q('[data-esmore]')){const k=b.dataset.esmore;b.outerHTML=addHTML(k);const i=box.querySelector(`[data-esnm="${k}"]`);if(i)i.focus();return}
   if(b=q('[data-eswhere]')){const sg=b.dataset.eswhere==='shotgun';teamsOf().forEach((g,i)=>{g.start=sg?i%18+1:1});draw();saveField().catch(()=>{});return}
@@ -293,6 +336,7 @@ document.addEventListener('click',ev=>{const box=document.getElementById('es');i
     z.innerHTML=on?`<button type="button" class="btn sq" data-escan2="0" style="width:100%">Show it to members again</button>`:`<p><b>Cancel ${esc(e.name)}?</b> It comes off everyone's Events page, yours too. Nobody gets a message. You can bring it back in Chapter tools, Your events.${ST.live&&!ST.closed?' It is live now, so end the event first.':''}</p><div class="two"><button type="button" class="btn sq" data-escan2="1">Cancel it</button><button type="button" class="btn ghost sq" data-escanx>Keep it</button></div>`;return}
   if(q('[data-escanx]')){document.getElementById('esCanQ').hidden=true;return}
   if(b=q('[data-escan2]')){saveInfo({cancelled:b.dataset.escan2==='1'}).then(()=>{draw();say(b.dataset.escan2==='1'?'Event cancelled':'Event is back on')}).catch(()=>{});return}
+  if(b=q('[data-escopy]')){copyLast(b);return}
   if(q('[data-esmake]')){makeEvent();return}
   /* game */
   const cfg=cfg0;
@@ -322,6 +366,8 @@ document.addEventListener('input',ev=>{const t=ev.target,box=document.getElement
   if(t.dataset.esinfo){const k=t.dataset.esinfo;if(ST.newev){ST.newev[k]=t.value;return}
     if(k==='name'&&t.value.trim().length<3)return;if(k==='date'&&!t.value)return;
     later('info:'+k,()=>C().saveInfo(ST.id,{[k]:k==='cap'?Math.max(0,Math.min(500,parseInt(t.value,10)||0)):(k==='url'?t.value.trim():t.value)}).then(j=>{tilesOnly();return j}));return}
+  if(t.hasAttribute('data-escopyp')){ST.newev.copy.bring=t.checked;return}
+  if(t.hasAttribute('data-esgap')){F().cfg=Object.assign({},F().cfg,{gap:+t.value});draw();saveCfg().catch(()=>{});return}
   if(t.hasAttribute('data-esstart')){if(ST.newev){ST.newev.start=t.value;return}F().start=t.value;later('start',()=>call('/admin/field',{ev:ST.id,start:t.value}));return}
   if(t.dataset.estn!=null){const g=teamsOf()[+t.dataset.estn];if(!g)return;const v=t.value.trim();if(v&&v.length<2)return;
     later('tn:'+g.id,()=>call('/event/name',{ev:ST.id,team:g.id,name:v}).then(r=>{(ST.cards[g.id]||(ST.cards[g.id]={})).name=r.name;return r}));return}
@@ -362,7 +408,19 @@ function openNew(){if(!C().canLead()){say('Club admins and chapter presidents ma
   const chs=(C().mine?C().mine():[]).filter(c=>c!=='Club');
   ST={id:'',newev:{chapter:chs[0]||'',team:4},field:{teams:[],bench:[],cfg:{}},cards:{},upl:null,loaded:true};
   openSheet(`<div id="es" class="es"><div class="es-top"><h3>New event</h3><span id="esSaved" class="es-saved"></span></div><p class="meta es-sub">Members see it once you make it.</p>
-    <section class="es-pane"><div class="es-pb">${detailFields({team:4},true)}</div></section></div>`)}
+    <section class="es-pane"><div class="es-pb" id="esNewF">${copyHTML()}${detailFields({team:4},ST.newev)}</div></section></div>`)}
+/* Copy last event: the course, first tee, price, team size, rules and game come over. The date is left for them, and the players only if ticked */
+const lastEv=()=>{try{const d=today(),L=EVENTS.filter(e=>C().canInfo(e)&&e.status!=='cancelled').sort((a,b)=>a.date<b.date?1:-1);return L.find(e=>e.date<=d)||L[0]||null}catch(x){return null}};
+function copyHTML(){const n=ST.newev,e=lastEv();if(!e)return '';
+  if(!n.copy)return `<button type="button" class="btn ghost full sq es-copy" data-escopy><i class="ph-bold ph-copy" aria-hidden="true"></i> Copy ${esc(e.name)}</button>`;
+  const k=n.copy.players.length;return `<p class="es-ok" role="status">✓ Copied from ${esc(n.copy.name)}. Pick the new date.</p>${k?`<label class="es-tick"><input type="checkbox" data-escopyp ${n.copy.bring?'checked':''}> Bring its ${many(k,'player')}</label>`:''}`}
+function copyLast(b){const e=lastEv(),n=ST.newev,st=ST;if(!e)return;b.disabled=true;note('Copying...');
+  call('/event/board',{ev:e.id}).then(j=>{if(ST!==st)return;const f=j.field||{},had=n.name||'';
+    Object.assign(n,{name:had||e.name,start:n.start||f.start||'',where:e.where||'',course:e.course||'',price:e.price||'',cap:e.cap||'',team:+e.team||4,note:e.note||'',rules:e.rules||''});
+    if((C().mine?C().mine():[]).includes(e.chapter))n.chapter=e.chapter;
+    n.copy={name:e.name,cfg:f.cfg||null,players:(f.teams||[]).flatMap(t=>t.players||[]).concat(f.bench||[]).slice(0,200),bring:false};note('');
+    document.getElementById('esNewF').innerHTML=copyHTML()+detailFields(n,n);const d=document.getElementById('esD');if(d)d.focus()},
+   x=>{b.disabled=false;note(why(x),1)})}
 function makeEvent(){const n=ST.newev,err=document.getElementById('esMakeErr'),b=document.querySelector('[data-esmake]');
   if(!n.name||n.name.trim().length<3){err.textContent='Give the event a name.';return}if(!n.date){err.textContent='Pick a date.';return}
   if(ST.upl&&U().check(U().place(ST.upl.groups,ST.upl.mode)).length){err.textContent='Fix the teams sheet first, or tap Clear.';return}
@@ -370,7 +428,8 @@ function makeEvent(){const n=ST.newev,err=document.getElementById('esMakeErr'),b
   call('/admin/event-new',{chapter:n.chapter,name:n.name,date:n.date,price:n.price||'',where:n.where||'',course:n.course||'',url:'',note:n.note||'',rules:n.rules||'',
     cap:Math.max(0,Math.min(500,parseInt(n.cap,10)||0)),team:n.team||0})
    .then(async j=>{C().took(j.ev,j.info,true);const id=j.ev;
-     if(n.start)await call('/admin/field',{ev:id,start:n.start}).catch(()=>{});
+     const f={};if(n.start)f.start=n.start;if(n.copy&&n.copy.cfg)f.cfg=n.copy.cfg;if(n.copy&&n.copy.bring&&!ST.upl)f.bench=n.copy.players.map(p=>cleanP({id:mkId(),name:p.name,hcp:p.hcp}));
+     if(Object.keys(f).length)await call('/admin/field',Object.assign({ev:id},f)).catch(()=>say('Event made. Check the first tee, game and players in Event setup.'));
      if(ST.upl){err.textContent='Event made. Saving the teams...';ST.id=id;try{await saveTeamsFrom(id,placed())}catch(e){say('Event made. The teams didn\'t save: add them on Teams.')}}
      say('Event made');open(id,n.course?'teams':'details')})
    .catch(x=>{b.disabled=false;err.textContent=x.status===401?'Your sign-in ran out. Sign in again.':x.message})}
