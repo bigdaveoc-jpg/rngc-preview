@@ -6,16 +6,16 @@
 const css=`
 #v-games .tgmap{height:clamp(200px,36dvh,420px);margin-top:12px}
 .tghead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:14px}
-.tghead b{font-size:19px;line-height:1.2;min-width:0}.tghead span{flex:none;color:var(--muted);font-size:15px}
+.tghead b{font:800 22px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;min-width:0}.tghead span{flex:none;color:var(--muted);font-size:15px}
 .tgact{margin-top:12px}.tgact .btn{width:100%;min-height:52px;font-size:17px}
 .tgme{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-left:4px solid #4b9bff}
 .tgme b{display:block;font-size:17px}.tgme span{display:block;line-height:1.35;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
 .tgme .btn{width:auto;min-height:44px;font-size:15px;padding:0 14px}
 .tgme .link{grid-column:1/-1;justify-self:start;min-height:44px;margin:-8px 0 -10px;color:var(--silver);font-size:15px;font-weight:600;text-decoration:underline}
-.tglist{margin:10px 0 0}
-.tgrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:68px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left;color:var(--text)}
-.tgrow:last-child{border-bottom:0}.tgrow .av{width:46px;height:46px;flex:none}
-.tgrow b{display:block;font-size:17px;line-height:1.25}.tgrow span span,.tgrow .w{display:block;color:var(--muted);font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.tglist{display:grid;gap:10px;margin:10px 0 0}
+.tgrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:68px;padding:12px 14px;border:1px solid var(--glass-edge,var(--line));border-radius:16px;background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 55%,rgba(255,255,255,.05));text-align:left;color:var(--text)}
+.tgrow .av{width:46px;height:46px;flex:none}
+.tgrow b{display:block;font:700 20px/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}.tgrow span span,.tgrow .w{display:block;color:var(--muted);font-size:15px;line-height:1.3;overflow-wrap:anywhere}
 .tgrow time{color:var(--silver);font-size:15px;font-weight:600;white-space:nowrap}
 .tgnone{margin:14px 0 0;color:var(--muted);font-size:16px;text-align:center}
 .tgsoon p{margin:4px 0 12px;font-size:16px;color:var(--muted)}.tgsoon b{font-size:18px}.tgsoon .btn{width:100%}
@@ -54,7 +54,7 @@ function render(v,seg){
   T.fitted='';T.marks=[];T.map=null;
   v.innerHTML=seg+`<div class="tghead"><b>${esc(gTitle(n))}</b><span>${g?(Date.now()<kickMs(g)?'Kickoff '+esc(g.kick)+' PT':'Game on'):''}</span></div>
    ${g?`<div class="mapbox tgmap" id="tgMap" role="region" aria-label="Map of members at the tailgate"></div><div class="tgact" id="tgAct"></div><div class="tglist" id="tgList" aria-live="polite"></div>`
-   :`<div class="mapbox tgmap" id="tgMap" role="region" aria-label="Map of ${esc(V.n)}"></div><div class="card tgsoon tgact">${soon(n)}</div>`}`;
+   :`<div class="mapbox tgmap" id="tgMap" role="region" aria-label="Map of ${esc(V.n)}"></div><div class="hmlist tgact">${soon(n)}</div>`}`;
   mapsReady(()=>withMaps(ok=>{const el=document.getElementById('tgMap');if(!el||!el.isConnected)return;
     if(!ok){el.remove();return}       /* the list and Directions work without the map */
     T.map=makeMap(el,'tail',[V.lat,V.lng],15,ok);
@@ -64,8 +64,9 @@ function render(v,seg){
   paint();load();locate();
 }
 function soon(n){
-  if(!signedIn())return `<b>Find members at the game</b><p>Share your spot, or see where everyone is.</p><button class="btn" type="button" data-signin><i class="ph-bold ph-sign-in"></i> Sign in</button>`;
-  return `<b>Opens ${n.tbd?'on game day':esc(gDay(n))}</b><p>Share your spot, and members will find you.</p>${alertsOn()?'':`<button class="btn ghost" type="button" data-rl="alerts"><i class="ph-bold ph-bell-ringing"></i> Tell me when members arrive</button>`}`}
+  if(!signedIn())return hmRow('sign-in','Find members at the game','Sign in to share your spot or see theirs','data-signin',{c:'main'});
+  return hmRow('calendar-check',n.tbd?'Opens on game day':'Opens '+esc(gDay(n)),'Share your spot, and members will find you','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')
+   +(alertsOn()?'':hmRow('bell-ringing','Tell me when members arrive','An alert on this phone','data-rl="alerts"',{c:'main'}))}
 const gDay=g=>{const f=fmtDate(g.date);return `${f.dow}, ${f.m} ${f.d}`};
 const alertsOn=()=>{try{const p=JSON.parse(localStorage.getItem('rngc-alerts')||'{}');return !!p.on&&p.tail!==false}catch(e){return false}};
 
