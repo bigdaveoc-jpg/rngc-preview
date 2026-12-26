@@ -109,29 +109,29 @@ window.trBalls=function(){const b=list(),c=courseId();
   const tee=b.filter(x=>x.shot===1&&x.par>=4),app=b.filter(x=>!(x.shot===1&&x.par>=4)&&x.aim>=40&&x.aim<=260),p3=b.filter(x=>x.shot===1&&x.par===3);
   const fw=tee.filter(x=>x.lie==='fairway').length,gr=app.concat(p3).filter(x=>x.lie==='green').length,apn=app.length+p3.length;
   const shortN=app.concat(p3).filter(x=>x.long<-5).length,longN=app.concat(p3).filter(x=>x.long>5).length;
-  const tile=(v,l,s)=>`<div class="card"><b>${v}</b><span>${l}</span><small>${s}</small></div>`;
+  
   const byClub=CLUBS.map(([k,l])=>{const s=b.filter(x=>x.club===k);return s.length?{l,n:s.length,d:avg(s.map(x=>x.d)),off:avg(s.map(x=>x.off)),sp:s.length>1?Math.sqrt(avg(s.map(x=>(x.off-avg(s.map(y=>y.off)))**2))):0}:null}).filter(Boolean).concat(window.RNGCBAG?RNGCBAG.rows():[]);
   const holes={};for(const x of b)if(x.c===c)(holes[x.h]=holes[x.h]||[]).push(x);
-  $('#app').className='wrap';
-  $('#app').innerHTML=trBar('Where my ball goes',b.length?b.length+' ball'+(b.length===1?'':'s')+' marked':'Ball marks from GPS',trBack('#/me'))+`
-   ${!b.length?`<section class="card tcard"><div class="trow"><span>No balls marked yet. On the hole screen, walk up to your ball and tap <b style="display:inline">Mark my ball</b>. Each mark saves the distance, left or right, the yards left and the lie. After a few rounds your patterns show up here.</span></div></section>`:`
-   ${tee.length?`<div class="lbl">Off the tee · par 4s and 5s</div>
-   <div class="tiles">${tile(r0(avg(tee.map(x=>x.d))),'Avg drive',tee.length+' marked')}${tile(r0(fw/tee.length*100)+'%','Fairways',fw+' of '+tee.length)}${tile(side(avg(tee.map(x=>x.off))),'Avg finish','from the middle')}</div>
+  $('#app').className='wrap gmpg';
+  $('#app').innerHTML=trBar('My shots',b.length?b.length+' ball'+(b.length===1?'':'s')+' marked':'Mark a ball',trBack('#/me'))+`
+   ${!b.length?`<div class="gmlist gmplay" style="margin-top:14px">${gmLine('a','href="#/new/solo"','ph-play','Start a round','Then mark your first ball')}</div>${gmHead('How it works')}<div class="gmlist">${gmLine('div','','1','Walk to your ball','On the hole screen','')}${gmLine('div','','2','Tap Mark my ball','Your phone saves the spot','')}${gmLine('div','','3','See your pattern','Yards, left or right, and club by club','')}</div>`:`
+   ${tee.length?`${gmHead('Off the tee · par 4s and 5s')}
+   ${gmStat([[r0(avg(tee.map(x=>x.d))),'Avg drive',tee.length+' marked'],[r0(fw/tee.length*100)+'%','Fairways',fw+' of '+tee.length],[side(avg(tee.map(x=>x.off))),'Avg finish','from the middle']])}
    <section class="card bkcard">${plot(tee.slice(-80))}${legend()}</section>
    ${missLine(tee.map(x=>x.off),'drives','Try aiming a little {s} of where you aim now.')}
    ${(()=>{const into=tee.filter(x=>x.wx&&x.wx.h!=null&&x.wx.h>=5),help=tee.filter(x=>x.wx&&x.wx.h!=null&&x.wx.h<=-5);if(into.length<3||help.length<3)return'';
      return `<p class="bkpat"><i class="ph-bold ph-wind"></i><span>Into the wind your drives go <b>${r0(avg(into.map(x=>x.d)))}</b>, with it <b>${r0(avg(help.map(x=>x.d)))}</b>. ${into.length+help.length} windy drives.</span></p>`})()}`:''}
-   ${apn?`<div class="lbl">Into the green</div>
-   <div class="tiles">${tile(r0(gr/apn*100)+'%','Greens',gr+' of '+apn+' shots')}${tile(shortN,'Short','of '+apn)}${tile(longN,'Long','of '+apn)}</div>
+   ${apn?`${gmHead('Into the green')}
+   ${gmStat([[r0(gr/apn*100)+'%','Greens',gr+' of '+apn+' shots'],[shortN,'Short','of '+apn],[longN,'Long','of '+apn]])}
    ${apn>=4&&shortN>=apn*.5?`<p class="bkpat"><i class="ph-bold ph-arrow-down"></i><span><b>${shortN} of ${apn} approaches finish short</b>, about ${r0(-avg(app.concat(p3).filter(x=>x.long<-5).map(x=>x.long)))} yds. Try one more club.</span></p>`
      :apn>=4&&longN>=apn*.5?`<p class="bkpat"><i class="ph-bold ph-arrow-up"></i><span><b>${longN} of ${apn} approaches finish long</b>, about ${r0(avg(app.concat(p3).filter(x=>x.long>5).map(x=>x.long)))} yds. Try one less club.</span></p>`:''}
    ${missLine(app.concat(p3).map(x=>x.off),'approaches','')}`:''}
-   <div class="lbl">Yards by club</div>
-   ${byClub.length?`<section class="card tcard">${byClub.map(r=>`<div class="trow"><span>${H(r.l)}<br><span class="muted" style="font-size:13px">${r.n} shot${r.n===1?'':'s'}${r.n>1?' · spread '+r0(r.sp)+' yds':''}</span></span><b>${r0(r.d)} <span class="muted" style="font-size:13px;font-weight:500">${side(r.off)}</span></b></div>`).join('')}</section>`
+   ${gmHead('Yards by club')}
+   ${byClub.length?`<div class="gmlist">${byClub.map(r=>gmLine('div','',String(r.n),H(r.l),`${r.n} shot${r.n===1?'':'s'}${r.sp?', spread '+r0(r.sp)+' yards':''}`,`<span class="gmnum">${r0(r.d)}<small>${side(r.off)}</small></span>`)).join('')}</div>`
      :`<p class="note"><i class="ph-bold ph-golf"></i><span>Tap the club after you mark a ball and your real yards for each club show up here.</span></p>`}
-   ${Object.keys(holes).length?`<div class="lbl">Your balls on each hole</div><div class="bkholes">${Object.keys(holes).sort((a,z)=>a-z).map(h=>{const m=mapOf(+h),xs=holes[h];if(!m)return'';
+   ${Object.keys(holes).length?`${gmHead('Your balls on each hole')}<div class="bkholes">${Object.keys(holes).sort((a,z)=>a-z).map(h=>{const m=mapOf(+h),xs=holes[h];if(!m)return'';
      return `<div class="card bkhole"><svg viewBox="${(HM(+h)||m).vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hole ${h} with your balls">${holeSvg(+h,false).replace(/^<svg[^>]*>|<\/svg>$/g,'')}${ballDots(+h,true)}</svg><b>Hole ${h}</b><small>${xs.length} ball${xs.length===1?'':'s'}${xs.some(x=>x.shot===1&&x.par>=4)?' · '+xs.filter(x=>x.shot===1&&x.par>=4&&x.lie==='fairway').length+' of '+xs.filter(x=>x.shot===1&&x.par>=4).length+' fairways':''}</small></div>`}).join('')}</div>`:''}
-   <div class="lbl">Recent</div><section class="card tcard">${b.slice(-15).reverse().map(x=>`<div class="trow"><span>Hole ${x.h} · shot ${x.shot}<br><span class="muted" style="font-size:13px">${dayOf(x.t)} · ${H(LIES[x.lie]||'')}${x.club?' · '+H(clubName(x.club,x.bshot)):''}</span></span><b>${x.d} <span class="muted" style="font-size:13px;font-weight:500">${side(x.off)}</span></b><button class="ib" data-bkdel="${x.id}" aria-label="Delete this ball"><i class="ph-bold ph-x"></i></button></div>`).join('')}</section>
+   ${gmHead('Recent')}<section class="card tcard">${b.slice(-15).reverse().map(x=>`<div class="trow"><span>Hole ${x.h} · shot ${x.shot}<br><span class="muted" style="font-size:13px">${dayOf(x.t)} · ${H(LIES[x.lie]||'')}${x.club?' · '+H(clubName(x.club,x.bshot)):''}</span></span><b>${x.d} <span class="muted" style="font-size:13px;font-weight:500">${side(x.off)}</span></b><button class="ib" data-bkdel="${x.id}" aria-label="Delete this ball"><i class="ph-bold ph-x"></i></button></div>`).join('')}</section>
    <p class="note"><i class="ph-bold ph-info"></i><span>Yards come from your phone's GPS and the course map, so give or take a few. Marks are saved on this phone.</span></p>`}`;
   document.querySelectorAll('[data-bkdel]').forEach(x=>x.onclick=()=>{if(!confirm('Delete this ball mark?'))return;G.balls=list().filter(y=>y.id!==x.dataset.bkdel);gsave();window.trBalls()});
   scrollTo(0,0)};

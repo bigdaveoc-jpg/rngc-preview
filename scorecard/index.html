@@ -278,6 +278,17 @@ body.sun{--rough:#dfe8dc}
 .gmst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}.gmst>*{min-height:64px;padding:4px;text-align:center;color:var(--text);background:none;border:0}.gmst>*+*{border-left:1px solid var(--line)}.gmst b{display:block;font:800 34px/1 var(--display)}.gmst span{display:block;margin-top:5px;font-size:14px;color:var(--muted)}#editMe span{text-decoration:underline;text-underline-offset:3px}
 .gmyou p{margin:10px 0 0;font-size:14px;line-height:1.35;color:var(--muted)}.gmnone{margin:0;color:var(--muted)}
 .gmh{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:14px 0 6px}.gmh .linkbtn{margin:0;display:grid;place-items:center}.gmlist{display:grid;gap:10px}
+.gmnum{font:800 28px/1 var(--display);text-align:right;color:var(--text);white-space:nowrap}.gmnum small{display:block;margin-top:3px;font:500 13px var(--body);color:var(--muted)}.gmnum.on{color:var(--under)}div.gm{cursor:default}
+.gmst small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}.gmst b.t{font-size:22px;line-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmh .muted{font-size:14px}.gm em{font-style:normal}.gm em.gmon{color:var(--under);font-weight:600}
+.gmevt .row2{margin-top:14px}.gmevt h2{line-height:1.05}.gmevt h2+p{margin-top:4px}
+/* .gmpg: a golf page with choices (start a round, my shots) in the same look: plain headings, glass choices, one stats panel */
+.gmpg .lbl{margin:22px 0 10px;font-family:var(--display);font-size:22px;line-height:1;letter-spacing:.02em;color:var(--text)}.gmpg .sublbl{color:var(--muted)}
+.gmpg .chip2{min-height:46px;padding:0 14px;border-radius:12px;background:var(--glass-2,rgba(255,255,255,.07));border-color:var(--glass-edge,var(--line));font-size:16px}.gmpg .chip2[aria-pressed="true"]{background:var(--silver);border-color:var(--silver)}
+.gmpg .teel button{border-radius:16px;padding:12px 14px}.gmpg .teel b,.gmpg .fmtc b{font-family:var(--display);font-size:20px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase}.gmpg .teel span,.gmpg .fmtc span{font-size:14px}
+.gmpg .tiles,.gmpg .sumrow{gap:0;border:1px solid var(--glass-edge,var(--line));border-radius:16px;background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 55%,rgba(255,255,255,.05));overflow:hidden}.gmpg .tiles>.card,.gmpg .sumrow>.card{border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.gmpg .tiles>.card+.card,.gmpg .sumrow>.card+.card{border-left:1px solid var(--line)}
+.gmyou>.gmst:first-child{margin-top:0}.gmh+.gmyou{margin-top:0}.gmpg .gmyou+.bkcard{margin-top:10px}
+@media (max-width:350px){.gmpg .seg{gap:9px}.gmpg .seg button{font-size:15.5px;letter-spacing:.01em}}
+.gmpg .tiles span,.gmpg .sumrow span{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}.gmpg .tiles small{font-size:13px}.gmpg .sumrow+.whyd,.gmpg .moretees{margin-top:12px}.gmpg .rrow b,.gmpg .tcard .trow>b:first-child{font-size:17px}
 .gmlive{display:block;margin-top:14px;padding:0}.gmlive a:first-child{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;color:var(--text);text-decoration:none}.gmlive>.linkbtn{display:block;width:100%;min-height:44px;margin:0;border-top:1px solid var(--line);font-size:15px;text-align:center}.gmlive>a.linkbtn{display:grid;place-items:center}
 .tcard{padding:4px 14px}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -1541,10 +1552,10 @@ function tellClub(){try{if(window.parent!==window){window.parent.postMessage({go
 addEventListener('hashchange',tellClub);tellClub();new MutationObserver(tellClub).observe($('#sheet'),{attributes:true,attributeFilter:['class']});fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=59-api"></script>
+<script src="tracker.js?v=60-api"></script>
 <script src="weather.js?v=2"></script>
-<script src="balls.js?v=6"></script>
-<script src="bag.js?v=1"></script>
+<script src="balls.js?v=7"></script>
+<script src="bag.js?v=2"></script>
 <script src="holemap.js?v=2"></script>
 <script src="../live.js?v=12"></script>
 <script>
