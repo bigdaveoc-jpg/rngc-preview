@@ -377,6 +377,7 @@ body.bigt #app.wrap{min-height:calc(100dvh / 1.13)}
 .wrap.f3 .bar{padding-bottom:6px}.wrap.f3 .betl .betst{display:none}.wrap.f3 .quick{margin-top:8px}.wrap.f3 .quick button{min-height:44px}
 .wrap.f3 .big{font-size:76px;min-height:72px}.wrap.f3 .stepper button.pm{height:56px}
 .wrap.f4 .hmeta div:nth-child(3){display:none}.wrap.f4 .prow .who span{font-size:13px}
+.team .nm .tt{display:block;font-size:15px;font-weight:700;color:var(--silver,#c9ced6);margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -546,6 +547,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(bc)
    for no signal. The club's groups win over swaps made on one phone. */
 const BASE_TEAMS=TEAMS,BASE_CFG=EVENTS[S.event]?JSON.parse(JSON.stringify(EVENTS[S.event].cfg||{})):{},BASE_START=EVENTS[S.event]?EVENTS[S.event].start:'';
 const FKEY='rngc-field:'+S.event;let FIELD_AT=0;
+/* the group's own tee time, set in Event setup: the first tee plus so many minutes a group, all off one hole */
+function teeTime(t){const e=EVENTS[S.event],n=+((e&&e.cfg||{}).gap||0),m=/(\d{1,2})(?::(\d\d))?\s*([ap])\.?m/i.exec(String(e&&e.start||'')),i=TEAMS.findIndex(x=>x.id===t.id);if(CASUAL||!n||!m||i<0||TEAMS.some(x=>x.start!==TEAMS[0].start))return '';
+  const v=((+m[1]%12+(m[3].toLowerCase()==='p'?12:0))*60+ +(m[2]||0)+i*n)%1440;return (Math.floor(v/60)%12||12)+':'+String(v%60).padStart(2,'0')+(v<720?' AM':' PM')}
 function applyField(f){if(CASUAL||!EVENTS[S.event])return false;const at=f?f.at:0;if(at===FIELD_AT)return false;FIELD_AT=at;const e=EVENTS[S.event];
   if(f&&f.teams){TEAMS=f.teams.map(t=>({id:t.id,club:'',start:t.start,name:'Group '+t.id.slice(1),str:0,pace:1,off:0,players:t.players.map(p=>({id:p.id,name:p.name,hcp:p.hcp==null?0:p.hcp,noh:p.hcp==null}))}));
     if(Object.keys(S.roster||{}).length){S.roster={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}}}
@@ -859,11 +863,11 @@ function start(){const e=EV(),c=CO(),t=TEE(),cfg=CFG(),me=myTeam();$('#app').cla
    ${ADMIN||CASUAL?`<a class="btn ghost block" style="margin-top:12px" href="#/setup"><i class="ph-bold ph-sliders-horizontal"></i> ${CASUAL?'Change the game':'Edit the event · groups, game, start'}</a>`:''}</section>
   ${!pick?teamCard(me)+(SYNC&&!CLOSED?`<p class="note"><i class="ph-bold ph-pencil-simple-line"></i><span>${whoLine(me)}${scMine(me)?'':' You can watch here.'}</span></p>`:''):nm?`
   <div class="lbl">Tap your name</div>
-  ${TEAMS.map(x=>`<section class="card gpick"><button class="gph" data-team="${x.id}"><b>${esc(x.name)}</b><span>Starts on hole ${x.start}</span><i class="ph-bold ph-caret-right"></i></button>
+  ${TEAMS.map(x=>`<section class="card gpick"><button class="gph" data-team="${x.id}"><b>${esc(x.name)}</b><span>${teeTime(x)?teeTime(x)+', hole '+x.start:'Starts on hole '+x.start}</span><i class="ph-bold ph-caret-right"></i></button>
    <div class="gpn">${players(x).map(p=>`<button data-pl="${p.id}" data-tm="${x.id}" aria-pressed="${x.id===S.team&&p.id===S.me&&S.named===x.id}">${esc(p.name)}</button>`).join('')}</div></section>`).join('')}
   <p class="note"><i class="ph-bold ph-info"></i><span>Name not here? Tap your group.</span></p>`:`
   <div class="lbl">Which group are you in?</div>
-  <div class="teams">${TEAMS.map(x=>`<button class="card team" data-team="${x.id}" aria-pressed="${x.id===S.team}"><div class="hn"><small>START</small>${REAL_FIELD&&!CASUAL?esc(/^g\d/.test(x.id)?x.id.slice(1):x.name.replace('Group ','')):x.start}</div><div class="nm"><b>${x.dflt&&x.name!==x.dflt?esc(x.name)+': ':''}${esc(players(x).map(p=>p.name).join(', '))}</b></div>${tagFor(x.club)}</button>`).join('')}</div>
+  <div class="teams">${TEAMS.map(x=>`<button class="card team" data-team="${x.id}" aria-pressed="${x.id===S.team}"><div class="hn"><small>START</small>${REAL_FIELD&&!CASUAL?esc(/^g\d/.test(x.id)?x.id.slice(1):x.name.replace('Group ','')):x.start}</div><div class="nm">${teeTime(x)?`<small class="tt">${teeTime(x)}</small>`:''}<b>${x.dflt&&x.name!==x.dflt?esc(x.name)+': ':''}${esc(players(x).map(p=>p.name).join(', '))}</b></div>${tagFor(x.club)}</button>`).join('')}</div>
   <p class="note"><i class="ph-bold ph-info"></i><span>One person per group keeps score, like the paper card. Every tap saves right away, so a dead spot on the course loses nothing.</span></p>`}
   ${nm?'':`<div class="stick">${me&&!pick&&SYNC?goBtns(me):me&&!pick?`<button class="btn block" id="go">${Object.keys(myScores()).length?'Keep scoring':'Start on hole '+me.start} <i class="ph-bold ph-arrow-right"></i></button>`:'<button class="btn block" disabled>Pick your group</button>'}</div>`}`;
   document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{S.team=b.dataset.tm;S.me=b.dataset.pl;S.named=S.team;scFillMine(0);save();buzz();if(location.hash===HOME)start();else location.hash=HOME;scrollTo(0,0)});
@@ -877,7 +881,7 @@ function goBtns(t){const b=(l,c)=>`<button class="btn block" id="go"${c?' data-c
   return maySco()?b(cardOf(t).mine?'Keep score on this phone':'Keep score for my group',1)+'<a class="btn ghost block" style="margin-top:8px" href="#/board">Just watch</a>'
    :'<a class="btn block" href="/" target="_top" data-again style="text-decoration:none">Sign in to keep score</a><button class="btn ghost block" style="margin-top:8px" id="go">Just watch</button>'}
 function teamCard(t){const k=SYNC?(taken(t)?cardOf(t).keeper:''):keeperOf(t);
-  return `<div class="lbl">Your group · starts on hole ${t.start}</div>
+  return `<div class="lbl">Your group · ${teeTime(t)?teeTime(t)+', hole '+t.start:'starts on hole '+t.start}</div>
   <section class="card tcard">${players(t).map(p=>`<div class="trow"><div><b>${esc(p.name)}${p.id===k?' <span class="tag rngc">Scorekeeper</span>':''}${p.id===S.me?' <span class="tag">This phone</span>':''}</b>
     ${REAL_FIELD&&!CASUAL&&!CFG().hcp?'':`<span class="muted">Index ${idx(p.id)} · course ${courseHcp(idx(p.id))}${CFG().hcp&&F().entry!=='team'?' · plays '+playHcp(idx(p.id)):''}</span>`}</div></div>`).join('')}
    ${F().entry==='team'&&CFG().hcp?`<p class="note" style="margin-top:6px"><i class="ph-bold ph-users-three"></i><span>Team handicap ${teamHcp(t)}</span></p>`:''}
