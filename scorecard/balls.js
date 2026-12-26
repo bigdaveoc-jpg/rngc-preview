@@ -114,7 +114,7 @@ window.trBalls=function(){const b=list(),c=courseId();
   const holes={};for(const x of b)if(x.c===c)(holes[x.h]=holes[x.h]||[]).push(x);
   $('#app').className='wrap';
   $('#app').innerHTML=trBar('Where my ball goes',b.length?b.length+' ball'+(b.length===1?'':'s')+' marked':'Ball marks from GPS',trBack('#/me'))+`
-   ${!b.length?`<section class="card tcard"><div class="trow"><span>No balls marked yet. On the hole screen, walk up to your ball and tap <b>Mark my ball</b>. Each mark saves the distance, left or right, the yards left and the lie. After a few rounds your patterns show up here.</span></div></section>`:`
+   ${!b.length?`<section class="card tcard"><div class="trow"><span>No balls marked yet. On the hole screen, walk up to your ball and tap <b style="display:inline">Mark my ball</b>. Each mark saves the distance, left or right, the yards left and the lie. After a few rounds your patterns show up here.</span></div></section>`:`
    ${tee.length?`<div class="lbl">Off the tee · par 4s and 5s</div>
    <div class="tiles">${tile(r0(avg(tee.map(x=>x.d))),'Avg drive',tee.length+' marked')}${tile(r0(fw/tee.length*100)+'%','Fairways',fw+' of '+tee.length)}${tile(side(avg(tee.map(x=>x.off))),'Avg finish','from the middle')}</div>
    <section class="card bkcard">${plot(tee.slice(-80))}${legend()}</section>

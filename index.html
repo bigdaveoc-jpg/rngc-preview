@@ -3004,7 +3004,7 @@ function setTab(t){
   window.riseReady=true;
   const lit=navOf(t);if(window.RNGCCHAT)RNGCCHAT.leave(t);document.body.classList.toggle('tgon',t==='events'||t==='games'&&S.gview==='tail');
   document.querySelectorAll('.tab[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===lit));
-  if(t!=='golf')document.body.classList.remove('golffull');
+  if(t!=='golf')document.body.classList.remove('golffull','golfbar');
   if(locked(t)){showGate(t);return}
   gateOn=false;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
@@ -3037,7 +3037,7 @@ function renderGolf(){const fr=$('#golfFrame'),want=new URL('scorecard/#/'+(S.go
   const home=()=>{if(mq.matches&&(window.scrollY||window.scrollX)&&!typing())window.scrollTo(0,0)};
   window.addEventListener('scroll',home,{passive:true});document.addEventListener('focusout',()=>setTimeout(home,250));
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(home,250))})();
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&typeof e.data==='object'&&'golfFull' in e.data)document.body.classList.toggle('golffull',!!e.data.golfFull&&S.tab==='golf')});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&typeof e.data==='object'&&'golfFull' in e.data){document.body.classList.toggle('golffull',!!e.data.golfFull&&S.tab==='golf');document.body.classList.toggle('golfbar',!!e.data.golfBar&&S.tab==='golf')}});   /* golfbar: a page with its own button at the bottom (Tee off), so Suggest steps aside */
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.golfCourses)goSub('golf','c-list')});   /* the golf screen's Courses button */
 /* Start event on the event card (David, Nov 26 2026: "for event organizers let's have a start event button") */
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-evgo]');if(!b||!window.RNGCCHAPTER)return;const e=EVENTS.find(x=>x.id===b.dataset.evgo);if(!e)return;
@@ -3569,7 +3569,7 @@ syncTop();
 </script>
 <script src="bucks.js?v=club4-api"></script>
 <script src="terms.js?v=ross4-api"></script>
-<script src="suggest.js?v=3-api"></script>
+<script src="suggest.js?v=4-api"></script>
 <script src="menus.js?v=9"></script>
 <script src="chat.js?v=2"></script>
 <script src="tailgate.js?v=1"></script>
