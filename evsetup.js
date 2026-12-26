@@ -104,6 +104,7 @@ const PANE={
    <div id="esPasteBox" hidden>${dropZone()}</div>
    ${t.length?'':'<p class="meta" id="esTip" style="margin:6px 0 0">Type a name, tap return, type the next one.</p>'}
    ${t.length>1&&!going?`<div class="es-g2" role="group" aria-label="Where the groups start"><button type="button" class="es-sm" data-eswhere="one" aria-pressed="${all1}">All start on hole 1</button><button type="button" class="es-sm" data-eswhere="shotgun" aria-pressed="${!all1}">Shotgun start</button></div>`:''}
+   ${t.length>1&&all1&&!ST.closed?(clock(F().start)==null?'<button type="button" class="linkbtn es-tt" data-est="details">Add the first tee time to get a time for each group</button>':`<label class="es-tt">Tee times <select data-esgap aria-label="Minutes between groups"><option value="0">Off</option>${[7,8,9,10,12,15].map(n=>`<option value="${n}" ${n===gapOf()?'selected':''}>${n} min apart</option>`).join('')}</select></label>`):''}
    ${ST.undo?`<div class="es-moving"><span><b>${esc(ST.undo.n)}</b> ${esc(ST.undo.to)}</span><button type="button" class="es-sm" data-esundo>Undo</button></div>`:''}
    ${b.length?`<section class="es-gp" data-drop="bench"><div class="es-gh"><b>Not on a team</b></div>${b.map((p,j)=>rowHTML('b',j,p)).join('')}</section>`:''}
    <div id="esGo">${goingHTML()}</div>
@@ -162,10 +163,15 @@ function rowHTML(g,j,p){const on=ST.mv&&ST.mv.g===g&&ST.mv.j===j;
 function actHTML(g,j){const t=teamsOf();return `<div class="es-act">${t.length>1||g==='b'?`<span>Move to</span>${t.map((x,i)=>i===g?'':`<button type="button" class="es-sm" data-esto="${i}" ${x.players.length>=6?'disabled':''} aria-label="Group ${esc(x.id.slice(1))}">${esc(x.id.slice(1))}</button>`).join('')}`:''}${g==='b'?'':'<button type="button" class="es-sm" data-esto="bench">Off the team</button>'}<button type="button" class="es-sm danger" data-esdel>Remove</button></div>`}
 const addHTML=i=>`<div class="es-r new"><span class="es-n" aria-hidden="true">+</span><input class="es-nm" data-esnm="${i}" maxlength="48" placeholder="Player name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Add a player"><input class="es-hc" data-esnh="${i}" inputmode="decimal" maxlength="5" placeholder="Hcp" enterkeyhint="next" autocomplete="off" aria-label="Their handicap, optional"></div>`;
 function grpHTML(g,i){const v=!g,start=v?nextStart():g.start,ps=v?[]:g.players;
-  return `<section class="es-gp" data-drop="${v?'':i}" data-gi="${i}"><div class="es-gh"><b>${v?(teamsOf().length?'Next group':'First group'):'Group '+esc(g.id.slice(1))}</b>${v?'':`<input class="es-tname" data-estn="${i}" maxlength="24" value="${esc(nameOf(g))}" placeholder="Team name" aria-label="Team name, optional">`}
+  return `<section class="es-gp" data-drop="${v?'':i}" data-gi="${i}"><div class="es-gh">${v?`<b>${teamsOf().length?'Next group':'First group'}</b>`:headB(g,i)}${v?'':`<input class="es-tname" data-estn="${i}" maxlength="24" value="${esc(nameOf(g))}" placeholder="Team name" aria-label="Team name, optional">`}
     <label class="es-hl">Hole <select class="es-hole" data-eshole="${i}" aria-label="Starting hole">${Array.from({length:18},(_,h)=>`<option ${h+1===start?'selected':''}>${h+1}</option>`).join('')}</select></label></div>
    ${ps.map((p,j)=>rowHTML(i,j,p)).join('')}${ps.length<size()?addHTML(i):ps.length<6?`<button type="button" class="linkbtn es-xtra" data-esmore="${i}">Add one more</button>`:''}
    ${!v&&!ps.length?`<button type="button" class="linkbtn es-xtra danger" data-esrm="${i}">Remove this group</button>`:''}</section>`}
+/* each group's tee time: the first tee plus so many minutes a group, when they all go off one hole */
+const clock=s=>{const m=/(\d{1,2})(?::(\d\d))?\s*([ap])\.?m/i.exec(String(s||''));if(!m||+m[1]<1||+m[1]>12||+(m[2]||0)>59)return null;return (+m[1]%12+(m[3].toLowerCase()==='p'?12:0))*60+ +(m[2]||0)};
+const gapOf=()=>+((F().cfg||{}).gap||0);
+const teeTime=i=>{const c=clock(F().start),t=teamsOf(),n=gapOf();if(c==null||!n||t.some(g=>g.start!==t[0].start))return '';const m=(c+i*n)%1440;return (Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m<720?' AM':' PM')};
+const headB=(g,i)=>{const w=teeTime(i);return `<b>${w||'Group '+esc(g.id.slice(1))}${w?`<small>Group ${esc(g.id.slice(1))}</small>`:''}</b>`};
 /* where the next group starts: off hole 1 with the rest, or the next open hole on a shotgun */
 function nextStart(){if(ST.vh)return ST.vh;const t=teamsOf(),shot=t.length>1?!t.every(g=>g.start===t[0].start):/shotgun/i.test(F().start||'');
   if(!shot)return t.length?t[0].start:1;let h=1;while(h<18&&t.some(g=>g.start===h))h++;return h}
@@ -180,7 +186,7 @@ function commit(inp,next){const row=inp.closest('.es-r'),sec=inp.closest('.es-gp
   let g=teamsOf()[i];const fresh=!g;if(fresh){g=makeGroup(+(sec.querySelector('.es-hole')||{}).value||1);if(!g)return null}
   const p={id:mkId(),name,hcp:h};g.players.push(p);seeH(name,h);const j=g.players.length-1;hint(null);
   row.outerHTML=rowHTML(i,j,p);
-  if(fresh){sec.dataset.drop=i;sec.querySelector('.es-gh b').outerHTML=`<b>Group ${esc(g.id.slice(1))}</b><input class="es-tname" data-estn="${i}" maxlength="24" value="" placeholder="Team name" aria-label="Team name, optional">`}
+  if(fresh){sec.dataset.drop=i;sec.querySelector('.es-gh b').outerHTML=`${headB(g,i)}<input class="es-tname" data-estn="${i}" maxlength="24" value="" placeholder="Team name" aria-label="Team name, optional">`}
   if(g.players.length<size())sec.insertAdjacentHTML('beforeend',addHTML(i));
   else if(!openSpot()&&!document.querySelector(`#esGroups [data-gi="${teamsOf().length}"]`))document.getElementById('esGroups').insertAdjacentHTML('beforeend',grpHTML(null,teamsOf().length));
   const tip=document.getElementById('esTip');if(tip)tip.remove();const c=document.getElementById('esCount');if(c)c.textContent=countLine();goingDraw();
@@ -351,6 +357,7 @@ document.addEventListener('input',ev=>{const t=ev.target,box=document.getElement
   if(t.dataset.esinfo){const k=t.dataset.esinfo;if(ST.newev){ST.newev[k]=t.value;return}
     if(k==='name'&&t.value.trim().length<3)return;if(k==='date'&&!t.value)return;
     later('info:'+k,()=>C().saveInfo(ST.id,{[k]:k==='cap'?Math.max(0,Math.min(500,parseInt(t.value,10)||0)):(k==='url'?t.value.trim():t.value)}).then(j=>{tilesOnly();return j}));return}
+  if(t.hasAttribute('data-esgap')){F().cfg=Object.assign({},F().cfg,{gap:+t.value});draw();saveCfg().catch(()=>{});return}
   if(t.hasAttribute('data-esstart')){if(ST.newev){ST.newev.start=t.value;return}F().start=t.value;later('start',()=>call('/admin/field',{ev:ST.id,start:t.value}));return}
   if(t.dataset.estn!=null){const g=teamsOf()[+t.dataset.estn];if(!g)return;const v=t.value.trim();if(v&&v.length<2)return;
     later('tn:'+g.id,()=>call('/event/name',{ev:ST.id,team:g.id,name:v}).then(r=>{(ST.cards[g.id]||(ST.cards[g.id]={})).name=r.name;return r}));return}
