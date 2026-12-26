@@ -1687,7 +1687,7 @@ function overviewHTML(){
   const f=next&&fmtDate(next.date),ng=nextGame();
   const small=(ic,t,at)=>hmRow(ic,t,'',at,{r:'',c:'half'});
   const evAt=!next?'':locked('events')?`href="${next.id==='rc27'?'/raider-cup/':'/events/'}"`:`data-sub="events|${next.id==='rc27'?'cup':'up'}"`;
-  const pay=!next||visitor()?'':next.url&&!(next.zelle&&/\/store\//.test(next.url))?`<a class="linkbtn" href="${safeUrl(next.url)}" ${ext}>Register</a>`:next.zelle?`<button type="button" class="linkbtn" data-zelle="${esc(next.id)}">Pay with Zelle</button>`:'';
+  const pay=!next?'':next.url&&!(next.zelle&&/\/store\//.test(next.url))?`<a class="linkbtn" href="${safeUrl(next.url)}" ${ext}>Register</a>`:next.zelle?`<button type="button" class="linkbtn" data-zelle="${esc(next.id)}">Pay with Zelle</button>`:'';
   const cd=d=>`<span class="hmcd">${cdNum(d)}</span>`;
   return `<div class="rise">
    <div class="hero"><div class="bg" style="background-image:url('${UP}2026/06/IMG_5442-hero.webp')"></div><div class="in">
@@ -1920,7 +1920,7 @@ const evCash=e=>(String(e.price||'').match(/\$[\d,]+/)||[''])[0];
 const evBtns=(a,c='')=>{a=a.filter(Boolean);const n=a.length;return n?`<div class="evi ${c} ${n===5?'five':''}" style="--n:${n>4?(n>6?4:3):n}">${a.join('')}</div>`:''};
 /* leaders: the guided GPS walk (scorecard/coursetags.js) one tap from the card (David, Dec 25 2026). It opens anywhere; tagging needs them at the course */
 const evGps=e=>{try{const T=window.RNGCTAGS;return T&&T.open&&T.leader()&&T.okId(e.course)?`<button class="btn small ghost" data-tagcourse="${esc(e.course)}"><i class="ph-bold ph-map-pin"></i> Set up GPS</button>`:''}catch(x){return ''}};
-/* a visitor (nobody signed in, no guest pass) sees the event, never the way to pay (the Zelle picture carries a name and phone number),
+/* a visitor (nobody signed in, no guest pass) sees the event on this page without the pay code (Home keeps it for everyone, David, Dec 26 2026),
    the scoring, the players or the Interested mark */
 const visitor=()=>!authTok()&&!(window.RNGCPASS&&RNGCPASS.active());
 function evCard(e){
