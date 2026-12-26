@@ -562,6 +562,12 @@ let NR=null;
 /* the tee a golfer usually plays: G.pref.tees back / mid / fwd, men's or women's set */
 function trPrefTee(c){const p=G.pref||{tees:'mid',w:false},all=c.tees,ts=all.filter(t=>trIsW(c,t)===!!p.w);const L=ts.length?ts:all;if(p.w&&!ts.length)return all[all.length-1].id;
   return (p.tees==='back'?L[0]:p.tees==='fwd'?L[L.length-1]:L[Math.floor((L.length-1)/2)]).id}
+/* every hole's map and 3D before a round starts (David, Dec 25 2026: Play golf "gets a whole map too"). The club app opens its own full screen
+   viewer (holeview.js); the golf screen on its own page opens the same page over itself */
+function trMaps(id,h){try{const H=window.parent!==window&&window.parent.RNGCHOLES;if(H&&H.open){H.open(id,h);return}}catch(e){}
+  const b=document.createElement('div');b.id='trMapsBox';b.setAttribute('role','dialog');b.setAttribute('aria-label','Hole maps');b.style.cssText='position:fixed;inset:0;z-index:9200;background:#0a0b0d';
+  b.innerHTML='<iframe title="Hole maps" style="width:100%;height:100%;border:0;display:block"></iframe>';b.firstChild.src='holes.html?c='+encodeURIComponent(id)+'&h='+(+h||1);
+  const off=e=>{if(e.origin===location.origin&&e.data&&e.data.rngc==='holes-close'&&e.source===b.firstChild.contentWindow){removeEventListener('message',off);b.remove()}};addEventListener('message',off);document.body.appendChild(b)}
 function trRecent(id){G.recent=[id,...(G.recent||[]).filter(x=>x!==id)].slice(0,8)}
 const GAMES={none:['No bet',null],sk2:['Skins $2',{type:'skins',amt:2}],sk5:['Skins $5',{type:'skins',amt:5}],na5:['Nassau $5',{type:'nassau',amt:5}],na10:['Nassau $10',{type:'nassau',amt:10}]};
 function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
@@ -580,6 +586,7 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
    <div class="lbl">Course</div>
    <div class="chips2">${trCoChips().map(([k,v])=>`<button class="chip2" data-co="${k}" aria-pressed="${k===NR.course}">${esc(v.name)}</button>`).join('')}<button class="chip2" id="findCo"><i class="ph-bold ph-magnifying-glass"></i> Find a course</button><button class="chip2" id="addCo"><i class="ph-bold ph-plus"></i> Add your own</button></div>
    <p style="font-size:16px;margin-top:8px"><b>Playing ${esc(c.name)}</b>${c.city?`<span class="muted"> · ${esc(c.city)}${c.n9?' · 9 holes, played twice for 18':''}</span>`:''}</p>
+   ${c.maps&&Object.keys(c.maps).length?`<button class="btn ghost block" id="coMaps" style="margin-top:10px"><i class="ph-bold ph-map-trifold"></i> Hole maps</button>`:''}
    <div class="lbl">Your tees</div>
    ${noW?`<section class="card whyest" style="margin-bottom:8px"><b>No women's ratings on file here.</b> The ratings below are for men, so your handicap diff would be off. <button class="linkbtn" id="ownTee" style="margin:4px 0 0;min-height:0;display:block">Enter your tee's rating and slope</button><span class="muted" style="font-size:13px">It's printed on the scorecard, like 70.1 / 121.</span></section>`:''}
    ${tg.length?`${tg.length>1||noW?`<div class="sublbl">${tg[0][0]}</div>`:''}${teeBtns(tg[0][1])}`:''}
@@ -614,7 +621,7 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
   document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{NR.hcp=b.dataset.h==='1';trNew(gid)});
   document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{NR.game=b.dataset.game;trNew(gid)});
   document.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{NR.sg=b.dataset.sg;(G.pref||(G.pref={})).sg=NR.sg;gsave();trNew(gid)});
-  $('#addCo').onclick=()=>trAddCourse(gid);$('#findCo').onclick=()=>trFind(gid);
+  {const b=$('#coMaps');if(b)b.onclick=()=>trMaps(NR.course,1)}$('#addCo').onclick=()=>trAddCourse(gid);$('#findCo').onclick=()=>trFind(gid);
   const ot=$('#ownTee');if(ot)ot.onclick=()=>{const base=tees.find(t=>t.id===NR.tee)||tees[tees.length-1];
     $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">Your tee at ${esc(c.name)}</h2>
      <p class="muted" style="margin:4px 0 10px">Off the scorecard, the women's rating and slope for the tee you play.</p>
@@ -930,7 +937,7 @@ function trGpsStop(){if(trGpsId!=null){try{navigator.geolocation.clearWatch(trGp
 window.addEventListener('hashchange',()=>{if(!/^#\/hole\//.test(location.hash))trGpsStop()});
 const tagLink=n=>{try{const T=window.parent!==window&&window.parent.RNGCTAGS;return T&&T.open&&T.leader()&&T.okId(EV().course)?`<button class="linkbtn" id="tagHole" style="display:block;margin:4px auto 0;min-height:44px"><i class="ph-bold ph-map-pin"></i> Tag this hole's tees and flag</button>`:''}catch(e){return''}};   /* club leaders only (coursetags.js) */
 function holeTop(n){const m=HM(n);if(!m)return `<p class="muted nogps">No map or GPS yards for this ${CO().maps?'hole':'course'} yet.</p>${tagLink(n)}`;const c=TEE().y[n-1]||m.yd,h=Math.round(m.depth/2),nt=holeNotes(n);
-  return `<section class="card htop" aria-live="polite"><button class="hmapb" id="hinfo" aria-label="Hole ${n} map and details"><span class="mini">${holeSvg(n,false)}</span><span>${nt?esc(nt.sum):'Hole map'}<em>Map <i class="ph-bold ph-caret-right"></i></em></span></button><div class="yn"><div><b id="yF">${c-h}</b><span>Front</span></div><div><b id="yC">${c}</b><span>Center</span></div><div><b id="yB">${c+h}</b><span>Back</span></div></div>
+  return `<section class="card htop" aria-live="polite"><button class="hmapb" id="hinfo" aria-label="Hole ${n} map and details"><span class="mini">${holeSvg(n,false)}</span><span>${nt?esc(nt.sum):'Hole map'}<em>Map and 3D <i class="ph-bold ph-caret-right"></i></em></span></button><div class="yn"><div><b id="yF">${c-h}</b><span>Front</span></div><div><b id="yC">${c}</b><span>Center</span></div><div><b id="yB">${c+h}</b><span>Back</span></div></div>
    ${window.RNGCBAG&&RNGCBAG.ready()?`<div class="ytip" id="yTip">${RNGCBAG.tipHTML(c)}</div>`:''}<div class="ysub"><span id="ySrc">${G.gps!==false?'Finding you...':'Yards to the green, from the tee'}</span>${G.gps!==false?'':'<button class="linkbtn" id="yGo" style="margin:0;min-height:36px"><i class="ph-bold ph-crosshair"></i> Live yards</button>'}</div></section>${tagLink(n)}`}
 function holeYardsWire(n){trGpsStop();{const tl=$('#tagHole');if(tl)tl.onclick=()=>{try{window.parent.RNGCTAGS.open(EV().course,n)}catch(e){}}}const m=HM(n);if(!m)return;
   const go=$('#yGo');if(go)go.onclick=()=>{G.gps=true;gsave();hole(n)};

@@ -1,34 +1,12 @@
-/* Full-screen photo map for a hole (David, Dec 3 2026, after the HardPan comparison and the approved mockup).
-   Replaces the old tap-to-measure view (bigHole in index.html). Real aerial photo (USGS, public domain), turned so you
-   play up the screen. Drag to aim, live front/center/back, zooms in as you walk, sand and water carries, wind from
+/* Full-screen map for a hole (David, Dec 3 2026, after the HardPan comparison and the approved mockup).
+   Replaces the old tap-to-measure view (bigHole in index.html). Drawn map (holedraw.js), turned so you play up the screen; the old aerial
+   photo is gone (David, Dec 25 2026: "like it's old really old sky photos"). 3D / Flat map switch on every hole, 3D opens first. Drag to aim, live front/center/back, zooms in as you walk, sand and water carries, wind from
    weather.js, club from My bag, ball marks from balls.js, scoring without leaving the map. Loads after bag.js.
    All positions are the hole map's own meters: tee at 0,0, green up the screen (negative y). */
 (function(){
 'use strict';
-const PHOTO='https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage';
-const NS='http://www.w3.org/2000/svg',Q=s=>document.querySelector(s),R=Math.round;
+const Q=s=>document.querySelector(s),R=Math.round;
 let cur=null;   /* the open map */
-/* The sharp photo server is slow (6-25 s) but its answers can be kept, so each photo is saved on the phone (last 80) and
-   the next hole's is fetched ahead. Until it lands, the ready-made map tiles (fast, coarser) show. */
-const STORE='rngc-photos',TILE='https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/16/';
-const busy=new Map();
-function fetchPhoto(url){if(busy.has(url))return busy.get(url);
-  const p=(async()=>{let c=null;try{c=await caches.open(STORE)}catch(e){}
-    if(c){const h=await c.match(url);if(h)return h.blob()}
-    const r=await fetch(url);if(!r.ok||!/^image/.test(r.headers.get('content-type')||''))throw new Error('photo '+r.status);
-    if(c)try{await c.put(url,r.clone());const ks=await c.keys();for(const k of ks.slice(0,Math.max(0,ks.length-80)))c.delete(k)}catch(e){}
-    return r.blob()})().finally(()=>busy.delete(url));
-  busy.set(url,p);return p}
-
-/* how the map's turned frame lines up with north: same math as holeLocal */
-function turn(m){const[ta,tn]=m.tc,kx=111320*Math.cos(ta*Math.PI/180),ky=110540,G=m.greenAt;
-  const gx=(m.gc[1]-tn)*kx,gy=(m.gc[0]-ta)*ky,phi=Math.atan2(-G[1],G[0])-Math.atan2(gy,gx);return{ta,tn,kx,ky,c:Math.cos(phi),s:Math.sin(phi)}}
-/* a north-up photo covering a box of the turned map; max = longest side in dots, res = meters a dot */
-function photo(m,[x,y,w,h],res,max){const t=turn(m),cs=[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(([X,Y])=>[X*t.c-Y*t.s,-X*t.s-Y*t.c]);
-  const W=Math.min(...cs.map(q=>q[0])),E=Math.max(...cs.map(q=>q[0])),S=Math.min(...cs.map(q=>q[1])),N=Math.max(...cs.map(q=>q[1]));
-  const k=Math.max(res,(E-W)/max,(N-S)/max),f=v=>v.toFixed(6),bb=[f(t.tn+W/t.kx),f(t.ta+S/t.ky),f(t.tn+E/t.kx),f(t.ta+N/t.ky)].join(',');
-  return{url:`${PHOTO}?bbox=${bb}&bboxSR=4326&imageSR=4326&size=${R((E-W)/k)},${R((N-S)/k)}&format=jpg&bandIds=0,1,2&interpolation=RSP_CubicConvolution&f=image`,
-    W,N,w:E-W,h:N-S,tf:`matrix(${t.c} ${-t.s} ${t.s} ${t.c} 0 0)`}}
 const linePts=m=>m.line.split(' ').map(p=>p.split(',').map(Number));
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*YD;
 function inside(p,poly){let r=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[i],[e,f]=poly[j];if((b>p[1])!==(f>p[1])&&p[0]<(e-a)*(p[1]-b)/(f-b)+a)r=!r}return r}
@@ -49,17 +27,18 @@ function open(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1
   const keep=cur||{};shut(true);
   const can3=window.RNGC3D&&RNGC3D.can(m),t=myTeam(),ord=order(t.start),at=ord.indexOf(n),prev=ord[at-1],next=ord[at+1];
   el.className='on hmx';document.body.classList.add('bh-open');
-  el.innerHTML=`<div class="hx-map" id="hxMap"><svg role="img" aria-label="Aerial map of hole ${n}. Drag to aim."><g id="hxPic"><g id="hxPicT"></g><g id="hxPicH"></g><g id="hxPicG"></g></g><g id="hxShape"></g><g id="hxTop"></g></svg><div class="bh3d" id="bh3d"></div></div>
+  el.innerHTML=`<div class="hx-map" id="hxMap"><div class="hx-sky" id="hxSky"></div><svg role="img" aria-label="Map of hole ${n}. Drag to aim."><g id="hxShape"></g><g id="hxMarks"></g><g id="hxTop"></g></svg><div class="bh3d" id="bh3d"></div></div>
    <div class="hx-head"><button id="hxX" aria-label="Back to the score screen"><i class="ph-bold ph-x"></i></button>
     <div class="hx-hole"><button data-hx="${prev||''}" ${prev?'':'disabled'} aria-label="Previous hole"><i class="ph-bold ph-caret-left"></i></button><div><small>Hole</small><b>${n}</b></div><button data-hx="${next||''}" ${next?'':'disabled'} aria-label="Next hole"><i class="ph-bold ph-caret-right"></i></button></div>
     <div class="hx-c"><small id="hxFrom"></small><b id="hxC"></b></div>
     <div class="hx-fb"><span>Back</span><b id="hxB"></b><span>Front</span><b id="hxF"></b><span>Par ${par}</span><b>Rank ${c.si[n-1]}</b></div></div>
+   ${can3?'<div class="hx-sw" role="group" aria-label="How to show the hole"><button id="bh3" aria-pressed="false">3D</button><button id="bhF" aria-pressed="true">Flat map</button></div>':''}
    <div class="hx-run" id="hxRun"></div>
-   <div class="hx-side"><button id="hxZ"></button>${tr.length?'<button id="hxT" aria-pressed="false">Sand and water</button>':''}<button id="hxW" aria-label="Wind"></button>${can3?'<button id="bh3" aria-pressed="false">3D</button>':''}<button id="hxN">Hole notes</button></div>
-   <div class="hx-low" id="hxLow"><div class="hx-src">${H(c.name||'')}<br>Photo: USGS · Map: OpenStreetMap<br>Powered by ATG</div><div class="hx-tip" id="hxTip"></div></div>
+   <div class="hx-side"><button id="hxZ"></button>${tr.length?'<button id="hxT" aria-pressed="false">Sand and water</button>':''}<button id="hxW" aria-label="Wind"></button><button id="hxN">Hole notes</button></div>
+   <div class="hx-low" id="hxLow"><div class="hx-src">${H(c.name||'')}<br><span class="hx-osm">Map: OpenStreetMap, RNGC<br></span>Powered by ATG</div><div class="hx-tip" id="hxTip"></div></div>
    <div class="hx-act"><button data-ballmark="${n}" id="hxM"><i class="ph-fill ph-map-pin-plus"></i> Mark my ball</button><button class="hx-go" id="hxS"></button></div>
    <div class="hx-keys" id="hxK" hidden></div>`;
-  const svg=el.querySelector('svg'),top=Q('#hxTop'),st=cur={urls:[],asked:false,n,tgt:null,set:false,green:false,traps:!!keep.traps};
+  const svg=el.querySelector('svg'),top=Q('#hxTop'),st=cur={n,tgt:null,set:false,green:false,traps:!!keep.traps};
   const pick=w=>w==='team'?'Team':(PEOPLE()[w]||{}).name||'';
 
   /* where you are: a fix under a minute old that fits this hole, else the tee */
@@ -77,33 +56,21 @@ function open(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1
   const greenBox=()=>{const g=poly.length?poly:[[GP[0]-14,GP[1]-14],[GP[0]+14,GP[1]+14]],x=g.map(p=>p[0]),y=g.map(p=>p[1]),a=12;
     return view([[Math.min(...x)-a,Math.min(...y)-a],[Math.max(...x)+a,Math.max(...y)+a]])};
 
-  const grow=(v,p)=>[v.x-v.w*p,v.y-v.h*p,v.w*(1+2*p),v.h*(1+2*p)];
-  const pic=(par,a)=>{const i=document.createElementNS(NS,'image');for(const[k,v]of Object.entries(a))i.setAttribute(k,v);par.appendChild(i);return i};
-  const seen=()=>{svg.classList.add('sat')};
-  const sharp=(ph,id)=>fetchPhoto(ph.url).then(b=>{if(cur!==st)return;const u=URL.createObjectURL(b),g=Q(id==='hxPg'?'#hxPicG':'#hxPicH');st.urls.push(u);
-    const im=pic(g,{id,href:u,x:ph.W,y:-ph.N,width:ph.w,height:ph.h,preserveAspectRatio:'none',transform:ph.tf});
-    im.addEventListener('load',()=>{seen();if(id==='hxPh')Q('#hxPicT').innerHTML=''})}).catch(()=>{if(cur===st&&!svg.classList.contains('sat'))svg.classList.add('nopic')});
-  /* tiles under the photo: north-up squares turned the same way */
-  function tiles(ph){const t=turn(m),N=65536,g=Q('#hxPicT'),X=o=>(o+180)/360*N,Y=a=>(1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*N,
-      lng=x=>x/N*360-180,lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/N)))*180/Math.PI;
-    const x0=Math.floor(X(t.tn+ph.W/t.kx)),x1=Math.floor(X(t.tn+(ph.W+ph.w)/t.kx)),y0=Math.floor(Y(t.ta+ph.N/t.ky)),y1=Math.floor(Y(t.ta+(ph.N-ph.h)/t.ky));
-    if((x1-x0+1)*(y1-y0+1)>16)return;g.setAttribute('transform',ph.tf);
-    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const W=(lng(x)-t.tn)*t.kx,E=(lng(x+1)-t.tn)*t.kx,T=(lat(y)-t.ta)*t.ky,B=(lat(y+1)-t.ta)*t.ky;
-      const i=pic(g,{href:TILE+y+'/'+x,x:W,y:-T,width:E-W+.6,height:T-B+.6,preserveAspectRatio:'none'});i.addEventListener('load',seen);i.addEventListener('error',()=>i.remove())}}
-  if(m.tc){const ph=photo(m,grow(whole(null),.04),.3,1800);tiles(ph);sharp(ph,'hxPh');
-    const nm=next&&HM(next);if(nm&&nm.tc)setTimeout(()=>{if(cur===st)fetchPhoto(photo(nm,grow(view([[0,0],nm.greenAt,...linePts(nm)]),.04),.3,1800).url).catch(()=>{})},1500)}
-  /* the drawing under the photo shows only while the photo is missing */
-  Q('#hxShape').innerHTML=holeSvg(n,false).replace(/^<svg[^>]*>|<\/svg>$/g,'');
+  if(can3)el.classList.add('has3');
+  Q('#hxShape').innerHTML=RNGCDRAW.under(c.maps,n,m,c.ground);
 
   const chip=(x,y,txt,s,k)=>{const w=(String(txt).length*s*.5+14)*k,h=(s+10)*k,v=st.v;x=Math.max(v.x+w/2+6*k,Math.min(v.x+v.w-w/2-6*k,x));
     return`<g class="hx-chip"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${4*k}"/><text x="${x}" y="${y+s*.35*k}" font-size="${s*k}">${txt}</text></g>`};
+  /* Google's picture stops above the bottom buttons, so its logo stays in sight */
+  const skyV=()=>{const v=st.v,a=Q('#hxMap').getBoundingClientRect(),b=Q('#hxSky').getBoundingClientRect();return{x:v.x,y:v.y,w:v.w,h:v.h*(b.height||a.height)/(a.height||1)}};
   function draw(){if(cur!==st||!Q('#hxMap'))return;const o=me(),from=o||[0,0],ed=edges(from,GP,poly.length?poly:[]),left=dist(from,GP);
     if(st.set&&st.tgt&&o&&dist(o,GP)<dist(st.tgt,GP)-5){st.set=false}
     if(!st.set)st.tgt=aim(from);
-    const g=st.green?null:st.tgt,v=st.v=st.drag&&st.v?st.v:st.green?greenBox():whole(o),k=v.k;svg.setAttribute('viewBox',[v.x,v.y,v.w,v.h].map(a=>a.toFixed(2)).join(' '));
+    const g=st.green?null:st.tgt,v=st.v=st.drag&&st.v?st.v:st.green?greenBox():whole(o),k=v.k;svg.setAttribute('viewBox',[v.x,v.y,v.w,v.h].map(a=>a.toFixed(2)).join(' '));if(can3)RNGC3D.look(skyV());
     /* off the tee the card's yards lead, the same as the score screen; on the course the GPS does */
     const hd=R((m.depth||24)/2),C=o?R(left):ty,F=o?R(ed.f*YD):ty-hd,B=o?R(ed.b*YD):ty+hd;
     Q('#hxC').textContent=C;Q('#hxF').textContent=F;Q('#hxB').textContent=B;Q('#hxFrom').textContent=o?'From you':'From the tee';
+    Q('#hxMarks').innerHTML=st.green?'':RNGCDRAW.marks(m,v,k,'left');
     let h='';
     if(st.green&&poly.length)h+=`<polygon points="${poly.map(p=>p.map(a=>a.toFixed(1)).join()).join(' ')}" class="hx-green" stroke-width="${2.2*k}"/>`;
     const hl=[],us=[];if(st.traps)for(const z of tr){const x=z.p.reduce((a,p)=>a+p[0],0)/z.p.length,y=z.p.reduce((a,p)=>a+p[1],0)/z.p.length,ds=z.p.map(p=>dist(from,p)),mx=Math.max(...ds);
@@ -145,7 +112,7 @@ function open(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1
 
   Q('#hxX').onclick=()=>shut();
   el.querySelectorAll('[data-hx]').forEach(b=>b.onclick=()=>{if(b.dataset.hx)location.hash='#/hole/'+b.dataset.hx});
-  Q('#hxZ').onclick=()=>{st.green=!st.green;if(st.green&&m.tc&&!st.asked){st.asked=true;sharp(photo(m,grow(greenBox(),.05),.12,1600),'hxPg')}draw()};
+  Q('#hxZ').onclick=()=>{st.green=!st.green;draw()};
   if(Q('#hxT'))Q('#hxT').onclick=()=>{st.traps=!st.traps;draw();if(st.traps)say('Yards to carry each one')};
   Q('#hxW').onclick=()=>{const b=Q('#wx');if(b)b.click();say('Checking the wind');setTimeout(draw,1800)};
   Q('#hxN').onclick=()=>{shut();openHole(n)};
@@ -163,13 +130,14 @@ function open(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1
   const up=()=>{if(!st.drag)return;st.drag=false;if(st.tgt&&dist(st.tgt,GP)<8)st.tgt=null;draw()};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 
-  /* Google 3D stays as it was: loads only when tapped, stays on for the next hole until turned off */
-  const b3=Q('#bh3'),set3=on=>{b3.setAttribute('aria-pressed',on);el.classList.toggle('is3',on);Q('#bh3d').classList.toggle('on',on);try{sessionStorage.setItem('rngc3d',on?'1':'')}catch(e){}
-    if(on)RNGC3D.show(Q('#bh3d'),{tee:m.tc,green:m.gc});else{RNGC3D.hide();draw()}};
-  if(b3){b3.onclick=()=>set3(b3.getAttribute('aria-pressed')!=='true');let w='';try{w=sessionStorage.getItem('rngc3d')}catch(e){}if(w)set3(true)}
-  st.timer=setInterval(()=>{if(!st.drag)draw()},3000);st.draw=draw;draw()}
+  /* 3D first, the phone remembers the last pick; if 3D can't load the flat map is already there and nothing is said (hole3d.js) */
+  const b3=Q('#bh3'),set3=on=>{b3.setAttribute('aria-pressed',on);Q('#bhF').setAttribute('aria-pressed',!on);Q('#bh3d').classList.toggle('on3',on);el.classList.remove('is3');
+    if(on)RNGC3D.show(Q('#bh3d'),{tee:m.tc,green:m.gc},{ready:()=>{if(cur===st)el.classList.add('is3')},fail:()=>{if(cur===st)set3(false)}});
+    else{RNGC3D.hide();el.classList.remove('sky');draw();RNGC3D.down(Q('#hxSky'),m,skyV,{ready:()=>{if(cur===st)el.classList.add('sky')}})}};
+  if(b3){b3.onclick=()=>{RNGC3D.want(true);set3(true)};Q('#bhF').onclick=()=>{RNGC3D.want(false);set3(false)}}
+  st.timer=setInterval(()=>{if(!st.drag)draw()},3000);st.draw=draw;draw();if(b3)set3(RNGC3D.want())}
 
-function shut(quiet){const el=Q('#bigh');if(cur){clearInterval(cur.timer);cur.urls.forEach(u=>URL.revokeObjectURL(u))}cur=null;if(window.RNGC3D)RNGC3D.hide();if(quiet)return;
+function shut(quiet){const el=Q('#bigh');if(cur)clearInterval(cur.timer);cur=null;if(window.RNGC3D)RNGC3D.hide();if(quiet)return;
   document.body.classList.remove('bh-open');if(el){el.className='';el.innerHTML=''}}
 /* the hole changed underneath: follow it; any other screen closes the map */
 addEventListener('hashchange',()=>{if(!cur)return;const h=/^#\/hole\/(\d+)/.exec(location.hash);if(!h)return shut();
@@ -182,7 +150,13 @@ window.bigHole=open;window.RNGCHOLEMAP={open,close:shut};
 const css=document.createElement('style');css.textContent=`
 #bigh.hmx{background:#16241a;padding:0;color:#fff;font-family:Barlow,system-ui,sans-serif}
 .hmx .hx-map{position:absolute;inset:0}.hmx svg{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
-#bigh.hmx svg #hxPic{filter:saturate(1.25) brightness(1.1)}#bigh.hmx svg.sat #hxShape{display:none}
+.hmx .hx-sky{position:absolute;left:0;right:0;top:0;bottom:calc(74px + env(safe-area-inset-bottom,0px));opacity:0;transition:opacity .25s;pointer-events:none}.hmx .hx-sky.on{opacity:1}.hx-sky gmp-map-3d{width:100%;height:100%;display:block}.hmx .hx-map>svg{position:absolute;inset:0}
+.hmx.sky #hxShape,.hmx.sky .hx-osm{display:none}.hmx.sky .hx-src{margin-bottom:34px}
+#bigh.hmx .bh3d{display:none;background:none}#bigh.hmx .bh3d.on3{display:block;pointer-events:none}#bigh.hmx .bh3d gmp-map-3d{opacity:0}#bigh.hmx .bh3d.on{background:#0a0b0d;pointer-events:auto}#bigh.hmx .bh3d.on gmp-map-3d{opacity:1}#bigh.hmx .bh3d:not(.on) .h3fly,#bigh.hmx .bh3d:not(.on) .h3hint{display:none}
+#bigh.hmx .h3wait{position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:4px;background:#08090be6;color:#fff;font-weight:600}
+#bigh.hmx .h3fly{top:calc(160px + env(safe-area-inset-top,0px));right:90px}#bigh.hmx .h3hint{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.hmx .hx-sw{position:absolute;left:8px;right:8px;top:calc(104px + env(safe-area-inset-top,0px));display:grid;grid-template-columns:1fr 1fr}.hmx .hx-sw button{font-size:18px;font-weight:700;border-radius:4px 0 0 4px}.hmx .hx-sw button+button{border-radius:0 4px 4px 0;border-left:0}
+.hmx.has3 .hx-run,.hmx.has3 .hx-side{top:calc(160px + env(safe-area-inset-top,0px))}.hmx.has3 #hxSay{top:calc(212px + env(safe-area-inset-top,0px))}
 .hmx button{font:600 15px/1.15 Barlow,system-ui;color:#fff;background:#08090be6;border:1px solid #4a515d;border-radius:4px;min-height:48px;min-width:44px;padding:4px 8px}
 .hmx button:disabled{opacity:.35}.hmx button[aria-pressed=true]{background:#e6e9ef;color:#08090b}
 .hmx .hx-head{position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));background:#08090beb;border-radius:6px;display:grid;grid-template-columns:44px auto minmax(0,1fr) auto;align-items:center;gap:2px;padding:6px 8px 6px 2px;pointer-events:auto}

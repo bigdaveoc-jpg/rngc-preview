@@ -398,7 +398,8 @@ document.write('<div style="min-height:100vh;display:flex;align-items:center;jus
 <script src="../bucks.js?v=club4-api"></script>
 <script src="coursetags.js?v=1"></script>
 <script src="holes-chimera.js?v=28"></script>
-<script src="hole3d.js?v=2"></script>
+<script src="hole3d.js?v=4"></script>
+<script src="holedraw.js?v=1"></script>
 <script src="upload.js?v=3"></script>
 <script>
 /* ===================== DATA ===================== */
@@ -1556,11 +1557,11 @@ function tellClub(){try{if(window.parent!==window){window.parent.postMessage({go
 addEventListener('hashchange',tellClub);tellClub();new MutationObserver(tellClub).observe($('#sheet'),{attributes:true,attributeFilter:['class']});fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=60-api"></script>
+<script src="tracker.js?v=61-api"></script>
 <script src="weather.js?v=2"></script>
 <script src="balls.js?v=7"></script>
 <script src="bag.js?v=2"></script>
-<script src="holemap.js?v=2"></script>
+<script src="holemap.js?v=4"></script>
 <script src="../live.js?v=12"></script>
 <script>
 /* quiet updates (../autoupdate.js): not while a sheet is open or a score is still on its way to the club server */
