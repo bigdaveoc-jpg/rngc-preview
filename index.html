@@ -1162,6 +1162,8 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 @media (max-width:350px){.hm.half{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:10px}.hm.half .av{width:38px;height:38px}.hm.half b{font-size:19px}.hmtabs.hmtabs .chip.chip i{display:none}}
 @media (min-width:700px){.hmtwo{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.hmlist{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}.hmvid,#v-home .photogrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.hmshow{max-width:620px}}
 @media (min-width:1000px){.hmback{display:none}.hmtabs{display:none!important}}
+/* tab icons sit level with their words on every page, and a button inside an empty box keeps its own icon size (Dec 26 2026) */
+.chips .chip.chip,.seg .chip.chip{align-items:center}.chips .chip.chip i,.seg .chip.chip i{line-height:1;transform:none}.empty .btn i{display:inline-block;margin:0;font-size:18px;color:inherit}
 @media (max-width:350px){.brandtxt b{font-size:15px}.chsel{max-width:112px;padding:0 20px 0 8px;font-size:15px}}   /* smallest phones: the club name and the chapter picker no longer overlap */
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
@@ -2152,7 +2154,7 @@ function lineHTML(g){
 }
 function heroHTML(g){
   if(!g)return '';const [a,h]=sides(g),p=g.eid?LIVE.pred[g.eid]:null;
-  return `<div class="card hero2"><div class="mxtop"><span>Next game - Week ${g.wk}</span><span>${g.tbd?'Date TBD':daysTo(g.date)+' days - '+esc(g.tv||'')}</span></div>
+  return `<div class="card hero2"><div class="mxtop"><span>Next game - Week ${g.wk}</span><span>${g.tbd?'Date TBD':(n=>n<=0?'Today':n===1?'Tomorrow':'In '+n+' days')(daysTo(g.date))+(g.tv?', '+esc(g.tv):'')}</span></div>
    <div class="mxrow big">${tside(a)}${midHTML(g,1)}${tside(h,1)}</div>
    ${p!=null?winBar(p):''}${lineHTML(g)}
    <div class="hero2c"></div>
@@ -2250,7 +2252,7 @@ function fillGames(){
   const played=GAMES.filter(g=>g.res),up=GAMES.filter(toCome),lost=GAMES.length-played.length-up.length;
   const w=played.filter(g=>g.res[0]==='W').length,l=played.filter(g=>g.res[0]==='L').length;
   const bye=`<div class="card" style="padding:12px 14px;color:var(--muted);font-size:14px"><i class="ph-bold ph-pause-circle"></i> Week ${BYE_WEEK} bye</div>`;
-  top.innerHTML=`<div class="recbar">${tlogo('LV')}${LIVE.record||!lost?`<span class="rec">${esc(LIVE.record||w+'-'+l)}</span><span class="pill">2026 record</span>`:''}<span class="pill">Bye week ${BYE_WEEK}</span></div>${heroHTML(up[0])}`;
+  top.innerHTML=`<div class="recbar">${tlogo('LV')}${LIVE.record||!lost?`<span class="rec">${esc(LIVE.record||w+'-'+l)}</span><span class="pill">2026 record</span>`:''}${up[0]&&up[0].wk<=BYE_WEEK+1?`<span class="pill">Bye week ${BYE_WEEK}</span>`:''}</div>${heroHTML(up[0])}`;
   list.innerHTML=`<h2 class="sec">Up next</h2><p class="sub">Pacific time. Win chance from ESPN.</p>
    <div class="gstack">${up.map(g=>(g.wk===BYE_WEEK+1?bye:'')+matchup(g)).join('')}</div>
    <h2 class="sec">Results</h2>${lost?`<p class="meta">The latest scores didn't load.</p>${retryBtn}`:''}<div class="gstack">${played.slice().reverse().map(matchup).join('')}</div>`;
@@ -3048,7 +3050,7 @@ function setTab(t){
   window.riseReady=true;
   const lit=navOf(t);if(window.RNGCCHAT)RNGCCHAT.leave(t);document.body.classList.toggle('tgon',t==='events'||t==='games'&&S.gview==='tail');
   document.querySelectorAll('.tab[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===lit));
-  if(t!=='golf')document.body.classList.remove('golffull');
+  if(t!=='golf')document.body.classList.remove('golffull','golfbar');
   if(locked(t)){showGate(t);return}
   gateOn=false;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
@@ -3081,7 +3083,7 @@ function renderGolf(){const fr=$('#golfFrame'),want=new URL('scorecard/#/'+(S.go
   const home=()=>{if(mq.matches&&(window.scrollY||window.scrollX)&&!typing())window.scrollTo(0,0)};
   window.addEventListener('scroll',home,{passive:true});document.addEventListener('focusout',()=>setTimeout(home,250));
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(home,250))})();
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&typeof e.data==='object'&&'golfFull' in e.data)document.body.classList.toggle('golffull',!!e.data.golfFull&&S.tab==='golf')});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&typeof e.data==='object'&&'golfFull' in e.data){document.body.classList.toggle('golffull',!!e.data.golfFull&&S.tab==='golf');document.body.classList.toggle('golfbar',!!e.data.golfBar&&S.tab==='golf')}});   /* golfbar: a page with its own button at the bottom (Tee off), so Suggest steps aside */
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.golfCourses)goSub('golf','c-list')});   /* the golf screen's Courses button */
 /* Start event on the event card (David, Nov 26 2026: "for event organizers let's have a start event button") */
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-evgo]');if(!b||!window.RNGCCHAPTER)return;const e=EVENTS.find(x=>x.id===b.dataset.evgo);if(!e)return;
@@ -3605,7 +3607,7 @@ syncTop();
 </script>
 <script src="bucks.js?v=club4-api"></script>
 <script src="terms.js?v=ross4-api"></script>
-<script src="suggest.js?v=3-api"></script>
+<script src="suggest.js?v=4-api"></script>
 <script src="menus.js?v=9"></script>
 <script src="chat.js?v=2"></script>
 <script src="tailgate.js?v=1"></script>

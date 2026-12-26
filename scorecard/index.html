@@ -329,7 +329,7 @@ select.field{appearance:none;-webkit-appearance:none}
 .bhead{display:flex;align-items:flex-start;gap:10px}
 .bhead b{flex:1}
 .ib.sm{width:36px;height:36px;font-size:16px}
-#sunBtn{width:auto;padding:0 10px;gap:6px;display:flex;align-items:center;font-size:18px}#sizeBtn{width:auto;padding:0 9px;display:flex;align-items:baseline;justify-content:center;gap:1px;font-weight:800;line-height:1}#sizeBtn .s{font-size:13px}#sizeBtn .l{font-size:20px}@media (max-width:480px){#sunBtn span{display:none}#sunBtn{width:44px;padding:0;justify-content:center}#sizeBtn{padding:0 4px}.bar{gap:7px}.bigt .bar .live{font-size:0;gap:0}.bar a[href="#/tv"]{display:none}}#sunBtn span{font-size:13px;font-weight:700}
+#sunBtn{width:auto;padding:0 10px;gap:6px;display:flex;align-items:center;font-size:18px}#sizeBtn{width:auto;padding:0 9px;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:center;gap:1px;font-weight:800;line-height:1}#sizeBtn .s{font-size:13px}#sizeBtn .l{font-size:20px}@media (max-width:480px){#sunBtn span{display:none}#sunBtn{width:44px;padding:0;justify-content:center}#sizeBtn{padding:0 4px}.bar{gap:7px}.bigt .bar .live{font-size:0;gap:0}.bar a[href="#/tv"]{display:none}}#sunBtn span{font-size:13px;font-weight:700}
 .moretees{margin-top:6px}.moretees summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--muted);font-size:14px}
 .allpar{width:100%;min-height:48px;margin-top:8px;font-weight:700}button.hpick{background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer;min-height:44px}button.hpick small i{font-size:12px;vertical-align:1px}.strip.hgrid{grid-template-columns:repeat(6,1fr);gap:8px;margin-top:0}.strip.hgrid button{height:56px;font-size:15px;color:var(--text)}.strip.hgrid button b{font-size:13px}
 .bline{font-size:14px;margin-top:4px}
@@ -1536,14 +1536,14 @@ new MutationObserver(fitSoon).observe($('#app'),{childList:true});
 const shObs=new MutationObserver(fitSoon),shOpt={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']};shObs.observe($('#sheet'),shOpt);
 addEventListener('resize',fitSoon);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',fitSoon);   /* measured again once the club's fonts are in */
 addEventListener('hashchange',fitSoon);
-function tellClub(){try{if(window.parent!==window){window.parent.postMessage({golfFull:inRound()},location.origin);
+function tellClub(){try{if(window.parent!==window){window.parent.postMessage({golfFull:inRound(),golfBar:/^#\/new/.test(location.hash)},location.origin);
   const h=location.hash.replace(/^#\/?/,'');if(/^(event|pick|board|tv|setup|field|team|hole|card|bets)(\/|$)/.test(h))window.parent.postMessage({golf:CASUAL?(LIVE.group?'groups':'me'):'events'},location.origin)}}catch(e){}}
 addEventListener('hashchange',tellClub);tellClub();fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
 <script src="tracker.js?v=59-api"></script>
 <script src="weather.js?v=2"></script>
-<script src="balls.js?v=5"></script>
+<script src="balls.js?v=6"></script>
 <script src="bag.js?v=1"></script>
 <script src="holemap.js?v=2"></script>
 <script src="../live.js?v=12"></script>
