@@ -129,7 +129,7 @@ function poll(){L.ev=pickEvent();if(!L.ev){L.live=false;paint();return}
 /* banner buttons (event delegation: the banner is redrawn often) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;const k=b.dataset.rl;
   if(k==='details')return details();if(k==='talk')return talkSheet();if(k==='alerts')return alertSheet()});
-function details(){if(typeof setTab==='function'){setTab('events');setTimeout(()=>{const c=document.getElementById('ev-'+(L.ev&&L.ev.id));
+function details(){if(typeof setTab==='function'){if(typeof S!=='undefined')S.eview='up';setTab('events');if(typeof renderEvents==='function')renderEvents();setTimeout(()=>{const c=document.getElementById('ev-'+(L.ev&&L.ev.id));
   if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('rl-flash');void c.offsetWidth;c.classList.add('rl-flash')}},120)}else location.href=ROOT+'#events'}
 
 /* ---------- the sheet (alerts + trash talk share one) ---------- */
