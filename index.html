@@ -1609,7 +1609,7 @@ function subChips(t){
   if(t==='home'){const cur=subNow('home'),T=homeTabs();
     return `<div class="${T.some(x=>x[1]===cur)?'':'hm-in '}chips subchips hmtabs" role="group" aria-label="Home pages">${T.map(([l,k,ic])=>`<button class="chip" data-sub="home|${k}" aria-pressed="${k===cur}"><i class="ph-bold ph-${ic}"></i>${l}</button>`).join('')}</div>`
       +(T.some(x=>x[1]===cur)?'':'<button type="button" class="hmback" data-sub="home|overview"><i class="ph-bold ph-caret-left"></i> Home</button>')}
-  const items=SUBNAV[t];const cur=subNow(t);
+  const cur=subNow(t),short=t==='settings'&&SUBNAV[t].length>3&&innerWidth<700?{account:'Profile',users:'Members',lead:'Tools',tix:'Tickets'}:{},items=SUBNAV[t].map(([l,k])=>[short[k]||l,k]);   /* four plain tabs fit a phone, so an admin gets tabs too, not a drop-down */
   return `<div class="chips subchips" role="group" aria-label="${t} pages">${items.map(([l,k])=>`<button class="chip" data-sub="${t}|${esc(k)}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
 }
 const homeTabs=()=>[['Home','overview','house'],authTok()?['Feed','feed','chats-circle']:['Join','join','identification-badge'],['Photos','photos','images'],['News','news','newspaper']];

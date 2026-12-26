@@ -1,0 +1,43 @@
+/* The club's plain pages (FAQ, policies, delete account, store) in the app's look (Dec 26 2026): the same soft glow, frosted panels,
+   block names and hairlines. Looks only: loaded after each page's own styles, no words and no code depend on it. */
+:root{--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--glass:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 55%,rgba(255,255,255,.05))}
+html{background:#08090b}
+html,body{min-height:100%}
+body{background:none;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(60% 45% at 8% 0%,rgba(213,218,225,.2),transparent 70%),
+  radial-gradient(55% 50% at 100% 35%,rgba(84,112,160,.3),transparent 72%),
+  radial-gradient(50% 40% at 6% 80%,rgba(140,148,160,.16),transparent 70%),
+  radial-gradient(45% 35% at 85% 100%,rgba(70,100,150,.26),transparent 70%),#08090b}
+header{border-bottom:1px solid var(--line);margin-bottom:22px;padding:14px 0}
+header .t b{font-size:23px}
+header .home{font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header .home::before{content:"";width:9px;height:9px;margin-right:8px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+h1{font-size:clamp(32px,9vw,42px);text-wrap:balance}
+.lead,#box form,.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 28px -16px rgba(0,0,0,.75)}
+.lead{padding:16px 18px;margin:14px 0 10px}
+main>h2{border-top:1px solid var(--line);padding-top:20px;margin-top:24px}
+main>.lead+h2,main>h1+h2,main>h2:first-child{border-top:0;padding-top:0}main>h2:first-child{margin-top:0}
+li::marker{color:var(--muted)}
+input,select,.sizes button{background:rgba(255,255,255,.06)}select option{background:#16191e;color:#eef0f3}
+nav.pol,footer.pol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 20px;border-top:0;margin-top:34px;padding-top:0;font-size:16px}
+nav.pol a,footer.pol a{display:flex;align-items:center;min-height:50px;border-top:1px solid var(--line);text-decoration:none;font-weight:600}
+/* FAQ: one row a question, the answer opens under it */
+details.qa{border:0;border-top:1px solid var(--line);padding:0}
+details.qa:last-of-type{border-bottom:1px solid var(--line)}
+details.qa summary{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 0;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary h2{flex:1;margin:0;font-size:21px;line-height:1.15;text-wrap:balance}
+details.qa summary::after{content:"";flex:none;width:10px;height:10px;margin:-5px 5px 0 0;border:solid var(--muted);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+details.qa[open] summary::after{transform:rotate(225deg);margin-top:5px}
+details.qa p{margin:0 0 18px}
+.cta{display:flex;align-items:center;justify-content:center;min-height:54px;font-size:18px;border-radius:10px}
+/* store */
+footer.pol{grid-template-columns:repeat(3,auto);font-size:15px}
+.prod .ph,.detail .ph{background:rgba(0,0,0,.28)}
+.prod .in b{font:800 20px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.grid{gap:14px}
+@media (max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}.prod .in{padding:10px 12px 12px}.prod .in b{font-size:18px}}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--silver);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){details.qa summary::after{transition:none}}
+@media (max-width:350px){header .t span{display:none}}
