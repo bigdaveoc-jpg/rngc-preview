@@ -863,7 +863,7 @@ function start(){const e=EV(),c=CO(),t=TEE(),cfg=CFG(),me=myTeam();$('#app').cla
    ${ADMIN||CASUAL?`<a class="btn ghost block" style="margin-top:12px" href="#/setup"><i class="ph-bold ph-sliders-horizontal"></i> ${CASUAL?'Change the game':'Edit the event · groups, game, start'}</a>`:''}</section>
   ${!pick?teamCard(me)+(SYNC&&!CLOSED?`<p class="note"><i class="ph-bold ph-pencil-simple-line"></i><span>${whoLine(me)}${scMine(me)?'':' You can watch here.'}</span></p>`:''):nm?`
   <div class="lbl">Tap your name</div>
-  ${TEAMS.map(x=>`<section class="card gpick"><button class="gph" data-team="${x.id}"><b>${esc(x.name)}</b><span>Starts on hole ${x.start}</span><i class="ph-bold ph-caret-right"></i></button>
+  ${TEAMS.map(x=>`<section class="card gpick"><button class="gph" data-team="${x.id}"><b>${esc(x.name)}</b><span>${teeTime(x)?teeTime(x)+', hole '+x.start:'Starts on hole '+x.start}</span><i class="ph-bold ph-caret-right"></i></button>
    <div class="gpn">${players(x).map(p=>`<button data-pl="${p.id}" data-tm="${x.id}" aria-pressed="${x.id===S.team&&p.id===S.me&&S.named===x.id}">${esc(p.name)}</button>`).join('')}</div></section>`).join('')}
   <p class="note"><i class="ph-bold ph-info"></i><span>Name not here? Tap your group.</span></p>`:`
   <div class="lbl">Which group are you in?</div>
