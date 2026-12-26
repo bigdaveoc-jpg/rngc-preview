@@ -2097,6 +2097,7 @@ document.addEventListener('click',e=>{
 /* ---------- games (Raiders schedule with live ESPN feed, player news, fantasy) ---------- */
 const TEAMS={LV:'Raiders',MIA:'Dolphins',LAC:'Chargers',NO:'Saints',KC:'Chiefs',NE:'Patriots',BUF:'Bills',LAR:'Rams',NYJ:'Jets',SF:'49ers',SEA:'Seahawks',DEN:'Broncos',CLE:'Browns',TEN:'Titans',ARI:'Cardinals'};
 const STOREAPP=!!window.RNGCSTORE;   /* the App Store / Google Play version (storeapp.js): no ESPN, no betting line, no team logos */
+if(STOREAPP)for(let i=GAMES.length-2;i>=0;i--)if(new Date(GAMES[i].date+'T23:59:59')<Date.now()-864e5)GAMES.splice(i,1);   /* no old games or results there either; the last game always stays for Tailgate */
 const tlogo=(a,cls)=>STOREAPP?`<span class="${cls||'tl'} tlt">${a}</span>`:`<img class="${cls||'tl'}" src="https://a.espncdn.com/i/teamlogos/nfl/500/${a.toLowerCase()}.png" alt="${TEAMS[a]||a}" loading="lazy" onerror="this.style.visibility='hidden'">`;
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/football/nfl/',CORE='https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/';
 const LIVE={sched:0,record:null,pred:{},sum:{},news:null,stamp:null};
@@ -2288,7 +2289,7 @@ function fillGames(){
   top.innerHTML=heroHTML(up[0]);
   list.innerHTML=`${up.length?hmHead('Schedule','<small>Pacific time</small>'):''}
    <div class="hmlist">${up.map(g=>(g.wk===BYE_WEEK+1?bye:'')+matchup(g)).join('')}</div>
-   ${STOREAPP?(up.length?'':'<p class="meta">The next schedule goes up when the NFL sets it.</p>'):hmHead('Results',rec?`<small>${esc(rec)} in 2026</small>`:'')}${lost?`<p class="meta" style="margin:0 0 10px">The latest scores didn't load. <button class="linkbtn" data-retry>Try again</button></p>`:''}<div class="hmlist">${STOREAPP?'':played.slice().reverse().map(matchup).join('')}</div>`;
+   ${STOREAPP?(up.length?'':'<p class="meta">The next schedule goes up when the NFL sets it.</p>'):hmHead('Results',rec?`<small>${esc(rec)} in 2026</small>`:'')}${lost&&!STOREAPP?`<p class="meta" style="margin:0 0 10px">The latest scores didn't load. <button class="linkbtn" data-retry>Try again</button></p>`:''}<div class="hmlist">${STOREAPP?'':played.slice().reverse().map(matchup).join('')}</div>`;
   placeSide();
 }
 const retryBtn='<div><button class="btn small ghost" data-retry style="margin-top:10px"><i class="ph-bold ph-arrow-clockwise"></i> Try again</button></div>';
