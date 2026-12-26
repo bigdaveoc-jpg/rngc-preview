@@ -27,7 +27,7 @@ function open(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1
   const keep=cur||{};shut(true);
   const can3=window.RNGC3D&&RNGC3D.can(m),t=myTeam(),ord=order(t.start),at=ord.indexOf(n),prev=ord[at-1],next=ord[at+1];
   el.className='on hmx';document.body.classList.add('bh-open');
-  el.innerHTML=`<div class="hx-map" id="hxMap"><svg role="img" aria-label="Map of hole ${n}. Drag to aim."><g id="hxShape"></g><g id="hxMarks"></g><g id="hxTop"></g></svg><div class="bh3d" id="bh3d"></div></div>
+  el.innerHTML=`<div class="hx-map" id="hxMap"><div class="hx-sky" id="hxSky"></div><svg role="img" aria-label="Map of hole ${n}. Drag to aim."><g id="hxShape"></g><g id="hxMarks"></g><g id="hxTop"></g></svg><div class="bh3d" id="bh3d"></div></div>
    <div class="hx-head"><button id="hxX" aria-label="Back to the score screen"><i class="ph-bold ph-x"></i></button>
     <div class="hx-hole"><button data-hx="${prev||''}" ${prev?'':'disabled'} aria-label="Previous hole"><i class="ph-bold ph-caret-left"></i></button><div><small>Hole</small><b>${n}</b></div><button data-hx="${next||''}" ${next?'':'disabled'} aria-label="Next hole"><i class="ph-bold ph-caret-right"></i></button></div>
     <div class="hx-c"><small id="hxFrom"></small><b id="hxC"></b></div>
@@ -35,7 +35,7 @@ function open(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1
    ${can3?'<div class="hx-sw" role="group" aria-label="How to show the hole"><button id="bh3" aria-pressed="false">3D</button><button id="bhF" aria-pressed="true">Flat map</button></div>':''}
    <div class="hx-run" id="hxRun"></div>
    <div class="hx-side"><button id="hxZ"></button>${tr.length?'<button id="hxT" aria-pressed="false">Sand and water</button>':''}<button id="hxW" aria-label="Wind"></button><button id="hxN">Hole notes</button></div>
-   <div class="hx-low" id="hxLow"><div class="hx-src">${H(c.name||'')}<br>Map: OpenStreetMap, RNGC<br>Powered by ATG</div><div class="hx-tip" id="hxTip"></div></div>
+   <div class="hx-low" id="hxLow"><div class="hx-src">${H(c.name||'')}<br><span class="hx-osm">Map: OpenStreetMap, RNGC<br></span>Powered by ATG</div><div class="hx-tip" id="hxTip"></div></div>
    <div class="hx-act"><button data-ballmark="${n}" id="hxM"><i class="ph-fill ph-map-pin-plus"></i> Mark my ball</button><button class="hx-go" id="hxS"></button></div>
    <div class="hx-keys" id="hxK" hidden></div>`;
   const svg=el.querySelector('svg'),top=Q('#hxTop'),st=cur={n,tgt:null,set:false,green:false,traps:!!keep.traps};
@@ -61,10 +61,12 @@ function open(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1
 
   const chip=(x,y,txt,s,k)=>{const w=(String(txt).length*s*.5+14)*k,h=(s+10)*k,v=st.v;x=Math.max(v.x+w/2+6*k,Math.min(v.x+v.w-w/2-6*k,x));
     return`<g class="hx-chip"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${4*k}"/><text x="${x}" y="${y+s*.35*k}" font-size="${s*k}">${txt}</text></g>`};
+  /* Google's picture stops above the bottom buttons, so its logo stays in sight */
+  const skyV=()=>{const v=st.v,a=Q('#hxMap').getBoundingClientRect(),b=Q('#hxSky').getBoundingClientRect();return{x:v.x,y:v.y,w:v.w,h:v.h*(b.height||a.height)/(a.height||1)}};
   function draw(){if(cur!==st||!Q('#hxMap'))return;const o=me(),from=o||[0,0],ed=edges(from,GP,poly.length?poly:[]),left=dist(from,GP);
     if(st.set&&st.tgt&&o&&dist(o,GP)<dist(st.tgt,GP)-5){st.set=false}
     if(!st.set)st.tgt=aim(from);
-    const g=st.green?null:st.tgt,v=st.v=st.drag&&st.v?st.v:st.green?greenBox():whole(o),k=v.k;svg.setAttribute('viewBox',[v.x,v.y,v.w,v.h].map(a=>a.toFixed(2)).join(' '));
+    const g=st.green?null:st.tgt,v=st.v=st.drag&&st.v?st.v:st.green?greenBox():whole(o),k=v.k;svg.setAttribute('viewBox',[v.x,v.y,v.w,v.h].map(a=>a.toFixed(2)).join(' '));if(can3)RNGC3D.look(skyV());
     /* off the tee the card's yards lead, the same as the score screen; on the course the GPS does */
     const hd=R((m.depth||24)/2),C=o?R(left):ty,F=o?R(ed.f*YD):ty-hd,B=o?R(ed.b*YD):ty+hd;
     Q('#hxC').textContent=C;Q('#hxF').textContent=F;Q('#hxB').textContent=B;Q('#hxFrom').textContent=o?'From you':'From the tee';
@@ -130,9 +132,10 @@ function open(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1
 
   /* 3D first, the phone remembers the last pick; if 3D can't load the flat map is already there and nothing is said (hole3d.js) */
   const b3=Q('#bh3'),set3=on=>{b3.setAttribute('aria-pressed',on);Q('#bhF').setAttribute('aria-pressed',!on);Q('#bh3d').classList.toggle('on3',on);el.classList.remove('is3');
-    if(on)RNGC3D.show(Q('#bh3d'),{tee:m.tc,green:m.gc},{ready:()=>{if(cur===st)el.classList.add('is3')},fail:()=>{if(cur===st)set3(false)}});else{RNGC3D.hide();draw()}};
+    if(on)RNGC3D.show(Q('#bh3d'),{tee:m.tc,green:m.gc},{ready:()=>{if(cur===st)el.classList.add('is3')},fail:()=>{if(cur===st)set3(false)}});
+    else{RNGC3D.hide();el.classList.remove('sky');draw();RNGC3D.down(Q('#hxSky'),m,skyV,{ready:()=>{if(cur===st)el.classList.add('sky')}})}};
   if(b3){b3.onclick=()=>{RNGC3D.want(true);set3(true)};Q('#bhF').onclick=()=>{RNGC3D.want(false);set3(false)}}
-  st.timer=setInterval(()=>{if(!st.drag)draw()},3000);st.draw=draw;draw();if(b3&&RNGC3D.want())set3(true)}
+  st.timer=setInterval(()=>{if(!st.drag)draw()},3000);st.draw=draw;draw();if(b3)set3(RNGC3D.want())}
 
 function shut(quiet){const el=Q('#bigh');if(cur)clearInterval(cur.timer);cur=null;if(window.RNGC3D)RNGC3D.hide();if(quiet)return;
   document.body.classList.remove('bh-open');if(el){el.className='';el.innerHTML=''}}
@@ -147,6 +150,8 @@ window.bigHole=open;window.RNGCHOLEMAP={open,close:shut};
 const css=document.createElement('style');css.textContent=`
 #bigh.hmx{background:#16241a;padding:0;color:#fff;font-family:Barlow,system-ui,sans-serif}
 .hmx .hx-map{position:absolute;inset:0}.hmx svg{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.hmx .hx-sky{position:absolute;left:0;right:0;top:0;bottom:calc(74px + env(safe-area-inset-bottom,0px));opacity:0;transition:opacity .25s;pointer-events:none}.hmx .hx-sky.on{opacity:1}.hx-sky gmp-map-3d{width:100%;height:100%;display:block}.hmx .hx-map>svg{position:absolute;inset:0}
+.hmx.sky #hxShape,.hmx.sky .hx-osm{display:none}.hmx.sky .hx-src{margin-bottom:34px}
 #bigh.hmx .bh3d{display:none;background:none}#bigh.hmx .bh3d.on3{display:block;pointer-events:none}#bigh.hmx .bh3d gmp-map-3d{opacity:0}#bigh.hmx .bh3d.on{background:#0a0b0d;pointer-events:auto}#bigh.hmx .bh3d.on gmp-map-3d{opacity:1}#bigh.hmx .bh3d:not(.on) .h3fly,#bigh.hmx .bh3d:not(.on) .h3hint{display:none}
 #bigh.hmx .h3wait{position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:4px;background:#08090be6;color:#fff;font-weight:600}
 #bigh.hmx .h3fly{top:calc(160px + env(safe-area-inset-top,0px));right:90px}#bigh.hmx .h3hint{bottom:calc(84px + env(safe-area-inset-bottom,0px))}

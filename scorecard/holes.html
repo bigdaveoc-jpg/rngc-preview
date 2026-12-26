@@ -17,7 +17,7 @@ main{flex:1;min-height:0;position:relative;background:#101a13}main svg{position:
 main:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px rgba(4,14,7,.55)}main.is3:after{display:none}
 .zg{position:absolute;z-index:1;right:12px;bottom:12px;padding:0 14px;font-weight:700;font-size:16px;background:rgba(10,11,13,.86)}
 .src{position:absolute;left:12px;bottom:12px;max-width:46%;font-size:12px;line-height:1.3;color:#fff;background:rgba(10,11,13,.6);padding:4px 7px;border-radius:4px}
-#d3{position:absolute;inset:0;z-index:2}#d3[hidden]{display:none}#d3 gmp-map-3d{opacity:0}#d3.on{background:#0a0b0d}#d3.on gmp-map-3d{opacity:1}#d3 gmp-map-3d{width:100%;height:100%;display:block}
+#d3{position:absolute;inset:0;z-index:2}#sky{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}#sky.on{opacity:1}#sky gmp-map-3d{width:100%;height:100%;display:block}main.sky .hd-under,main.sky .src{display:none}main.sky:after{display:none}#d3[hidden]{display:none}#d3 gmp-map-3d{opacity:0}#d3.on{background:#0a0b0d}#d3.on gmp-map-3d{opacity:1}#d3 gmp-map-3d{width:100%;height:100%;display:block}
 .h3wait{position:absolute;left:12px;top:12px;padding:8px 12px;border-radius:4px;background:rgba(10,11,13,.86);font-size:16px;font-weight:600}
 .h3fly{position:absolute;right:12px;top:12px;z-index:2;padding:0 14px;background:#d5dae1;color:#0a0b0d;font-weight:700}
 .h3hint{position:absolute;left:12px;bottom:12px;z-index:2;padding:6px 10px;border-radius:4px;background:rgba(10,11,13,.72);font-size:14px;pointer-events:none}
@@ -29,13 +29,13 @@ footer div{text-align:center;border:1px solid rgba(255,255,255,.14);border-radiu
 <header><button id="x" aria-label="Close the hole maps">&#x2715;</button><div aria-live="polite"><h1 id="h">Hole maps</h1><span id="i"></span></div><button id="p" aria-label="Previous hole">&#x2039;</button><button id="n" aria-label="Next hole">&#x203A;</button></header>
 <div class="sw" id="sw" role="group" aria-label="How to show the hole"><button id="b3" aria-pressed="false">3D</button><button id="bf" aria-pressed="true">Flat map</button></div>
 <main id="m"><div class="none">Loading the hole maps...</div></main><footer id="t"></footer>
-<script src="hole3d.js?v=3"></script><script src="holedraw.js?v=1"></script>
+<script src="hole3d.js?v=4"></script><script src="holedraw.js?v=1"></script>
 <script>
 (function(){'use strict';
 const q=new URLSearchParams(location.search),id=q.get('c')||'',$=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',R=Math.round;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const okId=/^(chimera|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.test(id);
-let C=null,H=Math.max(1,Math.min(18,+q.get('h')||1)),on3=RNGC3D.want(),green=false;
+let C=null,H=Math.max(1,Math.min(18,+q.get('h')||1)),on3=RNGC3D.want(),green=false,eye=null;
 const none=t=>{$('#m').innerHTML=`<div class="none">${esc(t)}</div>`};
 const close=()=>{if(window.parent!==window)window.parent.postMessage({rngc:'holes-close'},location.origin);else if(history.length>1)history.back();else location.href='/'};
 function show(n){H=n;green=false;const m=C.maps[n],ks=Object.keys(C.maps).map(Number).sort((a,b)=>a-b),i=ks.indexOf(n);
@@ -44,10 +44,10 @@ function show(n){H=n;green=false;const m=C.maps[n],ks=Object.keys(C.maps).map(Nu
   const T=(C.tees||[]).filter(t=>!/ · W$/.test(t.name)&&t.y&&t.y[n-1]).slice(0,5);$('#t').innerHTML=T.length?T.map(t=>`<div><b>${+t.y[n-1]}</b><span>${esc(t.name)}</span></div>`).join(''):`<div><b>${+m.yd}</b><span>Back tee</span></div>`;
   RNGC3D.hide();
   const G=m.greenAt,pts=m.line.split(' ').map(p=>p.split(',').map(Number));
-  $('#m').innerHTML=`<svg role="img" aria-label="Map of hole ${n}. White numbers are yards to the middle of the green." preserveAspectRatio="xMidYMid slice">${RNGCDRAW.under(C.maps,n,m,C.ground)}<g id="top"></g></svg><div class="src">Map: OpenStreetMap, RNGC</div><button class="zg" id="zg">Zoom to green</button><div id="d3" hidden></div>`;
+  $('#m').classList.remove('sky');$('#m').innerHTML=`<div id="sky"></div><svg role="img" aria-label="Map of hole ${n}. White numbers are yards to the middle of the green." preserveAspectRatio="xMidYMid slice"><g class="hd-under">${RNGCDRAW.under(C.maps,n,m,C.ground)}</g><g id="top"></g></svg><div class="src">Map: OpenStreetMap, RNGC</div><button class="zg" id="zg">Zoom to green</button><div id="d3" hidden></div>`;
   const svg=$('#m svg'),box=$('#m').getBoundingClientRect(),asp=(box.width||390)/(box.height||600),fit=([x,y,w,h])=>{if(w/h<asp){const W=h*asp;x-=(W-w)/2;w=W}else{const h2=w/asp;y-=(h2-h)/2;h=h2}return[x,y,w,h]};
   const full=fit([m.vb[0],m.vb[1]-m.vb[3]*.045,m.vb[2],m.vb[3]*1.13]),r=Math.max(18,(m.depth||26)*.9),near=fit([G[0]-r,G[1]-r,2*r,2*r]);   /* room under the tee for the button */
-  const view=()=>{const v=green?near:full,k=v[2]/(box.width||390);svg.setAttribute('viewBox',v.map(q=>q.toFixed(1)).join(' '));$('#zg').textContent=green?'Whole hole':'Zoom to green';
+  const view=()=>{const v=green?near:full,k=v[2]/(box.width||390);svg.setAttribute('viewBox',v.map(q=>q.toFixed(1)).join(' '));$('#zg').textContent=green?'Whole hole':'Zoom to green';eye={x:v[0],y:v[1],w:v[2],h:v[3]};RNGC3D.look(eye);
     /* sizes in screen dots, so the line, tee and flag read the same on a short par 3 and a long par 5 */
     $('#top').innerHTML=(green?'':RNGCDRAW.marks(m,{x:v[0],y:v[1],w:v[2],h:v[3]},k,'left')+`<polyline points="${m.line}" fill="none" stroke="#0c2414" stroke-opacity=".45" stroke-width="${5*k}"/><polyline points="${m.line}" fill="none" stroke="#fff" stroke-width="${2.4*k}" stroke-dasharray="${8*k} ${6*k}"/><circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="${8*k}" fill="#0a0b0d" stroke="#fff" stroke-width="${3*k}"/>`)
       +`<g transform="translate(${G[0]} ${G[1]}) scale(${k})"><ellipse cx="4" cy="1.5" rx="7" ry="2.6" fill="#0c2414" fill-opacity=".4"/><path d="M0 0V-34" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M1 -34L22 -27L1 -20Z" fill="#d8232f" stroke="#fff" stroke-width="1"/></g>`};
@@ -55,7 +55,8 @@ function show(n){H=n;green=false;const m=C.maps[n],ks=Object.keys(C.maps).map(Nu
   three(on3)}
 /* 3D opens first and the phone remembers the last pick. If 3D can't load, the flat map is already on screen: say nothing and stay on it */
 function three(v){const m=C.maps[H],d=$('#d3');if(!d)return;v=!!v&&RNGC3D.can(m);d.hidden=!v;$('#b3').setAttribute('aria-pressed',v);$('#bf').setAttribute('aria-pressed',!v);$('#m').classList.remove('is3');
-  if(v)RNGC3D.show(d,{tee:m.tc,green:m.gc},{ready:()=>$('#m').classList.add('is3'),fail:()=>{on3=false;three(false)}});else RNGC3D.hide()}
+  if(v)RNGC3D.show(d,{tee:m.tc,green:m.gc},{ready:()=>$('#m').classList.add('is3'),fail:()=>{on3=false;three(false)}});
+  else{RNGC3D.hide();$('#m').classList.remove('sky');if(RNGC3D.can(m))RNGC3D.down($('#sky'),m,()=>eye,{ready:()=>$('#m').classList.add('sky')})}}
 const pick=v=>{on3=v;RNGC3D.want(v);three(v)};
 $('#x').onclick=close;$('#b3').onclick=()=>C&&pick(true);$('#bf').onclick=()=>C&&pick(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight'&&!$('#n').disabled)$('#n').click();else if(e.key==='ArrowLeft'&&!$('#p').disabled)$('#p').click()});
