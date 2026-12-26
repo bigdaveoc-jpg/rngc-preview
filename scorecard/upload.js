@@ -12,7 +12,7 @@ const low=s=>clean(s).toLowerCase();
 
 /* ---------- reading: rows of cells -> groups ---------- */
 function kind(h){h=low(h).replace(/[.:]/g,'');if(!h)return '';
-  if(/tee ?time|^time$|hcp|handicap|index|email|phone|paid|shirt|size|cart ?#?$|notes?|ghin/.test(h))return 'skip';
+  if(/^(hcp|hdcp|handicap|hcp index|handicap index|index)$/.test(h))return 'hcp';if(/tee ?time|^time$|hcp|handicap|index|email|phone|paid|shirt|size|cart ?#?$|notes?|ghin/.test(h))return 'skip';
   if(/^first( ?name)?$/.test(h))return 'first';if(/^last( ?name)?$/.test(h))return 'last';
   if(/team ?name|name of team/.test(h))return 'tname';
   if(/\b(hole|start|starting|shotgun)\b/.test(h))return 'hole';
@@ -30,31 +30,34 @@ function label(v,ctx){const s=clean(v);if(!s)return null;let m;
 const nm=s=>{s=clean(s).replace(/^[-:,]\s*/,'');return s.length>=2?s.slice(0,24):''};
 const isLabel=v=>{const s=clean(v);return /^(?:hole|tee|group|grp|flight|pairing|foursome|team|squad)\b/i.test(s)||/^#?\s*\d{1,2}\s*-?\s*[a-z]?$/i.test(s)};
 /* a player cell: drop handicaps like "(12)" or " 8.4", skip blanks and fillers */
-function person(v){let s=clean(v).replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+[+-]?\d{1,2}(\.\d)?$/,'').replace(/^\d{1,2}[.)]\s+/,'').trim();
+let HC={};
+const capH=(n,x)=>{const t=String(x==null?'':x).trim();if(n&&/^[+-]?\d{1,2}(\.\d)?$/.test(t)){const h=t[0]==='+'?-parseFloat(t.slice(1)):parseFloat(t);if(h>=-10&&h<=54)HC[low(n)]=h||0}};
+function person(v){const n=person0(v),m=/(?:\(|\s)([+-]?\d{1,2}(?:\.\d)?)\)?\s*$/.exec(clean(v));if(n&&m&&/[a-z.]\s*[\s(]\(?[+-]?\d/i.test(clean(v)))capH(n,m[1]);return n}
+function person0(v){let s=clean(v).replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+[+-]?\d{1,2}(\.\d)?$/,'').replace(/^\d{1,2}[.)]\s+/,'').trim();
   if(!s||/^(tbd|tba|open|n\/?a|-+|x|player ?\d*|name)$/i.test(s)||!/[a-z]/i.test(s))return '';
   if(/^[^,]+,\s*[^,]+$/.test(s)&&!/\s/.test(s.split(',')[0].trim()))s=s.split(',').map(x=>x.trim()).reverse().join(' ');   /* "Smith, John" */
   return s.slice(0,40)}
 const splitList=s=>String(s).split(/\s*(?:;|\/|&|\band\b|\n|,(?=\s*[A-Za-z][^,]*\s[A-Za-z]))\s*/i);
 
-function read(rows){
+function read(rows){HC={};
   rows=(rows||[]).map(r=>(Array.isArray(r)?r:[r]).map(clean)).filter(r=>r.some(Boolean));
   const out=[];let cur=null;
   const start=(lab)=>{cur={hole:lab&&lab.hole||0,letter:lab&&lab.letter||'',num:lab&&lab.num||0,name:lab&&lab.name||'',players:[]};out.push(cur);return cur};
   const addP=v=>{const p=person(v);if(p)(cur||start(null)).players.push(p)};
   /* header row: one of the first 6 rows naming a player column, or a group/hole column next to another known one */
   let hi=-1,cols=null;
-  for(let i=0;i<Math.min(6,rows.length);i++){const k=rows[i].map(kind),n=k.filter(x=>x&&x!=='skip').length;
+  for(let i=0;i<Math.min(6,rows.length);i++){const k=rows[i].map(kind),n=k.filter(x=>x&&x!=='skip'&&x!=='hcp').length;
     if(k.includes('player')||k.includes('first')||((k.includes('grp')||k.includes('hole'))&&n>=2)){hi=i;cols=k;break}}
   if(hi>=0){
     const P=cols.map((k,i)=>k==='player'?i:-1).filter(i=>i>=0),F=cols.indexOf('first'),L=cols.indexOf('last');
-    const G=cols.indexOf('grp'),H=cols.indexOf('hole'),T=cols.indexOf('tname');
+    const G=cols.indexOf('grp'),H=cols.indexOf('hole'),T=cols.indexOf('tname'),HX=cols.indexOf('hcp');
     const who=r=>F>=0?[clean(r[F]+' '+(L>=0?r[L]:''))]:P.map(i=>r[i]);
     const labOf=r=>{const a=G>=0?label(r[G],'grp'):null,b=H>=0?label(r[H],'hole'):null,t=T>=0?nm(r[T]):'';
       if(!a&&!b&&!t)return null;return {hole:(b&&b.hole)||(a&&a.hole)||0,letter:(b&&b.letter)||(a&&a.letter)||'',num:(a&&a.num)||(b&&b.num)||0,name:t||(a&&a.name)||(b&&b.name)||''}};
     const wide=P.length>=2&&F<0;
     let lastKey=null;
-    for(const r of rows.slice(hi+1)){if(r.map(kind).filter(x=>x&&x!=='skip').length>=2)continue;   /* a repeated header */
-      const lab=labOf(r),names=who(r).map(person).filter(Boolean);
+    for(const r of rows.slice(hi+1)){if(r.map(kind).filter(x=>x&&x!=='skip'&&x!=='hcp').length>=2)continue;   /* a repeated header */
+      const lab=labOf(r),names=who(r).map(person).filter(Boolean);if(HX>=0&&names.length===1)capH(names[0],r[HX]);
       if(wide){if(!names.length&&!lab)continue;
         if(!lab&&cur&&!names.length)continue;start(lab);names.forEach(p=>cur.players.push(p));continue}
       const key=lab?JSON.stringify([lab.hole,lab.letter,lab.num,lab.name]):null;
@@ -162,5 +165,5 @@ async function save(teams){const b=$('#upSave'),m=$('#upSv');b.disabled=true;m.t
   closeSheet();if(location.hash.startsWith('#/field'))fieldPage();
   note(left?`Groups saved. ${left} team name${left===1?'':'s'} didn't save: add them in Team settings.`:`${teams.length} groups saved for every phone`)}
 
-window.RNGCUPLOAD={open,read,place,check,csvRows,person,fileRows,MAXG,MAXP};
+window.RNGCUPLOAD={open,read,place,check,csvRows,person,hcps:()=>HC,fileRows,MAXG,MAXP};
 })();

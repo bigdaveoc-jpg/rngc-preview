@@ -372,7 +372,7 @@ document.write('<div style="min-height:100vh;display:flex;align-items:center;jus
 <script src="../bucks.js?v=club4-api"></script>
 <script src="holes-chimera.js?v=28"></script>
 <script src="hole3d.js?v=2"></script>
-<script src="upload.js?v=2"></script>
+<script src="upload.js?v=3"></script>
 <script>
 /* ===================== DATA ===================== */
 /* Chimera Golf Club, Henderson NV. Real card: pars, yardages, stroke index and rating/slope per tee
@@ -521,7 +521,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(bc)
 const BASE_TEAMS=TEAMS,BASE_CFG=EVENTS[S.event]?JSON.parse(JSON.stringify(EVENTS[S.event].cfg||{})):{},BASE_START=EVENTS[S.event]?EVENTS[S.event].start:'';
 const FKEY='rngc-field:'+S.event;let FIELD_AT=0;
 function applyField(f){if(CASUAL||!EVENTS[S.event])return false;const at=f?f.at:0;if(at===FIELD_AT)return false;FIELD_AT=at;const e=EVENTS[S.event];
-  if(f&&f.teams){TEAMS=f.teams.map(t=>({id:t.id,club:'',start:t.start,name:'Group '+t.id.slice(1),str:0,pace:1,off:0,players:t.players.map(p=>({id:p.id,name:p.name,hcp:0}))}));
+  if(f&&f.teams){TEAMS=f.teams.map(t=>({id:t.id,club:'',start:t.start,name:'Group '+t.id.slice(1),str:0,pace:1,off:0,players:t.players.map(p=>({id:p.id,name:p.name,hcp:p.hcp==null?0:p.hcp,noh:p.hcp==null}))}));
     if(Object.keys(S.roster||{}).length){S.roster={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}}}
   else TEAMS=BASE_TEAMS;
   e.cfg=Object.assign({},BASE_CFG,f&&f.cfg||{});e.start=(f&&f.start)||BASE_START;
@@ -596,12 +596,13 @@ function keeperSheet(then){const t=myTeam();if(!t)return;const ps=players(t);
   document.querySelectorAll('#sheet [data-kp]').forEach(b=>b.onclick=()=>{closeSheet();if(SYNC)S.named=t.id;setKeeper(t,b.dataset.kp);buzz();if(then)then();else route()})}
 const teamOf=pid=>TEAMS.find(t=>ids(t).includes(pid));
 const myTeam=()=>TEAMS.find(t=>t.id===S.team);
-const idx=pid=>{const v=S.hcp[pid];if(v!=null)return v;const p=PEOPLE()[pid];return p?p.hcp:0};
+/* on an event the handicap the organizer saved wins, so every phone counts the same; one typed on this phone only fills a blank */
+const idx=pid=>{const p=PEOPLE()[pid],v=S.hcp[pid];if(!CASUAL&&p&&p.noh===false)return p.hcp;if(v!=null)return v;return p?p.hcp:0};
 const first=n=>String(n).split(' ')[0];
 const canScore=()=>{if(CLOSED&&!ADMIN)return false;const t=myTeam();if(!t)return false;return SYNC?canSend(t):ADMIN||S.me===keeperOf(t)};
 const canSend=t=>scMine(t)&&maySco()||(ADMIN&&FIXT===t.id);
 const canTeam=canScore;
-const canHcp=pid=>canTeam()||S.me===pid;
+const canHcp=pid=>CASUAL||!SYNC?canTeam()||S.me===pid:ADMIN;   /* an event's handicaps are the organizer's, for every phone */
 
 /* ===================== HELPERS ===================== */
 const $=s=>document.querySelector(s);
@@ -878,11 +879,13 @@ function teamPage(){const t=myTeam(),k=SYNC&&!taken(t)?'':keeperOf(t),ps=players
     <label class="idxbox"><span>Index</span><input class="field idx" type="number" inputmode="decimal" step="0.1" min="-5" max="54" value="${i}" data-hcp="${p.id}" ${canHcp(p.id)?'':'disabled'} aria-label="${esc(p.name)} handicap"></label></div>`}).join('')}
    ${edit&&ps.length<4?`<button class="btn ghost block" style="margin-top:10px" id="addP"><i class="ph-bold ph-user-plus"></i> Add a player</button>`:''}</section>
   ${F().entry==='team'&&CFG().hcp?`<p class="note"><i class="ph-bold ph-users-three"></i><span>Team handicap ${teamHcp(t)}: 25% of the lowest course handicap, then 20, 15 and 10%.</span></p>`:''}
-  <p class="note"><i class="ph-bold ph-lock-simple"></i><span>${edit?'You keep score for this group, so you can swap players and fix anyone\'s handicap.':(SYNC?'Only the scorekeeper':'Only '+esc(first(PEOPLE()[k].name))+'\'s phone')+' can swap players. You can fix your own handicap.'}</span></p>
+  <p class="note"><i class="ph-bold ph-lock-simple"></i><span>${edit?'You keep score for this group, so you can swap players.'+(SYNC?' The event leader sets handicaps in Event setup.':' You can fix anyone\'s handicap too.'):(SYNC?'Only the scorekeeper':'Only '+esc(first(PEOPLE()[k].name))+'\'s phone')+' can swap players.'+(SYNC?' The event leader sets handicaps.':' You can fix your own handicap.')}</span></p>
   <div class="stick"><a class="btn block" href="${HOME}">Done</a></div>`;
   document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{S.me=b.dataset.me;if(SYNC)S.named=t.id;save();teamPage()});
   {wireKeep('takeKeep2');const lg=$('#letGo');if(lg)lg.onclick=()=>freeKeep(t)}
-  document.querySelectorAll('[data-hcp]').forEach(inp=>inp.onchange=()=>{let v=parseFloat(inp.value);if(isNaN(v))return;v=Math.max(-5,Math.min(54,Math.round(v*10)/10));S.hcp[inp.dataset.hcp]=v;save();teamPage()});
+  document.querySelectorAll('[data-hcp]').forEach(inp=>inp.onchange=()=>{let v=parseFloat(inp.value);if(isNaN(v))return;v=Math.max(-5,Math.min(54,Math.round(v*10)/10));
+    if(SYNC&&!CASUAL){const ts=cloneTeams();for(const x of ts)for(const p of x.players)if(p.id===inp.dataset.hcp){p.hcp=v;p.noh=false}fieldSave({teams:plainTeams(ts)},'Handicap saved for every phone').catch(()=>{}).finally(()=>{if(location.hash.startsWith('#/team'))teamPage()});return}
+    S.hcp[inp.dataset.hcp]=v;save();teamPage()});
   document.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>openPicker(b.dataset.swap));
   const ap=$('#addP');if(ap)ap.onclick=()=>openPicker(null);
   const gs=$('#gNameSave');if(gs)gs.onclick=()=>{const n=$('#gName').value.trim(),m=$('#gNameMsg');gs.disabled=true;m.textContent='Saving...';
@@ -1222,7 +1225,7 @@ function setup(){if(!ADMIN&&!CASUAL){if(SYNC&&!REMOTE_AT&&!SC_ERR){$('#app').inn
 /* ---------- Groups editor for David and Ross: tap a player to move, rename or remove; add players and groups ---------- */
 function note(msg){let d=document.getElementById('advt');if(d)d.remove();d=document.createElement('div');d.id='advt';d.className='advt';d.setAttribute('role','status');
   d.innerHTML=`<span>${esc(msg)}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-const plainTeams=ts=>ts.map(t=>({id:t.id,start:t.start,players:t.players.map(p=>({id:p.id,name:p.name}))}));
+const plainTeams=ts=>ts.map(t=>({id:t.id,start:t.start,players:t.players.map(p=>Object.assign({id:p.id,name:p.name},p.noh===false?{hcp:p.hcp}:{}))}));
 function fieldSave(body,okMsg){return scCall('/admin/field',body).then(j=>{applyField(j.field);if(body.cfg){S.cfg={};save()}note(okMsg||'Saved for every phone');return j})
   .catch(st=>{note(st===403?'Only David and Ross can change the event.':st===401?'Sign in again first.':'Not saved. Check your signal and try again.');throw st})}
 function saveTeams(ts,msg){closeSheet();return fieldSave({teams:plainTeams(ts)},msg).catch(()=>{}).finally(()=>{if(location.hash.startsWith('#/field'))fieldPage()})}
