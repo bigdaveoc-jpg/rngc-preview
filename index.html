@@ -1165,6 +1165,13 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 /* tab icons sit level with their words on every page, and a button inside an empty box keeps its own icon size (Dec 26 2026) */
 .chips .chip.chip,.seg .chip.chip{align-items:center}.chips .chip.chip i,.seg .chip.chip i{line-height:1;transform:none}.empty .btn i{display:inline-block;margin:0;font-size:18px;color:inherit}
 @media (max-width:350px){.brandtxt b{font-size:15px}.chsel{max-width:112px;padding:0 20px 0 8px;font-size:15px}}   /* smallest phones: the club name and the chapter picker no longer overlap */
+/* courses in the same look */
+.course .n{border-radius:50%;border:1px solid var(--line)}.course b{font-size:20px}.course small{font-size:14px}
+.course .ctag{display:block;margin:2px 0 0;padding:0;border:0;background:none;color:var(--muted);font-size:14px;font-weight:500;line-height:1.3}.course .ctag.on{color:#62c184}
+#v-courses .clbl{margin:20px 0 10px;font-family:var(--display);font-size:22px;line-height:1;letter-spacing:.02em;color:var(--text)}
+#v-courses .cgrid{gap:10px}#v-courses .cback{min-height:44px;color:var(--silver);font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#v-courses .hmtwo{margin-top:10px}#v-courses .hmtwo>:last-child:nth-child(odd){grid-column:1/-1}#v-courses .cacts{margin-top:10px}#v-courses .cback+*{margin-top:2px}
+.hmstat{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:12px;padding:14px 6px;text-align:center}.hmstat>div+div{border-left:1px solid var(--line)}.hmstat b{display:block;font:800 26px/1 var(--display)}.hmstat span{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
 <noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}</style></noscript>
@@ -1979,7 +1986,7 @@ function renderCourses(){
   S.cview='list';
   const list=COURSES.filter(c=>inChapter(c.chapter)||c.chapter==='National');
   const card=c=>{const nx=cNext(c.id),sub=c.sub||cStat(CARDS[c.lib]),np=cCount(c.id);
-    return `<button class="card course" data-course="${c.id}"><span class="n"><i class="ph-fill ${c.venues?'ph-trophy':'ph-flag-pennant'}"></i></span><span><b>${esc(c.short||c.name)}</b><small>${esc(c.city)}${sub?' · '+esc(sub):''}</small>${nx?`<em class="ctag">Club event ${esc(cDay(nx.date).replace(/, \d{4}$/,''))}</em>`:''}${np?`<em class="ctag off">${np} club event${np===1?'':'s'} played</em>`:''}</span><i class="ph-bold ph-caret-right" style="color:var(--muted)"></i></button>`};
+    return `<button class="card course" data-course="${c.id}"><span class="n"><i class="ph-fill ${c.venues?'ph-trophy':'ph-flag-pennant'}"></i></span><span><b>${esc(c.short||c.name)}</b><small>${esc(c.city)}${sub?' · '+esc(sub):''}</small>${nx?`<em class="ctag on">Club event ${esc(cDay(nx.date).replace(/, \d{4}$/,''))}</em>`:''}${np?`<em class="ctag">${np} club event${np===1?'':'s'} played</em>`:''}</span><i class="ph-bold ph-caret-right" style="color:var(--muted)"></i></button>`};
   const groups=[['Nevada',list.filter(c=>c.chapter==='Nevada')],['SoCal',list.filter(c=>c.chapter==='SoCal')],['NorCal',list.filter(c=>c.chapter==='NorCal')],['Raider Cup trips',list.filter(c=>c.chapter==='National'&&!c.away)],['Away games',list.filter(c=>c.away)]].filter(g=>g[1].length);
   v.innerHTML=subChips('courses')+pageHead('Courses','Where the club plays. Tap one for tees, yards and club events.')+
    `<div class="mapbox cmapsm" id="cmap" aria-label="Map of club courses"></div>`+
@@ -2011,12 +2018,10 @@ function coursePage(){const i=cInfo();
   const men=c?c.tees.filter(cMen):[],wom=c?c.tees.filter(t=>!cMen(t)):[];
   const tbl=(lbl,ts)=>ts.length?`<div class="clbl">${lbl}</div><div class="card ctable"><table class="ctee"><thead><tr><th>Tee</th><th>Yards</th><th>Rating / slope</th></tr></thead><tbody>${teeRows(ts)}</tbody></table></div>`:'';
   return top+pageHead(esc(i.name),esc([i.city,i.trip&&i.trip.chapter==='National'?(i.trip.short||'Raider Cup')+' venue':''].filter(Boolean).join(' · ')))+
-   (facts?`<div class="cfacts">${facts.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>`:'')+
-   `<div class="cacts">${c&&i.lib?`<button class="btn small" data-cplay="${esc(i.lib)}"><i class="ph-bold ph-golf"></i> Play here</button>`:''}
-     <a class="btn small ghost" href="${dir}" ${ext}><i class="ph-bold ph-navigation-arrow"></i> Directions</a>
-     ${tel?`<a class="btn small ghost" href="tel:${tel}"><i class="ph-bold ph-phone"></i> Call</a>`:''}
-     ${i.web?`<a class="btn small ghost" href="${esc(i.web)}" ${ext}><i class="ph-bold ph-globe"></i> Website</a>`:''}
-     ${window.RGCE?RGCE.btn(S.selLib||i.lib):''}${window.RNGCTAGS&&RNGCTAGS.btn&&c?RNGCTAGS.btn(S.selLib||i.lib):''}</div>`+
+   `<div class="hmlist">${c&&i.lib?hmRow('golf','Play here','Start a round on this course',`data-cplay="${esc(i.lib)}"`,{c:'main'}):''}</div>`+
+   (facts?`<div class="card hmstat">${facts.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>`:'')+
+   `<div class="hmtwo">${hmRow('navigation-arrow','Directions','',`href="${dir}" ${ext}`,{r:'',c:'half'})}${tel?hmRow('phone','Call','',`href="tel:${tel}"`,{r:'',c:'half'}):''}${i.web?hmRow('globe','Website','',`href="${esc(i.web)}" ${ext}`,{r:'',c:'half'}):''}</div>
+    <div class="cacts">${window.RGCE?RGCE.btn(S.selLib||i.lib):''}${window.RNGCTAGS&&RNGCTAGS.btn&&c?RNGCTAGS.btn(S.selLib||i.lib):''}</div>`+
    (i.addr||i.phone?`<p class="sub" style="margin-top:8px">${esc([i.addr,i.phone].filter(Boolean).join(' · '))}</p>`:'')+
    (i.found?'':cEvHtml(cEvs(i.trip?i.trip.id:i.id),i.note,i.trip?null:i.id))+
    (window.RNGCHOLES&&c&&c.maps?RNGCHOLES.grid(S.selLib||i.lib):'')+   /* every hole's map, no round needed (holeview.js) */
@@ -2045,7 +2050,7 @@ function cfList(){const box=$('#cfL');if(!box||!CLIB)return;const fold=t=>t.toLo
   w=fold(S.cq||'').split(/\s+/).filter(Boolean),st=S.cst||'';
   let rs=CLIB.courses.filter(c=>(!st||c[3]===st)&&w.every(x=>fold(c[1]+' '+c[2]+' '+c[3]).includes(x)));
   rs.sort((a,b)=>((b[6]>=18)-(a[6]>=18))||(b[7]-a[7])||(b[8]-a[8])||a[1].localeCompare(b[1]));const n=rs.length;rs=rs.slice(0,40);
-  box.innerHTML=`<p class="sub" style="margin:0">${n.toLocaleString()} course${n===1?'':'s'}${n>40?', top 40 shown. Type more to narrow it.':''}</p>`+rs.map(c=>`<button class="card course" data-found="${esc(c[0])}"><span class="n"><i class="ph-fill ph-flag-pennant"></i></span><span><b>${esc(c[1])}</b><small>${esc(c[2]?c[2]+', ':'')}${c[3]}${c[6]?' · '+c[6]+' holes':''}</small><em class="ctag ${c[7]===2?'':'off'}">${c[7]===2?'Full card':c[7]===1?'Pars only':'No card yet'}</em>${c[8]?'<em class="ctag">Hole maps</em>':''}</span><i class="ph-bold ph-caret-right" style="color:var(--muted)"></i></button>`).join('')}
+  box.innerHTML=`<p class="sub" style="margin:0">${n.toLocaleString()} course${n===1?'':'s'}${n>40?', top 40 shown. Type more to narrow it.':''}</p>`+rs.map(c=>`<button class="card course" data-found="${esc(c[0])}"><span class="n"><i class="ph-fill ph-flag-pennant"></i></span><span><b>${esc(c[1])}</b><small>${esc(c[2]?c[2]+', ':'')}${c[3]}${c[6]?', '+c[6]+' holes':''}</small><em class="ctag${c[7]===2?' on':''}">${(c[7]===2?'Full card':c[7]===1?'Pars only':'No card yet')+(c[8]?', hole maps':'')}</em></span><i class="ph-bold ph-caret-right" style="color:var(--muted)"></i></button>`).join('')}
 function openFound(id){const row=CLIB&&CLIB.courses.find(c=>c[0]===id);
   const base=row?{name:row[1],city:(row[2]?row[2]+', ':'')+row[3],lat:row[4],lng:row[5]}:{name:'Course',city:''};
   if(FOUND[id])return openCourse(null,id);

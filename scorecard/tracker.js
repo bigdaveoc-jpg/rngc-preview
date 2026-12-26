@@ -286,8 +286,6 @@ function trMe(){const my=trMine(),full=my.filter(x=>x.p.holes===18&&x.p.par>=66)
   const hcTop=G.me.hcp!=null?trHc(G.me.hcp):est.v!=null?trHc(est.v):'-',hcSub=G.me.hcp!=null?'tap to change':est.v!=null?'worked out by the app':(3-est.n)+' more full round'+(3-est.n===1?'':'s')+' · or tap to enter it';
   /* same look as the club app's Members page (David, Dec 25 2026: "use that same theme and methodology"): round icons, one line of name, a quiet line under it */
   const disc=i=>`<span class="gmav"><i class="ph-fill ph-${i}"></i></span>`,pair=(t,at,i,n,sm)=>`<${t} ${at.replace(/^class="/,'class="card gm ').replace(/^(?!class)/,'class="card gm" ')}>${disc(i)}<span><b>${n}</b>${sm?`<small>${sm}</small>`:''}</span></${t}>`;
-  const gmRow=(r,p)=>{const who=r.kind==='event'?esc(r.team||'Club event'):r.players.filter(x=>x.id!=='me').map(x=>esc(first(x.name))).join(', ')||'Solo',pts=p&&p.pts!=null&&r.format==='stableford',m=(r.money||{}).me;
-    return`<button class="card gm" data-round="${r.id}"><span class="gmav gmsc">${p?(pts?p.pts:p.gross):esc(String(r.pos||'-'))}</span><span><b>${esc(r.kind==='event'?r.name:r.cname)}</b><small>${trDay(r.date)} · ${who}</small><small class="${p&&!pts?cls(p.gross-p.par):''}">${p?(pts?'points, '+p.gross+' strokes':(x=>x==='E'?'Even par':x+' to par')(toPar(p.gross-p.par))+(p.holes<18?', '+p.holes+' holes':'')):esc(r.result||'Club event')}${m?', '+(m>0?'won ':'lost ')+money(Math.abs(m)):''}</small></span><i class="ph-bold ph-caret-right"></i></button>`};
   /* golf home, cleaned up (David, Nov 14 2026: "make it as obvious as possible and hide what can be"): event, start, your 3 numbers, last 3 rounds; every other stat sits under More stats */
   $('#app').innerHTML=trBar('My golf',G.me.name)+trTabs('me')+`
    ${trNextEv()}
@@ -296,7 +294,7 @@ function trMe(){const my=trMine(),full=my.filter(x=>x.p.holes===18&&x.p.par>=66)
    <section class="card gmyou"><h2>Your game</h2>
     <div class="gmst"><button id="editMe"><b>${hcTop}</b><span>Handicap</span></button><div><b>${grossA.length?Math.round(trAvg(grossA)):'-'}</b><span>Average</span></div><div><b>${best?best.p.gross:'-'}</b><span>Best</span></div></div>
     <p>${best?`Best was ${toPar(best.p.gross-best.p.par)==='E'?'even':toPar(best.p.gross-best.p.par)} on ${trDay(best.r.date)}. ${grossA.length} full round${grossA.length===1?'':'s'} so far.`:hcTop==='-'?'Tap Handicap to enter yours, or play 3 full rounds and the app works it out.':'Average and best show after a full 18.'}</p></section>
-   <div class="gmtwo">${pair('button','class="joinlive"','broadcast','Join live')}${TR_TOK()?pair('button','data-bringguest','ticket','Bring a guest'):''}${window.RNGCBAG?pair('a','href="#/bag"','golf','My bag'):''}${typeof ballLink==='function'?pair('a','href="#/balls"','crosshair','My shots'):''}</div>
+   <div class="gmtwo">${pair('button','class="joinlive"','broadcast','Join live','Follow a round')}${TR_TOK()?pair('button','data-bringguest','ticket','Bring a guest','72 hour pass'):''}${window.RNGCBAG?pair('a','href="#/bag"','golf','My bag',RNGCBAG.line()):''}${typeof ballLink==='function'?pair('a','href="#/balls"','crosshair','My shots',(G.balls||[]).length?(G.balls||[]).length+' marked':'Where they land'):''}</div>
    <div class="gmh"><h2>Recent rounds</h2>${my.length?'<a class="linkbtn" href="#/log">See all</a>':''}</div>
    ${my.length?`<div class="gmlist">${my.slice(0,3).map(({r,p})=>gmRow(r,p)).join('')}</div>`:`<p class="gmnone">No rounds yet. Your first one lands here.</p>`}
    ${G.rounds.some(r=>r.demo)?`<p class="note"><i class="ph-bold ph-flask"></i><span>These are sample rounds so you can see how it works. <button class="linkbtn" id="clearDemo" style="margin:0;min-height:0">Clear samples</button></span></p>`:''}
@@ -381,6 +379,14 @@ function trTip(my,full){const S_=k=>trSum(my.map(x=>x.p[k]||0)),pn=S_('pn'),pt=S
   return `<p class="note tip"><i class="ph-bold ph-lightbulb"></i><span><b>Tip for next round:</b> ${t}</span></p>`}
 
 /* one round as a row: course, date, who, tees, then score, to par, points and money */
+/* one round in the club's look: score in the disc, course, when and who (golf home and the play log) */
+const gmRow=(r,p)=>{const who=r.kind==='event'?esc(r.team||'Club event'):r.players.filter(x=>x.id!=='me').map(x=>esc(first(x.name))).join(', ')||'Solo',pts=p&&p.pts!=null&&r.format==='stableford',m=(r.money||{}).me;
+    return`<button class="card gm" data-round="${r.id}"><span class="gmav gmsc">${p?(pts?p.pts:p.gross):esc(String(r.pos||'-'))}</span><span><b>${esc(r.kind==='event'?r.name:r.cname)}</b><small>${trDay(r.date)} · ${who}</small><small class="${p&&!pts?cls(p.gross-p.par):''}">${p?(pts?'points, '+p.gross+' strokes':(x=>x==='E'?'Even par':x+' to par')(toPar(p.gross-p.par))+(p.holes<18?', '+p.holes+' holes':'')):esc(r.result||'Club event')}${m?', '+(m>0?'won ':'lost ')+money(Math.abs(m)):''}</small></span><i class="ph-bold ph-caret-right"></i></button>`};
+/* a plain row: icon disc (or a word or number), name, small line, what sits on the right */
+const gmDisc=i=>/^ph-/.test(i)?`<span class="gmav"><i class="ph-bold ${i}"></i></span>`:`<span class="gmav gmsc">${i}</span>`;
+const gmLine=(t,at,i,n,sm,right)=>`<${t} class="card gm" ${at}>${gmDisc(i)}<span><b>${n}</b>${sm?`<small>${sm}</small>`:''}</span>${right!=null?right:'<i class="ph-bold ph-caret-right"></i>'}</${t}>`;
+const gmHead=(t,r)=>`<div class="gmh"><h2>${t}</h2>${r||''}</div>`;
+const gmStat=L=>`<section class="card gmyou"><div class="gmst">${L.map(([v,l,s])=>`<div><b>${v}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`).join('')}</div></section>`;
 function trRow(r,p){const m=(r.money||{}).me,pts=p&&p.pts!=null&&r.format==='stableford';
   const who=r.kind==='event'?esc(r.team||'Club event'):r.players.filter(x=>x.id!=='me').map(x=>esc(first(x.name))).join(', ')||'Solo';
   return `<button class="rrow" data-round="${r.id}"><div><b>${esc(r.kind==='event'?r.name:r.cname)}</b><span>${trDay(r.date)}${r.date?' '+new Date(r.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''} · ${who}</span>
@@ -456,9 +462,8 @@ function trEditMe(){$('#sheet').innerHTML=`<div class="grab"></div><h2 style="fo
 /* ---------- groups ---------- */
 function trGroups(){
   $('#app').innerHTML=trBar('Groups',G.me.name)+trTabs('groups')+`
-   <p class="note" style="margin-top:14px"><i class="ph-bold ph-info"></i><span>Your regular crew. Play rounds together, keep a season table and track who owes who.</span></p>
-   ${G.groups.map(g=>{const rs=G.rounds.filter(r=>r.group===g.id);return `<a class="card gcard" href="#/group/${g.id}"><div><b>${esc(g.name)}${g.manager==='me'?' <span class="tag">You manage</span>':''}</b><span>${g.members.map(m=>esc(first(m.name))).join(', ')}</span></div><div class="sc">${rs.length}<small>round${rs.length===1?'':'s'}</small></div></a>`}).join('')}
-   <button class="btn ghost block" style="margin-top:14px" id="newG"><i class="ph-bold ph-plus"></i> New group</button><div style="height:28px"></div>`;
+   <div class="gmlist" style="margin-top:14px">${G.groups.map(g=>{const rs=G.rounds.filter(r=>r.group===g.id);return gmLine('a',`href="#/group/${g.id}"`,'ph-users-three',esc(g.name),g.members.map(m=>esc(first(m.name))).join(', ')+(g.manager==='me'?'<br>You manage it':''),`<span class="gmnum">${rs.length}<small>round${rs.length===1?'':'s'}</small></span>`)}).join('')}
+   <div class="gmplay">${gmLine('button','id="newG"','ph-plus','New group','Season table, and who owes who')}</div></div><div style="height:28px"></div>`;
   trWire();$('#newG').onclick=trNewGroup}
 
 function trNewGroup(){const d={name:'',ms:[{name:'',hcp:''},{name:'',hcp:''},{name:'',hcp:''}]};
@@ -529,25 +534,24 @@ function trLoadEv(){if(Date.now()-TR_EVT<60000)return;TR_EVT=Date.now();
   fetch(TR_CLUB+'/events/info',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.items)return;const was=JSON.stringify(trUpEvents());TR_EV=j;
     if(/^events/.test(location.hash.replace(/^#\/?/,''))&&JSON.stringify(trUpEvents())!==was)trEvents()}).catch(()=>{})}
 function trEvRows(){const up=trUpEvents(),d0=trToday();
-  if(!up.length)return '<div class="trow"><span class="muted">No club dates posted yet. New events show up here as soon as they are set.</span></div>';
+  if(!up.length)return '<p class="gmnone">No club dates yet. New events land here.</p>';
   return up.map(f=>{const d=new Date(f.date+'T12:00:00'),day=d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}),
       x=Math.round((d-new Date(d0+'T12:00:00'))/864e5),when=x===0?'Today':x===1?'Tomorrow':x<8?'In '+x+' days':'';
-    return `<button class="rrow" data-evopen="${esc(f.id)}"><div><b>${esc(f.name)}</b><span>${esc(day)}${f.where?' · '+esc(f.where):''}</span></div><div class="sc">${when?`<small>${when}</small>`:''}<i class="ph-bold ph-caret-right"></i></div></button>`}).join('')}
+    return gmLine('button',`data-evopen="${esc(f.id)}"`,'ph-golf',esc(f.name),esc(day)+(f.where?', '+esc(f.where):'')+(when?`<br><em class="gmon">${when}</em>`:''))}).join('')}
 function trEvents(){const e=EVENTS[S.event]||EVENTS.nov14,c=COURSES[e.course],past=G.rounds.filter(r=>r.kind==='event').sort((a,b)=>b.date-a.date),t=S.team&&TEAMS.find(x=>x.id===S.team);
   const ed=e.day?new Date(e.day+'T00:00:00'):new Date(String(e.date).replace(/^[A-Za-z]+ /,'')),n0=new Date(),ex=isNaN(ed)?1e9:Math.round((ed-new Date(n0.getFullYear(),n0.getMonth(),n0.getDate()))/864e5);
   trLoadEv();
   $('#app').innerHTML=trBar('Golf events',G.me.name)+trTabs('events')+`
-   <div class="lbl">Upcoming club events</div>
-   <section class="card tcard">${trEvRows()}</section>
-   ${ex<-3?'':`<section class="card ev" style="padding:16px;margin-top:14px"><span class="tag">${ex===0?'Today':ex===1?'Tomorrow':ex<0?'Last club event':'Next club event'}</span><h1>${esc(e.name)}</h1><div class="muted">${[e.date,e.start,c&&c.name].filter(Boolean).map(esc).join(' · ')}</div>
-    <div class="facts"><div><b>${esc(F().name)}</b><span>${esc(hcpLine())}</span></div><div><b>${TEAMS.length}</b><span>groups</span></div><div><b>${esc(TEE().name)}</b><span>tees</span></div></div>
+   ${gmHead('Coming up')}
+   <div class="gmlist">${trEvRows()}</div>
+   ${ex<-3?'':`${gmHead(ex===0?'Today':ex===1?'Tomorrow':ex<0?'Last club event':'Next club event')}<section class="card gmyou gmevt"><h2>${esc(e.name)}</h2><p>${[e.date,e.start,c&&c.name].filter(Boolean).map(esc).join(', ')}</p>
+    <div class="gmst"><div><b class="t">${esc(F().name)}</b><span>${F().hcp===false?'':''}Game</span></div><div><b>${TEAMS.length}</b><span>Groups</span></div><div><b class="t">${esc(TEE().name)}</b><span>Tees</span></div></div><p>${esc(hcpLine())}.</p>
     ${t?`<p class="note"><i class="ph-bold ph-users"></i><span>You're with ${esc(t.name)}, starting on hole ${t.start}.</span></p>`:''}
     <div class="row2"><a class="btn" href="#/event">${t?'Open my card':'Pick my group'}</a><a class="btn ghost" href="#/board"><i class="ph-bold ph-ranking"></i> Leaderboard</a></div>
     ${ADMIN?'<a class="btn ghost block" style="margin-top:12px" href="#/setup"><i class="ph-bold ph-sliders-horizontal"></i> Edit the event · groups, game, start</a>'+(window.parent!==window?'<button class="btn ghost block" style="margin-top:8px" id="gpQR"><i class="ph-bold ph-qr-code"></i> Guest pass QR</button>':''):''}</section>`}
-   <div class="lbl">Your past events</div>
-   <section class="card tcard">${past.length?past.map(r=>`<button class="rrow" data-round="${r.id}"><div><b>${esc(r.name)}</b><span>${trDay(r.date)} · ${esc(r.cname)} · ${esc(r.team||'')}</span></div><div class="sc">${esc(r.result||'-')}<small>${r.pos?'place '+r.pos:''}</small></div></button>`).join('')
-     :'<div class="trow"><span class="muted">Turn in an event card and it shows up here.</span></div>'}</section>
-   <p class="note"><i class="ph-bold ph-info"></i><span>Club events come off the club calendar. The admin picks the game, tees, handicaps and contests, and every group plays the same setup.</span></p><div style="height:28px"></div>`;
+   ${gmHead('Your past events')}
+   ${past.length?`<div class="gmlist">${past.map(r=>gmLine('button',`data-round="${r.id}"`,r.pos?String(r.pos):'ph-trophy',esc(r.name),`${trDay(r.date)}, ${esc(r.cname)}${r.team?'<br>'+esc(r.team):''}`,`<span class="gmnum">${esc(r.result||'-')}</span>`)).join('')}</div>`
+     :'<p class="gmnone">Turn in an event card and it lands here.</p>'}<div style="height:28px"></div>`;
   trWire()
   document.querySelectorAll('[data-evopen]').forEach(b=>b.onclick=()=>{try{if(window.parent!==window){window.parent.postMessage({openEvent:b.dataset.evopen},location.origin);return}}catch(x){}
     location.href='../#ev-'+encodeURIComponent(b.dataset.evopen)});
@@ -571,6 +575,7 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
   const teeBtns=ts=>`<div class="teel">${ts.map(x=>{const yd=trSum(x.y||[]);return `<button data-tee="${x.id}" data-w="${x.w?1:0}" aria-pressed="${x.id===NR.tee}"><b>${esc(x.name.replace(/ · W$/,''))}</b><span>${yd?yd.toLocaleString()+' yds':'Yards not set'}</span></button>`}).join('')}</div>`;
   const canNassau=count===2||count===4;if(!canNassau&&NR.game.startsWith('na'))NR.game='none';if(count<2)NR.game='none';
   const crewM=!g&&NR.crew,saved=G.groups.filter(x=>!x.demo);
+  $('#app').className='wrap gmpg';
   $('#app').innerHTML=trBar(g?g.name:crewM?'Group round':'Solo round',g?'Group round':crewM?'You + up to 3 players':'Just you',trBack(g?'#/group/'+g.id:'#/me'))+`
    <div class="lbl">Course</div>
    <div class="chips2">${trCoChips().map(([k,v])=>`<button class="chip2" data-co="${k}" aria-pressed="${k===NR.course}">${esc(v.name)}</button>`).join('')}<button class="chip2" id="findCo"><i class="ph-bold ph-magnifying-glass"></i> Find a course</button><button class="chip2" id="addCo"><i class="ph-bold ph-plus"></i> Add your own</button></div>
@@ -1017,11 +1022,9 @@ function trLog(f){const all=G.rounds.slice().sort((a,b)=>b.date-a.date),rs=all.f
   $('#app').innerHTML=trBar('Play log',G.me.name+' · every round, where and when')+trTabs('log')+`
    ${new Set(all.map(r=>r.kind)).size>1||f!=='all'?`<div class="seg" role="group" aria-label="Which rounds">${[['all','All'],['solo','Solo'],['group','Group'],['event','Events']].map(([k,l])=>`<button data-lf="${k}" aria-pressed="${k===f}">${l}</button>`).join('')}</div>`:''}
    ${cos.length>1?`<select class="field" id="lfCo" aria-label="Course" style="margin-top:8px"><option value="">All courses</option>${cos.map(c=>`<option ${c===LOGCO?'selected':''}>${esc(c)}</option>`).join('')}</select>`:''}
-   <div class="tiles" style="margin-top:12px"><div class="card"><b>${rs.length}</b><span>Rounds</span><small>${rs.filter(r=>new Date(r.date).getFullYear()===yr).length} this year</small></div>
-    <div class="card"><b>${W.length}</b><span>Courses</span><small>${W.length?'Most at '+esc(W[0][0].split(' ')[0]):'-'}</small></div>
-    <div class="card"><b>${holes}</b><span>Holes</span><small>played</small></div></div>
-   ${Object.entries(byMonth).map(([k,list])=>`<div class="lbl">${esc(k)} · ${list.length} round${list.length===1?'':'s'}</div>
-    <section class="card tcard">${list.map(r=>trRow(r,meP(r))).join('')}</section>`).join('')}
+   ${gmStat([[rs.length,'Rounds',rs.filter(r=>new Date(r.date).getFullYear()===yr).length+' this year'],[W.length,'Courses',W.length?'most at '+esc(W[0][0].split(' ')[0]):''],[holes,'Holes','played']])}
+   ${rs.length?'':'<p class="gmnone" style="margin-top:14px">No rounds yet. Your first one lands here.</p>'}
+   ${Object.entries(byMonth).map(([k,list])=>gmHead(esc(k),`<span class="muted">${list.length} round${list.length===1?'':'s'}</span>`)+`<div class="gmlist">${list.map(r=>gmRow(r,meP(r))).join('')}</div>`).join('')}
    <details class="whyd" style="margin-top:14px"><summary><i class="ph-bold ph-caret-right"></i> Where and when you play</summary>
    <div class="lbl">Where you play</div>
    ${W.length?`<section class="card" style="padding:4px 12px"><table class="stbl"><thead><tr><th>Course</th><th>Rounds</th><th>Avg</th><th>Best</th><th>Last</th></tr></thead><tbody>
@@ -1030,8 +1033,7 @@ function trLog(f){const all=G.rounds.slice().sort((a,b)=>b.date-a.date),rs=all.f
    <div class="lbl">When you play · ${esc(fav)}s most</div>
    <section class="card" style="padding:12px 14px"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:96px">
      ${months.map(m=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><b style="font-size:13px">${m.n||''}</b><i style="display:block;width:70%;height:${m.n/mx*60}px;min-height:${m.n?4:1}px;background:${m.n?'var(--silver-2)':'var(--line)'};border-radius:3px"></i><span class="muted" style="font-size:12px">${m.l}</span></div>`).join('')}</div></section>
-   </details>
-   <p class="note"><i class="ph-bold ph-info"></i><span>Tap a round for the full card, side bets and notes.</span></p><div style="height:28px"></div>`;
+   </details><div style="height:28px"></div>`;
   trWire();document.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>location.hash='#/log/'+b.dataset.lf);const lc=$('#lfCo');if(lc)lc.onchange=()=>{LOGCO=lc.value;trLog(f)}}
 
 /* ---------- live rounds: the scorekeeper shares, buddies follow on their own phones ---------- */
