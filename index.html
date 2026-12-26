@@ -1643,7 +1643,7 @@ const SITELINKS=L=>'<p class="cinfo">'+L.map(([u,t])=>`<a href="/${u}/">${t}</a>
 const CLUBINFO=SITELINKS([['faq','FAQ'],['privacy','Privacy'],['terms','Terms'],['store-policy','Store policy']]);
 const FOLLOW=()=>`<div class="hmfol"><a href="https://www.instagram.com/raidernationgolfclub" ${ext}><span class="av"><i class="ph-bold ph-instagram-logo"></i></span>Instagram</a><a href="https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ" ${ext}><span class="av"><i class="ph-bold ph-youtube-logo"></i></span>YouTube</a><a href="https://www.facebook.com/profile.php?id=100079969166727" ${ext}><span class="av"><i class="ph-bold ph-facebook-logo"></i></span>Facebook</a></div>`;
 function overviewHTML(){
-  const up=EVENTS.filter(e=>!e.status&&!isPast(e.date)).sort((a,b)=>a.date<b.date?-1:1);
+  const up=EVENTS.filter(e=>!e.status&&!isPast(e.date)&&!(window.RNGCLIVE&&RNGCLIVE.isLive(e.id))).sort((a,b)=>a.date<b.date?-1:1);   /* the live one is already on top */
   const next=up.find(e=>inChapter(e.chapter))||up[0];   /* chapter has nothing coming up: Home still shows the club's next event (David, Nov 13) */
   const f=next&&fmtDate(next.date),ng=nextGame();
   const small=(ic,t,at)=>hmRow(ic,t,'',at,{r:'',c:'half'});
@@ -3635,7 +3635,7 @@ syncTop();
 <script src="menus.js?v=9"></script>
 <script src="chat.js?v=2"></script>
 <script src="tailgate.js?v=2"></script>
-<script src="live.js?v=12"></script>
+<script src="live.js?v=13"></script>
 <script src="scorecard/upload.js?v=3"></script>
 <script src="evsetup.js?v=12"></script>
 <script src="pay.js?v=10"></script>
@@ -3648,7 +3648,7 @@ syncTop();
 <script src="clubhouse.js?v=4-ev"></script>
 <script src="photos.js?v=6-api"></script>
 <script src="fantasy.js?v=3"></script>
-<script src="guestpass.js?v=club21"></script>
+<script src="guestpass.js?v=club22"></script>
 <script src="bright.js?v=5"></script>
 <script src="shop.js?v=club4"></script>
 <script>
