@@ -219,7 +219,7 @@ function detailFields(e,n){const sel=(k,v)=>+e.team===v;
   return `${n&&chs.length>1?`<div class="es-lbl" style="margin-top:0">Chapter</div><div class="es-g3">${chs.map(c=>`<button type="button" class="es-sm" data-esch="${c}" aria-pressed="${ST.newev.chapter===c}">${c}</button>`).join('')}</div>`:''}
    <label for="esN">Event name</label><input class="field" id="esN" data-esinfo="name" required minlength="3" maxlength="70" value="${esc(e.name||'')}" placeholder="RNGC vs ...">
    <div class="two"><div><label for="esD">Date</label><input class="field" id="esD" data-esinfo="date" type="date" value="${esc(e.date||'')}"></div>
-    <div><label for="esS">First tee</label><input class="field" id="esS" data-esstart maxlength="40" value="${esc(n?'':(F().start||''))}" placeholder="8:00 am"></div></div>
+    <div><label for="esS">First tee</label><input class="field" id="esS" data-esstart maxlength="40" value="${esc(n?(n.start||''):(F().start||''))}" placeholder="8:00 am"></div></div>
    <label for="esW">Course</label><div class="es-course"><input class="field" id="esW" autocomplete="off" maxlength="90" value="${esc(e.where||'')}" placeholder="Start typing: Los Serranos"><div id="esSug"></div></div>
    <p class="meta${e.course?' es-ok':''}" id="esWhy">${e.course?'✓ '+esc(courseName(e.course)||'On our course list'):'Pick it from the list so the scorecard knows the holes.'}</p>
    ${n?`<button type="button" class="btn full sq" data-esmake style="width:100%;margin-top:6px"><i class="ph-bold ph-plus"></i> Make the event</button><p class="meta" id="esMakeErr" role="alert" style="color:#ffb3b5"></p>`:''}
@@ -336,6 +336,7 @@ document.addEventListener('click',ev=>{const box=document.getElementById('es');i
     z.innerHTML=on?`<button type="button" class="btn sq" data-escan2="0" style="width:100%">Show it to members again</button>`:`<p><b>Cancel ${esc(e.name)}?</b> It comes off everyone's Events page, yours too. Nobody gets a message. You can bring it back in Chapter tools, Your events.${ST.live&&!ST.closed?' It is live now, so end the event first.':''}</p><div class="two"><button type="button" class="btn sq" data-escan2="1">Cancel it</button><button type="button" class="btn ghost sq" data-escanx>Keep it</button></div>`;return}
   if(q('[data-escanx]')){document.getElementById('esCanQ').hidden=true;return}
   if(b=q('[data-escan2]')){saveInfo({cancelled:b.dataset.escan2==='1'}).then(()=>{draw();say(b.dataset.escan2==='1'?'Event cancelled':'Event is back on')}).catch(()=>{});return}
+  if(b=q('[data-escopy]')){copyLast(b);return}
   if(q('[data-esmake]')){makeEvent();return}
   /* game */
   const cfg=cfg0;
@@ -365,6 +366,7 @@ document.addEventListener('input',ev=>{const t=ev.target,box=document.getElement
   if(t.dataset.esinfo){const k=t.dataset.esinfo;if(ST.newev){ST.newev[k]=t.value;return}
     if(k==='name'&&t.value.trim().length<3)return;if(k==='date'&&!t.value)return;
     later('info:'+k,()=>C().saveInfo(ST.id,{[k]:k==='cap'?Math.max(0,Math.min(500,parseInt(t.value,10)||0)):(k==='url'?t.value.trim():t.value)}).then(j=>{tilesOnly();return j}));return}
+  if(t.hasAttribute('data-escopyp')){ST.newev.copy.bring=t.checked;return}
   if(t.hasAttribute('data-esgap')){F().cfg=Object.assign({},F().cfg,{gap:+t.value});draw();saveCfg().catch(()=>{});return}
   if(t.hasAttribute('data-esstart')){if(ST.newev){ST.newev.start=t.value;return}F().start=t.value;later('start',()=>call('/admin/field',{ev:ST.id,start:t.value}));return}
   if(t.dataset.estn!=null){const g=teamsOf()[+t.dataset.estn];if(!g)return;const v=t.value.trim();if(v&&v.length<2)return;
@@ -406,7 +408,19 @@ function openNew(){if(!C().canLead()){say('Club admins and chapter presidents ma
   const chs=(C().mine?C().mine():[]).filter(c=>c!=='Club');
   ST={id:'',newev:{chapter:chs[0]||'',team:4},field:{teams:[],bench:[],cfg:{}},cards:{},upl:null,loaded:true};
   openSheet(`<div id="es" class="es"><div class="es-top"><h3>New event</h3><span id="esSaved" class="es-saved"></span></div><p class="meta es-sub">Members see it once you make it.</p>
-    <section class="es-pane"><div class="es-pb">${detailFields({team:4},true)}</div></section></div>`)}
+    <section class="es-pane"><div class="es-pb" id="esNewF">${copyHTML()}${detailFields({team:4},ST.newev)}</div></section></div>`)}
+/* Copy last event: the course, first tee, price, team size, rules and game come over. The date is left for them, and the players only if ticked */
+const lastEv=()=>{try{const d=today(),L=EVENTS.filter(e=>C().canInfo(e)&&e.status!=='cancelled').sort((a,b)=>a.date<b.date?1:-1);return L.find(e=>e.date<=d)||L[0]||null}catch(x){return null}};
+function copyHTML(){const n=ST.newev,e=lastEv();if(!e)return '';
+  if(!n.copy)return `<button type="button" class="btn ghost full sq es-copy" data-escopy><i class="ph-bold ph-copy" aria-hidden="true"></i> Copy ${esc(e.name)}</button>`;
+  const k=n.copy.players.length;return `<p class="es-ok" role="status">✓ Copied from ${esc(n.copy.name)}. Pick the new date.</p>${k?`<label class="es-tick"><input type="checkbox" data-escopyp ${n.copy.bring?'checked':''}> Bring its ${many(k,'player')}</label>`:''}`}
+function copyLast(b){const e=lastEv(),n=ST.newev,st=ST;if(!e)return;b.disabled=true;note('Copying...');
+  call('/event/board',{ev:e.id}).then(j=>{if(ST!==st)return;const f=j.field||{},had=n.name||'';
+    Object.assign(n,{name:had||e.name,start:n.start||f.start||'',where:e.where||'',course:e.course||'',price:e.price||'',cap:e.cap||'',team:+e.team||4,note:e.note||'',rules:e.rules||''});
+    if((C().mine?C().mine():[]).includes(e.chapter))n.chapter=e.chapter;
+    n.copy={name:e.name,cfg:f.cfg||null,players:(f.teams||[]).flatMap(t=>t.players||[]).concat(f.bench||[]).slice(0,200),bring:false};note('');
+    document.getElementById('esNewF').innerHTML=copyHTML()+detailFields(n,n);const d=document.getElementById('esD');if(d)d.focus()},
+   x=>{b.disabled=false;note(why(x),1)})}
 function makeEvent(){const n=ST.newev,err=document.getElementById('esMakeErr'),b=document.querySelector('[data-esmake]');
   if(!n.name||n.name.trim().length<3){err.textContent='Give the event a name.';return}if(!n.date){err.textContent='Pick a date.';return}
   if(ST.upl&&U().check(U().place(ST.upl.groups,ST.upl.mode)).length){err.textContent='Fix the teams sheet first, or tap Clear.';return}
@@ -414,7 +428,8 @@ function makeEvent(){const n=ST.newev,err=document.getElementById('esMakeErr'),b
   call('/admin/event-new',{chapter:n.chapter,name:n.name,date:n.date,price:n.price||'',where:n.where||'',course:n.course||'',url:'',note:n.note||'',rules:n.rules||'',
     cap:Math.max(0,Math.min(500,parseInt(n.cap,10)||0)),team:n.team||0})
    .then(async j=>{C().took(j.ev,j.info,true);const id=j.ev;
-     if(n.start)await call('/admin/field',{ev:id,start:n.start}).catch(()=>{});
+     const f={};if(n.start)f.start=n.start;if(n.copy&&n.copy.cfg)f.cfg=n.copy.cfg;if(n.copy&&n.copy.bring&&!ST.upl)f.bench=n.copy.players.map(p=>cleanP({id:mkId(),name:p.name,hcp:p.hcp}));
+     if(Object.keys(f).length)await call('/admin/field',Object.assign({ev:id},f)).catch(()=>say('Event made. Check the first tee, game and players in Event setup.'));
      if(ST.upl){err.textContent='Event made. Saving the teams...';ST.id=id;try{await saveTeamsFrom(id,placed())}catch(e){say('Event made. The teams didn\'t save: add them on Teams.')}}
      say('Event made');open(id,n.course?'teams':'details')})
    .catch(x=>{b.disabled=false;err.textContent=x.status===401?'Your sign-in ran out. Sign in again.':x.message})}
