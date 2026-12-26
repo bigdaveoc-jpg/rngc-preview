@@ -49,7 +49,7 @@ function todayHTML(){const L=B.today||[];
     :`<p class="chnone">Nothing yet today. Finished rounds and birdies from shared rounds land here.</p>`}
 function gamesHTML(){const L=B.games||[];
   return (L.length?L.map(g=>`<div class="chgame"><div class="chgh"><div class="chw"><b>${esc(g.course)}</b><span>${esc(teeTxt(g.tee))} · posted by ${esc(g.name)}${g.mine?' (you)':''}</span></div>
-      <b class="chneed">${g.open?'NEED '+g.open:'FULL'}</b></div>
+      <b class="chneed">${g.open?'NEED '+g.open:'FULL'}</b>${g.mine||typeof moreBtn!=='function'?'':moreBtn('teetime',g.id,g.pid,g.name)}</div>
       ${g.note?`<p class="chnote">${esc(g.note)}</p>`:''}
       ${g.in.length?`<p class="chnote">In: ${g.in.map(esc).join(', ')}</p>`:''}
       <div class="chacts">${g.mine?'':`<button class="btn ${g.me?'ghost':''}" data-chjoin="${g.id}" ${!g.me&&!g.open?'disabled':''}>${g.me?'You\'re in · tap to leave':g.open?'I\'m in':'Group is full'}</button>`}
@@ -118,7 +118,8 @@ const css=`.ch{margin:14px 0 6px}
 .ch .chacts .btn.small{flex:none}
 .ch .chgame{border-bottom:1px solid var(--line)}.ch .chgame .chacts{padding-top:4px}
 .ch .chgh{display:flex;justify-content:space-between;gap:10px;padding:12px 14px 0}
-.ch .chneed{font:700 15px 'Barlow Condensed',sans-serif;color:var(--warn,#e8a33a);white-space:nowrap}
+.ch .chgh .morebtn{margin-left:0}
+.ch .chneed{margin-left:auto;font:700 15px 'Barlow Condensed',sans-serif;color:var(--warn,#e8a33a);white-space:nowrap}
 .ch .chnote{margin:6px 14px 0;font-size:14px;color:var(--muted)}
 #chForm .chlbl{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}#chForm .field{width:100%}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);

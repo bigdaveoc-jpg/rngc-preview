@@ -1562,8 +1562,8 @@ function tellClub(){try{if(window.parent!==window){window.parent.postMessage({go
 addEventListener('hashchange',tellClub);tellClub();new MutationObserver(tellClub).observe($('#sheet'),{attributes:true,attributeFilter:['class']});fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=62-api"></script>
-<script src="weather.js?v=2"></script>
+<script src="tracker.js?v=63-api"></script>
+<script src="weather.js?v=3"></script>
 <script src="balls.js?v=7"></script>
 <script src="bag.js?v=2"></script>
 <script src="holemap.js?v=4"></script>
