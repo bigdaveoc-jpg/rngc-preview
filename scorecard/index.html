@@ -398,6 +398,7 @@ document.write('<div style="min-height:100vh;display:flex;align-items:center;jus
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Team card"></div>
 <script src="../bucks.js?v=club4-api"></script>
+<script src="drawteams.js?v=1"></script>
 <script src="coursetags.js?v=1"></script>
 <script src="holes-chimera.js?v=28"></script>
 <script src="hole3d.js?v=4"></script>
@@ -557,7 +558,7 @@ function applyField(f){if(CASUAL||!EVENTS[S.event])return false;const at=f?f.at:
   if(f&&f.teams){TEAMS=f.teams.map(t=>({id:t.id,club:'',start:t.start,name:'Group '+t.id.slice(1),str:0,pace:1,off:0,players:t.players.map(p=>({id:p.id,name:p.name,hcp:p.hcp==null?0:p.hcp,noh:p.hcp==null}))}));
     if(Object.keys(S.roster||{}).length){S.roster={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}}}
   else TEAMS=BASE_TEAMS;
-  e.cfg=Object.assign({},BASE_CFG,f&&f.cfg||{});e.start=(f&&f.start)||BASE_START;
+  e.cfg=Object.assign({},BASE_CFG,f&&f.cfg||{});e.start=(f&&f.start)||BASE_START;e.draw=f&&f.draw||null;
   try{f?localStorage.setItem(FKEY,JSON.stringify(f)):localStorage.removeItem(FKEY)}catch(x){}
   return true}
 if(!CASUAL)try{const c=JSON.parse(localStorage.getItem(FKEY)||'null');if(c)applyField(c)}catch(e){}
@@ -1233,7 +1234,7 @@ function setup(){if(!ADMIN&&!CASUAL){if(SYNC&&!REMOTE_AT&&!SC_ERR){$('#app').inn
   ${CASUAL?'':`<a class="btn block" href="../?evinfo=${encodeURIComponent(S.event)}" style="margin-top:4px"><i class="ph-bold ph-gear-six"></i> Event setup: details, players, rules, invite</a>
   <a class="btn block" href="#/field" style="margin-top:8px"><i class="ph-bold ph-users-three"></i> Groups: move players</a>
   ${CLOSED?'':STARTED||ISLIVE?`<p class="note" style="margin-top:10px"><i class="ph-bold ph-broadcast"></i><span>The event is live${STARTED?' since '+hhmm(STARTED):''}. Every phone scores and the leaderboard is on.</span></p>`:`<button class="btn block" id="evGo" style="margin-top:8px"><i class="ph-bold ph-play"></i> Start the event · go live now</button>`}
-  <button class="btn ${CLOSED?'':'ghost '}block" id="evClose" style="margin-top:8px"><i class="ph-bold ph-flag-checkered"></i> ${CLOSED?'Reopen the event':'End the event · scores final'}</button>
+  <button class="btn ${CLOSED?'':'ghost '}block" id="evClose" style="margin-top:8px"><i class="ph-bold ph-flag-checkered"></i> ${CLOSED?'Reopen the event':'End the event · scores final'}</button>${CLOSED&&window.RNGCTWOS&&RNGCTWOS.on()?`<a class="btn block" href="#/board/teams" style="margin-top:8px"><i class="ph-bold ph-shuffle"></i> ${RNGCTWOS.drawn()?'See the two-man teams':'Randomize two-man teams'}</a>`:''}
   <p class="muted" style="margin:6px 2px 0;font-size:13px">${CLOSED?'Ended at '+hhmm(CLOSED)+'. The leaderboard says Final and players cannot change scores. You can still fix one.':'When the last group is in: the leaderboard says Final, the live banner goes away and scores lock for players. You can reopen it.'}</p>
   <div class="lbl">Start</div><div style="display:flex;gap:8px"><input class="field" id="evStart" maxlength="40" value="${esc(EV().start||'')}" autocomplete="off"><button class="btn" id="evStartSave">Save</button></div>`}
   <div class="lbl">Game</div>
@@ -1501,16 +1502,17 @@ function board(tv){const e=EV(),c=CO(),list=field(),f=ranked(list.slice()),fm=F(
       ${sk.won.length?sk.won.map(w=>`<div class="trow"><span>Hole ${w.h} · <b>${esc(w.u.name)}</b></span>${BETS_ON?`<b>${money(sk.each)}</b>`:''}</div>`).join(''):'<div class="muted">No skins yet</div>'}
       <div class="muted" style="font-size:13px;margin-top:6px">${sk.open?sk.open+' hole'+(sk.open>1?'s':'')+' still open until every group plays them. ':''}${BETS_ON?'Each skin is worth the pot split across all skins won.':sk.open?'':'Low score alone on a hole wins the skin.'}</div></section>`);
     return parts.length?`<div class="ctgrid">${parts.join('')}</div>`:'<section class="card ct"><div class="muted">No contests set up for this event.</div></section>'};
-  const hasCt=(cfg.ctp&&cfg.ctp.length)||cfg.ld||cfg.skins!=='off';
+  const hasCt=(cfg.ctp&&cfg.ctp.length)||cfg.ld||cfg.skins!=='off',dw=!tv&&window.RNGCTWOS&&RNGCTWOS.tab();
+  if(dw&&location.hash==='#/board/teams'){BTAB='dw';history.replaceState(history.state,'','#/board')}if(BTAB==='dw'&&!dw)BTAB='lb';   /* two-man teams drawn after the round: drawteams.js */
   $('#app').innerHTML=(tv?`<div class="bar"><img class="logo" src="${LOGO}" alt=""><div class="t"><b>${esc(e.name)}</b><span>${esc(c.name)} · ${esc(fm.name)} · ${esc(e.date)}</span></div>${liveTag()}</div>`
     :bar('Leaderboard',e.name+' · '+fm.name,`${liveTag('margin-right:4px')}<a class="ib" href="#/tv" aria-label="Big screen view"><i class="ph-bold ph-television-simple"></i></a>${S.team?`<a class="ib" href="#/hole/${S.hole||order(myTeam().start)[0]}" aria-label="Back to my card"><i class="ph-bold ph-pencil-simple-line"></i></a>`:`<a class="ib" href="${HOME}" aria-label="Scorecard"><i class="ph-bold ph-pencil-simple-line"></i></a>`}`))+
-   (!tv&&hasCt?`<div class="seg" role="group" aria-label="Board view" style="margin-bottom:10px"><button data-bt2="lb" aria-pressed="${BTAB==='lb'}">Leaderboard</button><button data-bt2="ct" aria-pressed="${BTAB==='ct'}">Contests</button></div>`:'')+
-   (!tv&&BTAB==='ct'&&hasCt?contests():`<div class="${tv?'':'boardgrid'}">${tv?side:`<div class="side">${side}</div>`}<div>${lbHtml}</div></div>`)+
+   (!tv&&(hasCt||dw)?`<div class="seg" role="group" aria-label="Board view" style="margin-bottom:10px"><button data-bt2="lb" aria-pressed="${BTAB==='lb'}">Leaderboard</button>${hasCt?`<button data-bt2="ct" aria-pressed="${BTAB==='ct'}">Contests</button>`:''}${dw?`<button data-bt2="dw" aria-pressed="${BTAB==='dw'}">Two-man teams</button>`:''}</div>`:'')+
+   (BTAB==='dw'&&dw?RNGCTWOS.html():!tv&&BTAB==='ct'&&hasCt?contests():`<div class="${tv?'':'boardgrid'}">${tv?side:`<div class="side">${side}</div>`}<div>${lbHtml}</div></div>`)+
    (CASUAL?'':`${tv?'':authCard()}<p class="note" style="margin:14px 0 24px"><i class="ph-bold ph-info"></i><span>Real groups.${scNote()} <i class="ph-bold ph-device-mobile"></i> = players on the app right now.</span></p>`);
   lastPos={};f.forEach(x=>lastPos[x.id]=x.pos);
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openCard(b.dataset.open));
   document.querySelectorAll('[data-net]').forEach(b=>b.onclick=()=>{VIEWNET=b.dataset.net==='1';board(tv)});
-  document.querySelectorAll('[data-bt2]').forEach(b=>b.onclick=()=>{BTAB=b.dataset.bt2;board(tv)});
+  document.querySelectorAll('[data-bt2]').forEach(b=>b.onclick=()=>{BTAB=b.dataset.bt2;board(tv)});if(dw)RNGCTWOS.bind();
   const rd=$('#resetDemo');if(rd)rd.onclick=()=>{if(confirm('Restart the demo? This clears your practice card, team changes and bets too.')){localStorage.removeItem(KEY);location.hash=HOME;location.reload()}};
   clearInterval(boardTimer);boardTimer=setInterval(()=>{const h=location.hash;if(h.startsWith('#/board')||h.startsWith('#/tv'))board(h.startsWith('#/tv'))},5000)}
 
