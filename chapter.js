@@ -309,19 +309,16 @@ function load(){return call('/news').then(j=>{POSTS=j.items||[];
 
 function html(){if(!canLead())return pageHead('Chapter tools')+'<p class="meta">For club admins and chapter presidents.</p>';
   const mineEv=evs().filter(e=>!isPast(e.date)&&(isAdmin()||leads().includes(e.chapter))).sort((a,b)=>a.date<b.date?-1:1);
-  return pageHead('Chapter tools',isAdmin()?'Club admin: every chapter.':'President: '+leads().join(', ')+'.')+`<div class="setcols rise">
-   ${isAdmin()?group('Shop inventory','<a class="btn full sq" href="store/admin/" style="width:100%"><i class="ph-bold ph-package"></i> Open shop inventory</a>','Items, sizes, prices, photos and stock counts for the club store.'):''}
-   ${group('Post club news',newsForm('cn'),'Shows in Club news for everyone, right away.')}
-   ${group('Posted',POSTS.length?`<div class="stack">${POSTS.map(p=>`<div class="card"><span class="pill">${esc(p.chapter==='Club'?'Whole club':p.chapter)}</span> <small class="meta">${day(p.at)} · ${esc(p.name)}</small>
-     <b class="annt">${esc(p.title)}</b>${p.img?`<img src="${picOf(p)}" alt="" loading="lazy" style="display:block;width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin:6px 0">`:''}<p class="meta" style="white-space:pre-line">${esc(p.body)}</p>
-     ${canEdit(p.chapter)?`<button class="btn small ghost" data-cndel="${p.id}"><i class="ph-bold ph-trash"></i> Take down</button>`:''}</div>`).join('')}</div>`:'<p class="meta">Nothing posted yet.</p>')}
-   ${group('Your events',`<button class="btn" data-evnew style="width:100%;margin-bottom:10px"><i class="ph-bold ph-plus"></i> New event</button>`+(mineEv.length?`<div class="stack">${mineEv.map(e=>`<div class="card"><b>${esc(e.name)}</b>${e.status==='cancelled'?' <span class="pill out">Cancelled</span>':''}
-     <p class="meta">${day(e.date+'T12:00')} · ${esc(e.where)} · ${esc(e.price)}</p><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">
-     ${canInfo(e)?`<button class="btn small" data-evinfo="${e.id}"><i class="ph-bold ph-gear-six"></i> Event setup</button><button class="btn small ghost" data-evup="${e.id}"><i class="ph-bold ph-upload-simple"></i> Upload teams</button>`:''}
-     
-     ${!canInfo(e)?'<p class="meta">Not on the club server yet. Ask David.</p>':''}</div></div>`).join('')}</div>`:'<p class="meta">No upcoming events for your chapter.</p>'))}
-   ${group('Your chapter',`<button class="btn full" data-sub="members|inbox"><i class="ph-bold ph-envelope-simple"></i> Message my chapter</button>`)}
-  </div><p class="meta" style="opacity:.55;margin-top:10px">App update: Nov 13, 1 PM</p>`}
+  /* one row per thing a leader does (David, Dec 25 2026: the Members page's look everywhere) */
+  return pageHead('Chapter tools',isAdmin()?'Every chapter.':esc(leads().join(' and '))+' president.')+`<div class="hmlist rise">
+   ${hmRow('plus','New event','Date, course, price and a share link','data-evnew',{c:'main'})}
+   ${hmFold('cn','newspaper','Post club news','Everyone sees it right away',newsForm('cn'))}
+   ${hmRow('envelope-simple','Message my chapter','Opens Messages','data-sub="members|inbox"')}
+   ${isAdmin()?hmRow('package','Shop inventory','Items, sizes, prices, photos and stock','href="store/admin/"'):''}</div>
+   ${hmHead('Your events')}${mineEv.length?`<div class="hmlist">${mineEv.map(e=>`<div class="card hmev2"><b>${esc(e.name)}</b><p class="meta">${e.status==='cancelled'?'Cancelled. ':''}${day(e.date+'T12:00')}, ${esc(e.where)}${e.price?', '+esc(e.price):''}</p>
+     ${canInfo(e)?`<div class="acts"><button class="btn small" data-evinfo="${e.id}"><i class="ph-bold ph-gear-six"></i> Event setup</button><button class="btn small ghost" data-evup="${e.id}"><i class="ph-bold ph-upload-simple"></i> Upload teams</button></div>`:'<p class="meta">Not on the club server yet. Ask David.</p>'}</div>`).join('')}</div>`:'<p class="meta" style="margin:0">No upcoming events for your chapter.</p>'}
+   ${POSTS.length?hmHead('Posted news')+`<div class="hmlist">${POSTS.map(p=>`<div class="card hmev2"><b>${esc(p.title)}</b><p class="meta">${esc(p.chapter==='Club'?'Whole club':p.chapter)}, ${day(p.at)}, ${esc(p.name)}</p>${p.img?`<img src="${picOf(p)}" alt="" loading="lazy" style="display:block;width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin:10px 0 0">`:''}<p class="meta" style="white-space:pre-line">${esc(p.body)}</p>
+     ${canEdit(p.chapter)?`<button class="btn small ghost" data-cndel="${p.id}" style="margin-top:10px"><i class="ph-bold ph-trash"></i> Take down</button>`:''}</div>`).join('')}</div>`:''}`}
 
 function newsForm(p){return `<form id="${p}Form"><label for="${p}Ch">For</label><select class="field" id="${p}Ch">${mine().map(c=>`<option value="${c}">${c==='Club'?'Whole club':c}</option>`).join('')}</select>
      <label for="${p}T">Title</label><input class="field" id="${p}T" required minlength="3" maxlength="80" placeholder="Nov 14 groups are out">

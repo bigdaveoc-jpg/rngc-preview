@@ -1180,6 +1180,16 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 .hero2 .acts.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero2 .acts.two .btn{width:100%;min-height:48px;font-size:16px}
 #v-games .hmh small,#v-events .hmh small{color:var(--muted);font-size:14px}#gnews .nw{grid-template-columns:96px 1fr;align-items:center}#gnews .nw.noimg{grid-template-columns:1fr}.nw .meta{font-size:14px}
 #v-events .cupgrid .hmh{margin-top:12px}
+/* my page, and rows that open in place */
+.pfme{display:grid;grid-template-columns:88px 1fr;gap:16px;align-items:center;padding:16px;margin-top:14px}.pfme h2{margin:0;font:800 28px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}.pfme p{margin:4px 0 0;font-size:15px;color:var(--muted)}
+.pfpic{position:relative;display:block;width:88px;height:88px;cursor:pointer}.pfpic .av{width:88px;height:88px;font-size:30px;border-radius:50%}.pfpic .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.pfpic>i{position:absolute;right:-4px;bottom:-2px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--silver);color:var(--on-silver);font-size:17px}
+.hmfold{padding:0;overflow:hidden}.hmfold>summary{list-style:none;cursor:pointer;padding:12px 14px;border:0}.hmfold>summary::-webkit-details-marker{display:none}.hmfold[open] .hmgo{transform:rotate(180deg)}.hmfoldb{padding:2px 14px 16px;border-top:1px solid var(--line)}.hmfoldb label:not(.setrow):not(.check):not(.btn){display:block;margin:12px 0 4px;font-size:14px;color:var(--muted)}.hmfoldb .btn.full{width:100%;min-height:50px}
+.hmend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.hmend .btn{min-height:48px;width:100%}
+#v-members .hmh small{color:var(--muted);font-size:14px}
+.connp{padding:14px 6px;margin-top:0}.connp .conntop{gap:0}.connp .conn{border:0;border-radius:0;background:none;padding:2px 4px;min-height:60px}.connp .conn+.conn{border-left:1px solid var(--line)}.connp .conn b{font-size:32px;line-height:1}.connp .conn small{display:block;margin-top:5px;font-size:14px}.connp .conn[aria-pressed="true"]{background:none}.connp .conn[aria-pressed="true"] small{color:var(--text);text-decoration:underline;text-underline-offset:4px}
+.hmev2{padding:14px}.hmev2 b{display:block;font:800 20px/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}.hmev2 .meta{margin:4px 0 0;font-size:14px}.hmev2 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.hmev2 .acts .btn{width:100%;min-height:46px}
+@media (max-width:480px){.setrow:has(select),.setrow:has(.inrow input){display:grid;gap:8px}.setrow select.field,.setrow .inrow,.setrow .inrow input{width:100%;max-width:none}.setrow select.field,.setrow .inrow input{min-height:46px}}
+@media (max-width:350px){.mecard .mem{grid-template-columns:36px 1fr;padding:12px 10px}.mecard .mem .av{width:36px;height:36px}.mecard .mem b{font-size:17px;overflow:visible}.hmend{grid-template-columns:1fr}#v-members .chips{gap:14px}#v-members .chips .chip,#v-events .subchips .chip{font-size:15px;white-space:nowrap}#v-events .subchips .chip i{display:none}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
 <noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}</style></noscript>
@@ -1605,6 +1615,7 @@ const homeTabs=()=>[['Home','overview','house'],authTok()?['Feed','feed','chats-
 /* one row in the Members page's look: round disc, name, small line, arrow. d = disc (an icon name or ready HTML), at = tag attributes */
 const hmRow=(d,t,sub,at,o)=>{o=o||{};const tag=/(^| )href=/.test(at)?'a':'button';
   return `<${tag} class="card mem hm${o.c?' '+o.c:''}" ${at}><span class="av">${/^</.test(d)?d:`<i class="ph-bold ph-${d}"></i>`}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${o.r!=null?o.r:`<i class="ph-bold ph-${tag==='a'&&/_blank/.test(at)?'arrow-square-out':'caret-right'} hmgo"></i>`}</${tag}>`};
+const hmFold=(k,ic,t,sub,body)=>`<details class="card hmfold" data-fold="${k}"${S.pfOpen===k?' open':''}><summary class="mem hm"><span class="av"><i class="ph-bold ph-${ic}"></i></span><span><b>${t}</b><small>${sub}</small></span><i class="ph-bold ph-caret-down hmgo"></i></summary><div class="hmfoldb">${body}</div></details>`;
 const hmHead=(t,r)=>`<div class="hmh"><h2>${t}</h2>${r||''}</div>`;
 const pageHead=(title,sub)=>`<h2 class="sec pagehead">${title}</h2>${sub?`<p class="sub">${sub}</p>`:''}`;
 function renderHome(){
@@ -2374,12 +2385,9 @@ function connPanel(all){
   if(!canConn()||!all)return'';if(DIR.tier!=='admin')all=all.filter(m=>m.signedUp!==undefined);   /* a president counts their own chapter only */
   const on=all.filter(m=>m.signedUp).length,ln=all.filter(m=>!m.signedUp&&m.link_at).length,no=all.length-on-ln,cf=S.connF||'all';
   const todo=all.filter(m=>!m.signedUp&&m.status!=='suspended'&&(DIR.tier==='admin'||(m.role!=='admin'&&!(m.leads||[]).length)));
-  return `<div class="card connp">
-   <div class="conntop">${[['on','On the app',on],['link','Link sent',ln],['none','No link yet',no]].map(([k,l,n])=>`<button class="conn ${k}" data-connf="${cf===k?'all':k}" aria-pressed="${cf===k}"><b>${n}</b><small>${l}</small></button>`).join('')}</div>
-   <div class="acts" style="margin-top:12px"><button class="btn small" data-connadd><i class="ph-bold ph-user-plus"></i> Add a member</button>
-    ${todo.length?`<button class="btn small ghost" data-connmail="${todo.map(m=>m.id).join(',')}"><i class="ph-bold ph-envelope-simple"></i> Email ${todo.length} setup link${todo.length===1?'':'s'}</button>`:''}</div>
-   <details class="fold" style="margin-top:10px"><summary>How to get someone on the app <i class="ph-bold ph-caret-down"></i></summary><div class="fb">
-    <p class="meta" style="margin:0">1. Find their name below. Not there? Tap Add a member.<br>2. Tap their name, then Text, Email or Show a code. Each link is theirs only.<br>3. They tap it and pick a password. Their name, chapter and scores are already set, so they show up as the right person.<br>4. They move to On the app. Last in shows when they last opened it.</p></div></details></div>`}
+  return `<div class="card connp"><div class="conntop">${[['on','On the app',on],['link','Link sent',ln],['none','No link yet',no]].map(([k,l,n])=>`<button class="conn ${k}" data-connf="${cf===k?'all':k}" aria-pressed="${cf===k}"><b>${n}</b><small>${l}</small></button>`).join('')}</div></div>
+   <div class="hmtwo" style="margin-top:10px">${hmRow('user-plus','Add a member','','data-connadd',{r:'',c:'half'})}${todo.length?hmRow('envelope-simple','Email '+todo.length+' link'+(todo.length===1?'':'s'),'',`data-connmail="${todo.map(m=>m.id).join(',')}"`,{r:'',c:'half'}):''}</div>
+   <div class="hmlist hmgap">${hmFold('how','info','How to get someone on','Four short steps',`<p class="meta" style="margin:12px 0 0;font-size:15px;line-height:1.6">1. Find their name below. Not there? Tap Add a member.<br>2. Tap their name, then Text, Email or Show a code. Each link is theirs only.<br>3. They tap it and pick a password. Their name, chapter and scores are already set, so they show up as the right person.<br>4. They move to On the app. Last in shows when they last opened it.</p>`)}</div>`}
 const connFilter=L=>{const f=S.connF||'all';return f==='all'?L:L.filter(m=>m.signedUp!==undefined&&connOf(m)===f)};
 function openAddMember(pre){pre=pre||{};
   const admin=DIR.tier==='admin',mine=(S.authMe&&S.authMe.leads)||(MSG.perm&&MSG.perm.leads)||[],chs=admin?['SoCal','NorCal','Nevada','National']:mine;
@@ -2427,11 +2435,11 @@ function alumniView(v,seg){
   const L=DIR.items.filter(m=>m.alum||m.hof)
     .sort((x,y)=>((y.hof?y.hof.year:0)-(x.hof?x.hof.year:0))||((y.hof?1:0)-(x.hof?1:0))||x.name.localeCompare(y.name));
   const nH=DIR.items.filter(m=>m.hof).length,nA=DIR.items.filter(m=>m.alum).length;
-  v.innerHTML=seg+`<h2 class="sec" style="margin-bottom:0">Alumni &amp; Hall of Fame</h2><p class="sub">Members who played for the team, and members the club honors.${nH||nA?` ${nH} Hall of Fame · ${nA} alumni.`:''}</p>
-   ${admin?'<div class="acts" style="margin-top:10px"><button class="btn" id="honorAdd"><i class="ph-bold ph-plus"></i> Add or edit</button></div>':''}
+  v.innerHTML=seg+hmHead('Alumni and Hall of Fame',nH||nA?`<small>${nH+nA} member${nH+nA===1?'':'s'}</small>`:'')+`<p class="sub" style="margin-top:0">Members who played for the team, and members the club honors.</p>
+   ${admin?`<div class="hmlist" style="margin-bottom:12px">${hmRow('plus','Add or edit','Put a member in the Hall of Fame','id="honorAdd"',{c:'main'})}</div>`:''}
    ${L.length?`<div class="pcards rise">${L.map(pcardHTML).join('')}</div><p class="meta" style="margin-top:10px">Tap a card to flip it.</p>`:''}
    <div class="stack" style="margin-top:12px" hidden>${L.length?L.map(m=>`<button class="card mem ${m.hof?'hofcard':'alumcard'}" data-dm="${esc(m.id)}">${avOf(m)}<span><b>${esc(m.name)}</b><small>${m.hof?'Hall of Fame '+m.hof.year+(m.hof.honor?' - '+esc(m.hof.honor):''):'Alumni'}${m.alum&&(m.alum.pos||m.alum.yrs)?' - '+esc([m.alum.pos,m.alum.yrs].filter(Boolean).join(', ')):''}</small><span style="display:block">${memBadges(m)}</span>${(m.hof&&m.hof.note)||(m.alum&&m.alum.note)?`<small style="display:block;margin-top:4px">${esc((m.hof&&m.hof.note)||m.alum.note)}</small>`:''}</span><i class="ph-bold ph-caret-right" style="color:var(--muted)"></i></button>`).join(''):''}</div>
-   ${L.length?'':`<div class="empty" style="margin-top:12px"><i class="ph-bold ph-trophy"></i>${admin?'Nobody added yet. Tap Add or edit.':'Nobody added yet. Club leaders add members here.'}</div>`}`;
+   ${L.length?'':`<div class="card empty" style="margin-top:12px"><i class="ph-bold ph-trophy"></i>${admin?'Nobody added yet. Tap Add or edit.':'Nobody added yet. Club leaders add members here.'}</div>`}`;
 }
 const canLink=m=>!!S.authMe&&(S.authMe.role==='admin'||(S.authMe.leads||[]).some(c=>(m.chapters||[]).includes(c)));
 const SETLINK={};
@@ -2728,8 +2736,8 @@ function tthRow(t){
 function tixHTML(){
   const f=S.tixFilter,list=allTix().filter(x=>(f==='all'||f==='mine'?f!=='mine'||x.mine:x.mode===f)&&(!S.tixGame||x.game===S.tixGame));
   const nMine=allTix().filter(x=>x.mine).length,tr=!TIX.rules||TIX.rules.trades;
-  return `<div class="tixhead"><div><h2 class="sec" style="margin:18px 0 0">Ticket exchange</h2></div><span class="inrow"><button class="btn ghost" data-postas="want"><i class="ph-bold ph-magnifying-glass"></i> Looking for</button><button class="btn" id="postTix"><i class="ph-bold ph-plus"></i> Post tickets</button></span></div>
-   <div class="card privacy" style="margin-top:0"><i class="ph-bold ph-shield-check"></i><span><b style="color:var(--text)">Keep it safe.</b> Transfer in the official ticket app, pay after it lands. The club never holds money.</span></div>
+  return `<h2 class="sr">Ticket exchange</h2><div class="hmtwo hmlead">${hmRow('plus','Post tickets','Sell or trade','id="postTix"',{r:'',c:'half'})}${hmRow('magnifying-glass','Looking for','Say what you want','data-postas="want"',{r:'',c:'half'})}</div>
+   <div class="card privacy" style="margin-top:10px"><i class="ph-bold ph-shield-check"></i><span><b style="color:var(--text)">Keep it safe.</b> Transfer in the official ticket app, pay after it lands. The club never holds money.</span></div>
    ${TIX.err?`<div class="card privacy" style="margin-top:10px"><i class="ph-bold ph-wifi-slash"></i><span>${esc(TIX.err)} <button class="linkbtn" data-tixreload>Try again</button></span></div>`:''}
    ${tixGameHTML()}
    ${TIX.threads.length?`<h3 class="sec" style="font-size:20px;margin:18px 0 8px">Your conversations${tixUnread()?' <span class="pill">'+tixUnread()+' new</span>':''}</h3><div class="stack">${TIX.threads.slice(0,S.tthAll?100:3).map(tthRow).join('')}</div>${TIX.threads.length>3&&!S.tthAll?'<button class="linkbtn" data-tthall style="margin-top:8px">Show all '+TIX.threads.length+'</button>':''}`:''}
@@ -3232,12 +3240,12 @@ function accountHTML(){
 /* real account page: you edit only your own safe fields; everything the club controls is shown but locked (the server enforces it) */
 function realAccountHTML(){
   const me=S.authMe||{},plan=PLANS.find(p=>p.chapter===me.chapter)||PLANS[0],du=pfDues(me.dues_to);
-  const lk=(t,v)=>`<div class="setrow"><span><b>${t}</b></span><span style="text-align:right">${v}</span></div>`;
-  return pageHead('My profile')+`<div class="setcols rise">
-   ${group('Edit my profile',`<form id="pfForm" novalidate>
-     <h4 style="margin:0 0 4px">About me</h4>
-     <div class="pfphoto">${avOf(Object.assign({},me,{hof:null}))}<div class="acts" style="margin:0"><label class="btn small" for="pfPic"><i class="ph-bold ph-camera-plus"></i> ${me.photo?'Change photo':'Add a photo'}</label>${me.photo?'<button class="btn small ghost" type="button" id="pfPicOff"><i class="ph-bold ph-trash"></i> Remove</button>':''}</div>
-      <input type="file" id="pfPic" accept="image/*" hidden></div>
+  /* my page in the Members look (David, Dec 25 2026): who I am on top, then one row per thing to do. The two forms open in place. */
+  return `<div class="card pfme rise"><label class="pfpic" for="pfPic" title="Change photo">${avOf(Object.assign({},me,{hof:null}))}<i class="ph-bold ph-camera-plus"></i><span class="sr">${me.photo?'Change photo':'Add a photo'}</span></label>
+     <div><h2>${esc(me.name||'My profile')}</h2><p>${esc((me.chapters||[]).join(' + ')||'National')}${me.role==='admin'?', club admin':(me.leads||[]).length?', chapter president':''}</p><p>Dues: <span class="${du.k}">${esc(du.t)}</span></p>${me.photo?'<button class="linkbtn" type="button" id="pfPicOff">Remove photo</button>':''}</div>
+     <input type="file" id="pfPic" accept="image/*" hidden></div>
+   <div class="hmlist hmgap">
+   ${hmFold('me','pencil-simple-line','Edit my profile','Name, handicap, email, phone, privacy',`<form id="pfForm" novalidate>
      <label for="pfName">Name members see</label><input class="field" id="pfName" maxlength="60" autocomplete="name" value="${esc(me.name||'')}">
      <label for="pfGhin">GHIN number</label><input class="field" id="pfGhin" inputmode="numeric" maxlength="12" placeholder="Like 1234567" value="${esc(me.ghin||'')}">
      <label for="pfHi">Handicap index</label><input class="field" id="pfHi" inputmode="decimal" maxlength="6" placeholder="Like 12.4" value="${esc(me.hi||'')}">
@@ -3254,25 +3262,23 @@ function realAccountHTML(){
      <label class="setrow"><span><b>Show my handicap index</b><small>${me.hi?'Your index is '+esc(me.hi)+'.':'No index on file yet.'}</small></span><input type="checkbox" class="sw" id="pfShowIdx" ${me.show_index?'checked':''}></label>
      <p class="help">Your email and phone stay private. Only club leaders see them.</p>
      <button class="btn full" type="submit" id="pfSave" style="margin-top:12px"><i class="ph-bold ph-check"></i> Save changes</button><p class="si-msg" id="pfMsg" role="status"></p></form>`)}
-   ${group('Password',`<form id="pwForm" novalidate>
+   ${hmFold('pw','key','Change password','You need your current one',`<form id="pwForm" novalidate>
      <input type="text" autocomplete="username" value="${esc(me.email||'')}" hidden readonly tabindex="-1" aria-hidden="true">
      <label for="pwCur">Current password</label><input class="field" id="pwCur" type="password" autocomplete="current-password">
      <label for="pwNew">New password (8 or more characters)</label><input class="field" id="pwNew" type="password" autocomplete="new-password" minlength="8">
      <label class="check" style="margin:12px 0 0"><input type="checkbox" id="pwShow"> Show passwords</label>
      <button class="btn full" type="submit" style="margin-top:12px"><i class="ph-bold ph-key"></i> Change password</button><p class="si-msg" id="pwMsg" role="status"></p></form>
      <p class="help">Forgot your current one? Sign out, then tap "First time or forgot it?" on the sign-in screen.</p>`)}
-   ${group('Set by the club',`${lk('Chapters',esc((me.chapters||[]).join(' + ')||'National'))}
-     ${lk('Club role',me.role==='admin'?'Club admin':((me.leads||[]).length?'Chapter president of '+esc(me.leads.join(' + ')):'Member'))}
-     ${lk('Dues',`<span class="${du.k}">${esc(du.t)}</span>`)}
-     <p class="help"><i class="ph-bold ph-lock-simple"></i> Only club leaders can change these. If something is wrong, send your chapter leader a message.</p>
-     <div class="acts" style="margin-top:8px"><button class="btn ghost small" data-msgleaders><i class="ph-bold ph-chat-text"></i> Message my leader</button></div>`)}
-   ${group('Invite friends',`${setRow('My invite link','Friends land on a welcome page with your name','<button class="btn small" data-sub="home|invite"><i class="ph-bold ph-paper-plane-tilt"></i> Open</button>')}`)}
-   ${EVENTS.some(e=>S.rsvp[e.id]&&!isPast(e.date))?group('Events I marked',EVENTS.filter(e=>S.rsvp[e.id]&&!isPast(e.date)).map(e=>`<div class="setrow"><span><b>${esc(e.name)}</b><small>${fmtDate(e.date).dow}, ${fmtDate(e.date).m} ${fmtDate(e.date).d} - ${esc(e.where)}</small></span></div>`).join('')):''}
-   ${group('This phone',`${isStandalone()?'':setRow('Put the app on your phone','One tap from your home screen','<button class="btn small ghost" data-getapp>Get it</button>')}${setRow('Where I show on the member map','','<button class="btn small ghost" id="vis2">Change</button>')}`)}
-   <div class="card setgroup" id="blkBox" hidden></div>
-   ${group('Membership',`${setRow('Plan',esc(plan.name)+' - $'+plan.price+' a year','<a class="btn small ghost" href="'+plan.url+'" '+ext+'>Renew</a>')}
-     <div class="acts" style="margin-top:12px"><button class="btn ghost small" id="acOut"><i class="ph-bold ph-sign-out"></i> Sign out</button><button class="btn ghost small danger" id="acDel">Delete my account</button></div>`)}
-  </div>`}
+   ${hmRow('paper-plane-tilt','Invite a friend','Your own link and QR code','data-sub="home|invite"')}
+   ${hmRow('chat-text','Message my leader','Wrong chapter, role or dues? They can fix it','data-msgleaders')}
+   ${hmRow('identification-badge','Renew membership',esc(plan.name)+', $'+plan.price+' a year',`href="${plan.url}" ${ext}`)}
+   ${isStandalone()?'':hmRow('device-mobile','Put the app on your phone','One tap from your home screen','data-getapp')}
+   ${hmRow('map-pin','Member map','Choose where you show','id="vis2"')}
+   </div>
+   ${EVENTS.some(e=>S.rsvp[e.id]&&!isPast(e.date))?hmHead('Events I marked')+`<div class="hmlist">${EVENTS.filter(e=>S.rsvp[e.id]&&!isPast(e.date)).map(e=>hmRow('calendar-check',esc(e.name),fmtDate(e.date).dow+', '+fmtDate(e.date).m+' '+fmtDate(e.date).d+', '+esc(e.where),'data-go="events"')).join('')}</div>`:''}
+   <div class="card setgroup" id="blkBox" hidden style="margin-top:10px"></div>
+   <div class="acts hmend"><button class="btn ghost" id="acOut"><i class="ph-bold ph-sign-out"></i> Sign out</button><button class="btn ghost danger" id="acDel"><i class="ph-bold ph-trash"></i> Delete my account</button></div>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.fold){if(d.open){S.pfOpen=d.dataset.fold;document.querySelectorAll('[data-fold]').forEach(x=>{if(x!==d)x.open=false})}else if(S.pfOpen===d.dataset.fold)S.pfOpen=''}},true);
 /* delete my own account: say what goes, ask for the password, then clear this phone too */
 function openDelete(){
   openSheet(`<h3>Delete your account?</h3><p class="help" style="font-size:15px">This takes your sign-in, profile, messages, photos, posts, ticket listings${window.RNGCBUCKS&&!RNGCBUCKS.hidden?' and Raider Bucks':' and club points'} out of the club app for good. It can't be undone. The club keeps payment records, and past event scores without your name.</p>
@@ -3297,7 +3303,7 @@ function pfShrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL
   c.getContext('2d').drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,sz,sz);
   let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>200000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("That photo didn't load. Try another one."))};im.src=u})}
-async function pfPhoto(img){const msg=$('#pfMsg');msg.textContent=img?'Adding your photo...':'Removing your photo...';
+async function pfPhoto(img){S.pfOpen='me';{const d=$('[data-fold="me"]');if(d)d.open=true}const msg=$('#pfMsg');msg.textContent=img?'Adding your photo...':'Removing your photo...';
   try{const r=await authCall('/me/photo',{img},authTok());applyMe(r.me);DIR.items=null;renderSettings();$('#pfMsg').textContent=img?'Photo saved':'Photo removed';toast(img?'Photo saved':'Photo removed')}
   catch(err){msg.textContent=err.message}}
 document.addEventListener('change',async e=>{if(e.target.id!=='pfPic'||!e.target.files[0])return;
@@ -3627,7 +3633,7 @@ syncTop();
 <script src="scorecard/upload.js?v=3"></script>
 <script src="evsetup.js?v=7"></script>
 <script src="pay.js?v=10"></script>
-<script src="chapter.js?v=18-api"></script>
+<script src="chapter.js?v=19-api"></script>
 <script src="courseedit.js?v=2-api"></script>
 <script src="holeview.js?v=1"></script>
 <script src="scorecard/coursetags.js?v=1"></script>
