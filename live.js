@@ -51,7 +51,7 @@ const css=`.rl-banner:empty{display:none}
 .rl-t{display:block;width:100%;margin-top:132px;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font-family:inherit;text-shadow:0 2px 12px rgba(0,0,0,.75)}
 .rl-t b{display:block;font:800 44px/.96 var(--display,'Barlow Condensed',sans-serif);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;overflow-wrap:anywhere}
 .rl-t span{display:block;margin-top:8px;color:#d5dae1;font-size:16px;line-height:1.35}
-.rl-go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin-top:16px;border-radius:12px;background:#C8161F;color:#fff;font:800 22px/1 var(--display,'Barlow Condensed',sans-serif);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 26px rgba(200,22,31,.32)}
+.rl-go{border:0;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin-top:16px;border-radius:12px;background:#C8161F;color:#fff;font:800 22px/1 var(--display,'Barlow Condensed',sans-serif);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 26px rgba(200,22,31,.32)}
 .rl-go i{font-size:22px}
 .rl-r{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:84px;padding:10px 0;border:0;background:none;color:var(--text,#eef0f3);text-align:left;text-decoration:none;cursor:pointer;font-family:inherit}
 .rl-r+.rl-r,.rl-r+#rlGuest .rl-r{border-top:1px solid var(--line,#2a2f37)}
@@ -61,8 +61,17 @@ const css=`.rl-banner:empty{display:none}
 .rl-ic{display:grid;place-items:center;width:76px;height:60px;font-size:38px;color:var(--silver,#d5dae1)}
 .rl-qr{display:block;width:76px;height:76px;padding:5px;border-radius:6px;background:#fff}.rl-qr svg{display:block;width:100%;height:100%}
 @media (max-width:350px){.rl-t b{font-size:38px}}
+/* the live event's own flyer is the header on a computer (David, Dec 26 2026: "the flyer for the live event should show as the header"). No flyer:
+   the club photo above. The whole flyer shows, never cropped; a soft copy of it fills the space around it. On a phone the header stays as it
+   was (David, Dec 26 2026: "I like the layout of the current home screen"): only the picture changes, edge to edge, for an event with artwork in ART */
+.rl-fly,.rl-glow{display:none}
+.rl-n.art::before{background:linear-gradient(180deg,rgba(10,11,13,.42),rgba(10,11,13,0) 30%,rgba(10,11,13,.08) 58%,rgba(10,11,13,.72) 90%),var(--art) center 34%/cover no-repeat;filter:none}
 @media (min-width:700px){.rl-n{margin:12px 0 10px;padding:16px 26px 8px}.rl-n::before{height:380px;border-radius:22px 22px 0 0;background-size:cover}.rl-t{margin-top:190px}.rl-t b{font-size:56px}.rl-go{max-width:380px}
-  .rl-two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;margin-top:8px}.rl-r+#rlGuest .rl-r{border-top:0}}
+  .rl-two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;margin-top:8px}.rl-r+#rlGuest .rl-r{border-top:0}
+  .rl-n.fly{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 clamp(24px,3vw,44px);align-items:center;margin:20px 0 14px;padding:0 clamp(20px,2.8vw,40px) 0 0;border-radius:22px;overflow:hidden}
+  .rl-n.fly::before{display:none}.rl-n.fly>.rl-glow{display:block;position:absolute;z-index:-1;inset:-40px;background:center/cover no-repeat;filter:blur(38px) brightness(.34) saturate(1.2)}
+  .rl-fly{display:block}.rl-fly>button{display:block;padding:0;border:0;background:none;cursor:zoom-in}.rl-fly img{display:block;width:min(31vw,448px);height:auto}.rl-n.fly .rl-t{margin-top:4px}.rl-n.fly .rl-t span{margin-top:4px}
+  .rl-n.fly .rl-t b{font-size:clamp(34px,3.8vw,56px)}.rl-n.fly .rl-go{max-width:none}.rl-n.fly .rl-two{grid-template-columns:1fr}.rl-n.fly .rl-r+#rlGuest .rl-r{border-top:1px solid rgba(255,255,255,.14)}}
 .tab[data-tab="events"]{position:relative}
 .tab .rl-dot{position:absolute;top:6px;right:calc(50% - 22px);background:#C8161F;width:9px;height:9px;box-shadow:0 0 0 2px var(--bg,#0a0b0d)}
 .rl-flash{animation:rlFlash 2.2s ease}
@@ -105,17 +114,29 @@ const evUrl=h=>`${ROOT}scorecard/${L.ev&&L.ev.id!=='nov14'?'?ev='+encodeURICompo
 const NUM={};
 function num(id){if(NUM[id]===undefined){NUM[id]='';call('/event/board',{ev:id}).then(j=>{const t=(j.field&&j.field.teams)||[],p=t.reduce((a,x)=>a+(x.players||[]).length,0);
   if(p){NUM[id]=`${t.length} group${t.length===1?'':'s'}, ${p} player${p===1?'':'s'}`;paint()}}).catch(()=>{delete NUM[id]})}return NUM[id]||''}
+/* the newer flyer made for Facebook, picked for this event's header (David, Dec 26 2026); every other event shows its own uploaded flyer */
+const NEWFLY={e202612260224:'assets/flyers/fall-of-the-titans-fire.webp'},ART={e202612260224:'assets/flyers/fall-of-the-titans-art.webp'};
 function bannerInner(){if(!isLive())return '';const e=L.ev,pr=prefs(),nm=parts(e.name),f=L.feed[0];
   const sub=[nm.slice(1).map(calm).join(', '),parts(e.where).map(calm).join(', '),e.start].filter(Boolean).map(esc).join('<br>');
-  return `<section class="rl-n" aria-label="Live event"><div class="rl-hd"><span class="rl-on"><i></i>Live now${preview&&!L.realLive?' (preview)':''}</span>
-    ${window.RNGCSTORE==='ios'?'':`<button type="button" class="rl-bell${pr.on?' on':''}" data-rl="alerts" aria-label="${pr.on?'Phone alerts are on':'Get phone alerts'}"><i class="ph-bold ph-bell${pr.on?'-ringing':''}"></i></button>`}</div>
-   <button type="button" class="rl-t" data-rl="details" aria-label="${esc(e.name)}, event details"><b>${esc(nm[0]||e.name)}</b><span>${sub}</span></button>
-   <a class="rl-go" href="${evUrl('event')}"><i class="ph-bold ph-pencil-simple-line"></i> Keep score</a>
+  /* the flyer as it is right now (it can change while the page is open); only an uploaded flyer counts, never the stand-in club photo */
+  const now=typeof EVENTS!=='undefined'&&Array.isArray(EVENTS)&&EVENTS.find(x=>x.id===e.id)||e,fly=!ROOT&&NEWFLY[e.id]||now.flyer||'',out=!ROOT&&matchMedia('(min-width:700px)').matches&&typeof visitor==='function'&&visitor(),bg=fly?` style="background-image:url('${esc(fly)}')"`:'';
+  const head=`<div class="rl-hd"><span class="rl-on"><i></i>Live now${preview&&!L.realLive?' (preview)':''}</span>
+    ${window.RNGCSTORE==='ios'||out?'':`<button type="button" class="rl-bell${pr.on?' on':''}" data-rl="alerts" aria-label="${pr.on?'Phone alerts are on':'Get phone alerts'}"><i class="ph-bold ph-bell${pr.on?'-ringing':''}"></i></button>`}</div>
+   <button type="button" class="rl-t" data-rl="details" aria-label="${esc(e.name)}, event details"><b>${esc(nm[0]||e.name)}</b><span>${sub}</span></button>`;
+  /* on a computer (a phone keeps today's buttons, David, Dec 26 2026) a visitor has no scores to keep or see: the way in is signing in, or the event's guest code (open to anyone while it is live, David, Dec 19 2026) */
+  const act=out?`<button type="button" class="rl-go" data-signin><i class="ph-bold ph-sign-in"></i> Sign in to keep score</button>
+   ${typeof window.passLiveBox==='function'?window.passLiveBox(e.id):''}`
+   :`<a class="rl-go" href="${evUrl('event')}"><i class="ph-bold ph-pencil-simple-line"></i> Keep score</a>
    <div class="rl-two"><a class="rl-r" href="${evUrl('board')}"><span class="rl-ic"><i class="ph-fill ph-ranking"></i></span><span><b>Leaderboard</b><small aria-live="polite">${f?`${esc(f.title)}. ${esc(f.body)}, ${ago(f.at)==='now'?'just now':ago(f.at)+' ago'}`:esc(num(e.id)||'Live scores from every group')}</small></span><i class="ph-bold ph-caret-right"></i></a>
-   ${!ROOT&&typeof window.passLiveBox==='function'?window.passLiveBox(e.id):''}</div></section>`}
-const banner=()=>`<div class="rl-banner" id="rlBanner">${bannerInner()}</div>`;
+   ${!ROOT&&typeof window.passLiveBox==='function'?window.passLiveBox(e.id):''}</div>`;
+  const pic=!ROOT&&ART[e.id]||'',sec=`<section class="rl-n${fly?' fly':''}${pic?' art':''}"${pic?` style="--art:url('${pic}')"`:''} aria-label="Live event">`;
+  return fly?`${sec}<div class="rl-glow"${bg}></div><div class="rl-fly"><button type="button" data-zoom="${esc(fly)}" aria-label="Open the flyer for ${esc(nm[0]||e.name)}"><img loading="lazy" src="${esc(fly)}" alt="Flyer for ${esc(nm[0]||e.name)}"></button></div><div class="rl-in">${head}${act}</div></section>`
+   :`${sec}${head}${act}</section>`}
+/* the banner's fingerprint, guest code aside (that row redraws itself): when it is the same as what's on screen, leave it, so the flyer never blinks */
+const keyOf=h=>{let n=7;for(const c of h.replace(/<div id="rlGuest">[\s\S]*$/,''))n=(n*31+c.charCodeAt(0))|0;return String(n)};
+const banner=()=>{const h=bannerInner();return `<div class="rl-banner" id="rlBanner" data-k="${keyOf(h)}">${h}</div>`};
 
-function paint(){const b=document.getElementById('rlBanner');if(b)b.innerHTML=bannerInner();
+function paint(){const b=document.getElementById('rlBanner'),h=b?bannerInner():'';if(b&&b.dataset.k!==keyOf(h)){b.innerHTML=h;b.dataset.k=keyOf(h)}
   document.querySelectorAll('.tab[data-tab="events"],[data-tab="events"].tab').forEach(t=>{let d=t.querySelector('.rl-dot');
     if(isLive()&&!d){d=document.createElement('span');d.className='rl-dot';d.setAttribute('aria-label','Live now');t.appendChild(d)}else if(!isLive()&&d)d.remove()});
   const f=document.getElementById('rlTalkFab');if(f){f.hidden=!(isLive()&&tok()&&L.talkOn&&/^#\/board/.test(location.hash));document.body.classList.toggle('rl-fabpad',!f.hidden)}}

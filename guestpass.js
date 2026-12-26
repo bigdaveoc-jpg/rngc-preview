@@ -368,7 +368,7 @@ window.showGate=function(t){
   _showGate(t);
   const p=P.get();
   if((t==='golf'||t==='courses')&&p&&status(p,Date.now())==='expired')$('#v-gate').innerHTML=upgradeHTML(p);
-  if(t==='golf'&&(!p||status(p,Date.now())==='none')){const c=document.querySelector('#v-gate .gate');if(c)c.insertAdjacentHTML('beforeend',`<p class="meta" style="margin:16px 0 0">Playing a club event as a guest? Scan the event QR code, or type its code here.</p><form class="gpform" style="margin-top:14px;display:flex;gap:8px"><input class="field" id="gpCode" placeholder="Guest pass code" autocapitalize="characters" style="flex:1" aria-label="Guest pass code"><button class="btn ghost">Use</button></form>`)}
+  if(t==='golf'&&(!p||status(p,Date.now())==='none')){const c=document.querySelector('#v-gate [data-gpslot]')||document.querySelector('#v-gate .gate');if(c)c.insertAdjacentHTML('beforeend',`<p class="meta" style="margin:16px 0 0">Playing a club event as a guest? Scan the event QR code, or type its code here.</p><form class="gpform" style="margin-top:14px;display:flex;gap:8px"><input class="field" id="gpCode" placeholder="Guest pass code" autocapitalize="characters" style="flex:1" aria-label="Guest pass code"><button class="btn ghost">Use</button></form>`)}
   if(t==='golf'&&p&&status(p,Date.now())==='early')$('#v-gate').innerHTML=`<div class="card gate rise"><i class="ph-fill ph-calendar-check"></i><h3>Your pass opens ${esc(fmt(p.start))}</h3><p>${esc(p.ename)}. Come back on event day; golf opens on its own.</p></div>`;
 };
 
