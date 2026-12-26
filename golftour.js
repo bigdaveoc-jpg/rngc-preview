@@ -33,13 +33,14 @@ const css=`.gt{display:grid;gap:18px;padding-top:18px}
 .gt-scr img.on{opacity:1}
 .gt-pp{position:absolute;right:-14px;bottom:26px;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--silver);color:var(--on-silver);font-size:20px;box-shadow:0 8px 20px rgba(0,0,0,.6)}
 .gt-note{margin:16px 0 0;text-align:center;color:var(--muted);font-size:14px}
+.gt-gp{max-width:460px}.gt-gp .field{min-height:48px}
 .gt-cap{margin:0;text-align:center}.gt-cap b{display:block;font:700 24px/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}.gt-cap span{display:block;margin-top:3px;color:var(--muted);font-size:16px}
 .gt .gt-steps{display:none}
 @media (min-width:700px){.gt:not(.side){grid-template-columns:minmax(0,1fr) auto;gap:0 7%;align-items:center;max-width:1040px!important;margin-inline:auto;padding:26px 0 10px}
- .gt:not(.side) .gt-steps{display:grid;margin:22px 0 24px}.gt:not(.side) .gt-cap{display:none}.gt:not(.side) .gt-copy{grid-column:1;align-self:end}.gt:not(.side) .gt-dev{grid-column:2;grid-row:1/3;width:clamp(240px,23vw,330px);margin-right:22px}.gt:not(.side) .gt-more{grid-column:1;align-self:start}
+ .gt:not(.side) .gt-steps{display:grid;margin:22px 0 24px}.gt:not(.side) .gt-cap{display:none}.gt:not(.side) .gt-copy{grid-column:1;align-self:end}.gt:not(.side) .gt-dev{grid-column:2;grid-row:1/4;width:clamp(240px,23vw,330px);margin-right:22px}.gt:not(.side) .gt-more,.gt:not(.side) .gt-gp{grid-column:1;align-self:start}
  .gt h2.gt-t{font-size:clamp(40px,4.5vw,64px)}.gt-acts{grid-template-columns:1fr 1fr;max-width:460px}}
 /* phone: the title, the phone playing, the step it is on, then the two ways in */
-@media (max-width:699px){.gt-copy{text-align:center}.gt .gt-s{margin-inline:auto}.gt-dev{width:min(268px,70vw)}}
+@media (max-width:699px){.gt-copy{text-align:center}.gt .gt-s{margin-inline:auto}.gt-dev{width:min(236px,62vw)}.gt-acts{grid-template-columns:1fr 1fr}.gt-acts .btn{padding-inline:8px}.gt-gp{max-width:none;text-align:center}}
 /* beside the sign-in form, on a computer */
 .si-tour{display:none}
 @media (min-width:1000px){.signin.tour{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;padding:0;place-items:center}
@@ -63,7 +64,7 @@ const phone=()=>`<div class="gt-dev"><div class="gt-scr" role="img" aria-label="
 const steps=()=>`<ol class="gt-steps">${STEPS.map(([t,s],i)=>`<li><button type="button" data-gtstep="${i}" aria-current="${!i}"><b>${t}</b><small>${s}</small></button></li>`).join('')}</ol>`;
 const cap=()=>`<p class="gt-cap" aria-hidden="true"><b>${STEPS[0][0]}</b><span>${STEPS[0][1]}</span></p>`;
 const acts=()=>`<div class="gt-acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button><button class="btn ghost" data-signin><i class="ph-bold ph-sign-in"></i> Member sign in</button></div>`;
-const page=()=>`<div class="gt rise" data-gt><div class="gt-copy"><h2 class="gt-t">Your whole round on your phone</h2><p class="gt-s">The club's own golf app. It comes with your membership, from $75 a year.</p>${steps()}</div>${phone()}${cap()}<div class="gt-more">${acts()}</div></div>`;
+const page=()=>`<div class="gt rise" data-gt><div class="gt-copy"><h2 class="gt-t">Your whole round on your phone</h2><p class="gt-s">The club's own golf app. It comes with your membership, from $75 a year.</p>${steps()}</div><div class="gt-more">${acts()}</div>${phone()}${cap()}<div class="gt-gp" data-gpslot></div></div>`;
 const side=()=>`<div class="gt side" data-gt><div class="gt-copy"><h2 class="gt-t">Your whole round on your phone</h2>${steps()}</div><div>${phone()}${cap()}</div></div>`;
 
 /* one timer walks the pictures. It stops when the page is left, hidden or paused; with motion turned off it never starts by itself */
