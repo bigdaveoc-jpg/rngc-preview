@@ -53,7 +53,7 @@ const css=`.rl-banner:empty{display:none}
 .rl-feed li span{grid-column:1/-1;color:var(--muted,#9aa2ae)}
 .rl-feed li small{grid-row:1;grid-column:2;color:var(--muted,#9aa2ae);font-size:12px}
 @media (min-width:760px){.rl-feed li{grid-template-columns:auto 1fr auto}.rl-feed li span{grid-column:2;grid-row:1}.rl-feed li small{grid-column:3}}
-@media (max-width:759px){.rl-acts{grid-template-columns:1fr 1fr}.rl-acts>:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:759px){.rl-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rl-acts a,.rl-acts button{gap:6px;padding:0 6px}.rl-acts>:last-child:nth-child(odd){grid-column:1/-1}}
 .tab[data-tab="events"]{position:relative}
 .tab .rl-dot{position:absolute;top:6px;right:calc(50% - 22px);background:#C8161F;width:9px;height:9px;box-shadow:0 0 0 2px var(--bg,#0a0b0d)}
 .rl-flash{animation:rlFlash 2.2s ease}
