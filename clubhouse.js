@@ -118,7 +118,8 @@ const css=`.ch{margin:14px 0 6px}
 .ch .chacts .btn.small{flex:none}
 .ch .chgame{border-bottom:1px solid var(--line)}.ch .chgame .chacts{padding-top:4px}
 .ch .chgh{display:flex;justify-content:space-between;gap:10px;padding:12px 14px 0}
-.ch .chneed{font:700 15px 'Barlow Condensed',sans-serif;color:var(--warn,#e8a33a);white-space:nowrap}
+.ch .chgh .morebtn{margin-left:0}
+.ch .chneed{margin-left:auto;font:700 15px 'Barlow Condensed',sans-serif;color:var(--warn,#e8a33a);white-space:nowrap}
 .ch .chnote{margin:6px 14px 0;font-size:14px;color:var(--muted)}
 #chForm .chlbl{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}#chForm .field{width:100%}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
