@@ -396,7 +396,7 @@ document.addEventListener('click',e=>{
   const q=e.target.closest('[data-gpqr]');if(q){showPassQR(q.dataset.gpqr);return}
   if(e.target.closest('[data-gpcard]')||e.target.closest('[data-gpboard]')){closeSheet();S.golfv=e.target.closest('[data-gpboard]')?'board':'event';setTab('golf');S.golfv='me';return}
   const sh=e.target.closest('[data-gpshare]');if(sh){const text='Guest golf pass for '+(evById((parsePass(sh.dataset.gpshare.split('pass=')[1])||{}).ev)||{name:'the event'}).name+': '+sh.dataset.gpshare;
-    if(navigator.share)navigator.share({text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(sh.dataset.gpshare).then(()=>toast('Link copied'));return}
+    if(navigator.share)navigator.share({text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(sh.dataset.gpshare).then(()=>toast('Link copied')).catch(()=>toast('Your phone blocked the copy. Use Full screen and let them scan it.'));return}
   if(e.target.closest('[data-gpup]')){showUpgrade(Object.assign({},P.get(),{exp:null,ename:null}));const h=$('#sheet h3');if(h)h.textContent='Keep golf after your pass';return}
   if(e.target.closest('[data-gpwant]')){try{localStorage.setItem(WANT_KEY,String(Date.now()))}catch(err){}
     /* the club server gets this list once it has the endpoint; nothing is charged */
