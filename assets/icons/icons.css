@@ -1,6 +1,6 @@
 /* Phosphor icons 2.1.1 (MIT), only the icons this site uses. Built by tools/icons.py (Nov 13 2026): add a new icon name, rebuild. */
-@font-face{font-family:"Phosphor-Bold";src:url(ph-bold.woff2) format("woff2");font-display:block}
-@font-face{font-family:"Phosphor-Fill";src:url(ph-fill.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Phosphor-Bold";src:url(ph-bold.woff2?v=2) format("woff2");font-display:block}
+@font-face{font-family:"Phosphor-Fill";src:url(ph-fill.woff2?v=2) format("woff2");font-display:block}
 .ph-bold{font-family:"Phosphor-Bold"!important;speak:never;font-style:normal;font-weight:normal;font-variant:normal;text-transform:none;line-height:1;letter-spacing:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .ph-fill{font-family:"Phosphor-Fill"!important;speak:never;font-style:normal;font-weight:normal;font-variant:normal;text-transform:none;line-height:1;letter-spacing:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .ph-arrow-bend-up-left:before{content:"\e024"}
@@ -172,3 +172,28 @@
 .ph-wifi-slash:before{content:"\e4f2"}
 .ph-x:before{content:"\e4f6"}
 .ph-youtube-logo:before{content:"\e4fc"}
+.ph-airplane-tilt:before{content:"\e5d6"}
+.ph-arrow-down:before{content:"\e03e"}
+.ph-arrow-up-right:before{content:"\e092"}
+.ph-arrows-out:before{content:"\e0a2"}
+.ph-book-open:before{content:"\e0e6"}
+.ph-chart-scatter:before{content:"\eaac"}
+.ph-chat-circle-dots:before{content:"\e16c"}
+.ph-clock-counter-clockwise:before{content:"\e1a0"}
+.ph-cube:before{content:"\e1da"}
+.ph-eye-slash:before{content:"\e224"}
+.ph-flag-banner:before{content:"\e622"}
+.ph-flag-checkered:before{content:"\ea38"}
+.ph-globe:before{content:"\e288"}
+.ph-map-pin-plus:before{content:"\e314"}
+.ph-sparkle:before{content:"\e6a2"}
+.ph-timer:before{content:"\e492"}
+.ph-wind:before{content:"\e5d2"}
+.ph-cloud:before{content:"\e1aa"}
+.ph-cloud-fog:before{content:"\e53c"}
+.ph-cloud-lightning:before{content:"\e1b2"}
+.ph-cloud-rain:before{content:"\e1b4"}
+.ph-cloud-sun:before{content:"\e540"}
+.ph-snowflake:before{content:"\e5aa"}
+.ph-shower:before{content:"\e776"}
+.ph-moon:before{content:"\e330"}
