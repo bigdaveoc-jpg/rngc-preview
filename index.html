@@ -1172,6 +1172,14 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 #v-courses .cgrid{gap:10px}#v-courses .cback{min-height:44px;color:var(--silver);font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 #v-courses .hmtwo{margin-top:10px}#v-courses .hmtwo>:last-child:nth-child(odd){grid-column:1/-1}#v-courses .cacts{margin-top:10px}#v-courses .cback+*{margin-top:2px}
 .hmstat{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:12px;padding:14px 6px;text-align:center}.hmstat>div+div{border-left:1px solid var(--line)}.hmstat b{display:block;font:800 26px/1 var(--display)}.hmstat span{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
+/* Raiders games in the same look: one row a game */
+.mx.mx{grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:12px 14px;align-items:center}.mx small{font-size:14px}
+.tmav{background:rgba(255,255,255,.06)}.tmav .tl{width:32px;height:32px;margin:0}
+.mxr{text-align:right;white-space:nowrap}.mxr b{display:block;font:800 22px/1.05 var(--display)}.mxr small{display:block;margin-top:3px;font-size:14px;color:var(--muted)}
+.good,.mxr small.good{color:#62c184;font-style:normal}.mxr small.bad{color:#e58a7a}.mxr small.warn{color:#e6c35c}
+.hero2 .acts.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero2 .acts.two .btn{width:100%;min-height:48px;font-size:16px}
+#v-games .hmh small,#v-events .hmh small{color:var(--muted);font-size:14px}#gnews .nw{grid-template-columns:96px 1fr;align-items:center}#gnews .nw.noimg{grid-template-columns:1fr}.nw .meta{font-size:14px}
+#v-events .cupgrid .hmh{margin-top:12px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
 <noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}</style></noscript>
@@ -1901,17 +1909,17 @@ function renderEvents(){
   if(pg==='cup'){const rc=EVENTS.find(e=>e.id==='rc27'),old=EVENTS.find(e=>e.id==='rc26'),going=!!S.rsvp.rc27;
     v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Raider Cup</h2>'+`<div class="cupgrid rise">
      <div><img class="cupflyer" src="${esc(rc.img)}" alt="Raider Cup 2027 flyer: May 28th to 30th, Monterey Bay, captains Mike Haynes and Mervyn Fernandez, $975 per hacker" loading="lazy">${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(rc)?`<button class="btn small ghost sq" data-evpic="rc27" style="margin-top:8px"><i class="ph-bold ph-image"></i> Change picture</button>`:''}</div>
-     <div class="stack">
-      <div class="card"><div class="row"><span class="pill">2027</span><span class="pill hot">${esc(rc.spots)}</span></div><h3 class="cardh">May 28th-30th, Monterey Bay</h3>
-       <p class="meta">Carmel Valley Ranch, Poppy Hills (Pebble Beach, CA) and Bayonet Black Horse.</p>
-       <p class="meta">${esc(rc.price)}. Includes 4 rounds, 3 polos, hat and prizes.</p>
-       <button class="btn ${going?'ghost':''}" data-rsvp="rc27" aria-pressed="${going}" style="margin-top:12px">${going?'<i class="ph-bold ph-check"></i> Interested':'<i class="ph-bold ph-star"></i> I\'m interested'}</button></div>
-      <div class="card"><span class="pill">2026 - Past event</span><h3 class="cardh">Raider Cup 2026</h3><p class="meta">May 22-24 - St. George, UT</p><p class="meta">Copper Rock, Coral Canyon, Sand Hollow and Sky Mountain.</p></div>
-      <a class="btn ghost" href="${safeUrl(old.url)}" ${ext}><i class="ph-bold ph-arrow-square-out"></i> Raider Cup page on the club site</a>
+     <div class="hmlist">
+      <button class="card mem hm main" data-rsvp="rc27" aria-pressed="${going}"><span class="av"><i class="ph-bold ph-${going?'check':'star'}"></i></span><span><b>${going?'You are interested':'I\'m interested'}</b><small>${esc(rc.spots)}, ${esc(rc.price)}</small></span></button>
+      ${hmRow('calendar-check','May 28 to 30, 2027','Monterey Bay','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')}
+      ${hmRow('flag-pennant','Three courses','Carmel Valley Ranch, Poppy Hills and Bayonet Black Horse','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')}
+      ${hmRow('package','What you get','4 rounds, 3 polos, hat and prizes','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')}
+      ${hmHead('Last time')}
+      ${hmRow('trophy','Raider Cup 2026','May 22 to 24, St. George, UT. Copper Rock, Coral Canyon, Sand Hollow and Sky Mountain',`href="${safeUrl(old.url)}" ${ext}`)}
      </div></div>`;return}
   if(pg==='past'){const live=new Set([...up,...past].map(e=>stemOf(e.img)));
     v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Past events</h2>'+`<div class="evgrid rise">${past.length?past.map(evCard).join(''):'<div class="card empty"><i class="ph-bold ph-calendar-x"></i>No past events for this chapter yet.</div>'}</div>
-     <h3 class="shophead">Flyers from past events</h3><p class="sub" style="margin-top:0">Every club event back to 2022. Tap one to see it big.</p><div class="flyerwall">${FLYERS.filter(f=>!live.has(f)).map(f=>`<button class="zoomtile" data-zoom="assets/old-site/flyers/${f}.webp" aria-label="Open event flyer"><img src="assets/old-site/flyers/${f}-sm.webp" alt="Event flyer" loading="lazy"></button>`).join('')}</div>`;return}
+     ${hmHead('Past flyers','<small>Back to 2022</small>')}<div class="flyerwall">${FLYERS.filter(f=>!live.has(f)).map(f=>`<button class="zoomtile" data-zoom="assets/old-site/flyers/${f}.webp" aria-label="Open event flyer"><img src="assets/old-site/flyers/${f}-sm.webp" alt="Event flyer" loading="lazy"></button>`).join('')}</div>`;return}
   v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Upcoming events</h2>'+`<div class="evgrid rise">${up.length?up.map(evCard).join(''):'<div class="card empty"><i class="ph-bold ph-calendar-x"></i>No dates for this chapter yet. More get posted here as they are set.</div>'}</div>
    ${up.length&&up.every(e=>e.chapter==='Nevada')&&S.chapter!=='Nevada'?'<p class="sub" style="margin-top:10px">Only Nevada has a date posted right now. SoCal and NorCal chapter events show up here as soon as they are set.</p>':''}`;
 }
@@ -2145,13 +2153,11 @@ function midHTML(g,big){
   return `<div class="ko"><i class="at">@</i><b>${g.tbd?'TBD':g.kick}</b><span>${g.tbd?'Time TBD':big?f.dow+' '+f.m+' '+f.d+' PT':'PT'}</span></div>`;
 }
 const winBar=p=>`<div class="wc"><div class="wcl"><span>Raiders win chance</span><b>${Math.round(p)}%</b></div><div class="wct"><i style="width:${Math.max(3,Math.min(97,p))}%"></i></div></div>`;
-function matchup(g){
-  const [a,h]=sides(g),f=fmtDate(g.date),p=g.eid?LIVE.pred[g.eid]:null;
-  return `<button class="card mx ${S.selGame===g.id?'sel':''} ${g.res?'done':''}" data-selgame="${g.id}">
-   <div class="mxtop"><span>Week ${g.wk} - ${g.tbd?f.m+' TBD':f.dow+', '+f.m+' '+f.d}</span><span>${g.res?`<em class="wl ${g.res[0]}">${g.res[0]}</em>`:esc(g.tv||'')}</span></div>
-   <div class="mxrow">${tside(a)}${midHTML(g)}${tside(h,1)}</div>
-   ${!g.res&&p!=null?winBar(p):''}
-   <div class="mxbot"><i class="ph-bold ph-map-pin"></i>${esc(VENUES[g.v].n)}, ${esc(VENUES[g.v].city)}</div></button>`;
+function matchup(g){   /* one row a game, in the Members page's look: other team's mark, who and when, then the score or the kickoff */
+  const f=fmtDate(g.date),p=g.eid?LIVE.pred[g.eid]:null,w=g.res&&g.res[0];
+  return `<button class="card mem hm mx ${S.selGame===g.id?'sel':''}" data-selgame="${g.id}"><span class="av tmav">${tlogo(g.o)}</span>
+   <span><b>${g.home?'vs':'at'} ${esc(TEAMS[g.o]||g.o)}</b><small>Week ${g.wk}, ${g.tbd?f.m+' TBD':f.dow+', '+f.m+' '+f.d}</small>${g.res?'':`<small>${esc(VENUES[g.v].city)}${p!=null?', <em class="good">'+Math.round(p)+'% win chance</em>':''}</small>`}</span>
+   <span class="mxr">${g.res?`<b>${esc(g.res.slice(2))}</b><small class="${w==='W'?'good':w==='L'?'bad':''}">${w==='W'?'Won':w==='L'?'Lost':'Tied'}</small>`:g.live?`<b class="good">${esc(g.live)}</b>`:`<b>${g.tbd?'TBD':esc(g.kick)}</b><small>${esc(g.tv||'')}</small>`}</span></button>`;
 }
 function lineHTML(g){
   const s=g.eid&&LIVE.sum[g.eid],ln=s&&s.line;if(!ln)return '';
@@ -2162,8 +2168,8 @@ function heroHTML(g){
   return `<div class="card hero2"><div class="mxtop"><span>Next game - Week ${g.wk}</span><span>${g.tbd?'Date TBD':(n=>n<=0?'Today':n===1?'Tomorrow':'In '+n+' days')(daysTo(g.date))+(g.tv?', '+esc(g.tv):'')}</span></div>
    <div class="mxrow big">${tside(a)}${midHTML(g,1)}${tside(h,1)}</div>
    ${p!=null?winBar(p):''}${lineHTML(g)}
-   <div class="hero2c"></div>
-   <div class="acts"><a class="btn small" href="${VENUES[g.v].tix}" ${ext}><i class="ph-bold ph-ticket"></i> Tickets</a><button class="btn small ghost" data-game="${g.id}">Game info</button></div></div>`;
+   
+   <div class="acts two"><a class="btn small" href="${VENUES[g.v].tix}" ${ext}><i class="ph-bold ph-ticket"></i> Tickets</a><button class="btn small ghost" data-game="${g.id}"><i class="ph-bold ph-info"></i> Game info</button></div></div>`;
 }
 let gMarkers={};
 const FANTASY_ON=false;   /* club fantasy league, hidden for now (David, Dec 25 2026). true brings the tab back; every league is kept */
@@ -2256,11 +2262,12 @@ function fillGames(){
   {const side=$('#v-games .gside'),wrap=$('#v-games .gwrap');if(side&&wrap&&side.parentElement!==wrap)wrap.prepend(side)}   /* keep the map safe while the list redraws */
   const played=GAMES.filter(g=>g.res),up=GAMES.filter(toCome),lost=GAMES.length-played.length-up.length;
   const w=played.filter(g=>g.res[0]==='W').length,l=played.filter(g=>g.res[0]==='L').length;
-  const bye=`<div class="card" style="padding:12px 14px;color:var(--muted);font-size:14px"><i class="ph-bold ph-pause-circle"></i> Week ${BYE_WEEK} bye</div>`;
-  top.innerHTML=`<div class="recbar">${tlogo('LV')}${LIVE.record||!lost?`<span class="rec">${esc(LIVE.record||w+'-'+l)}</span><span class="pill">2026 record</span>`:''}${up[0]&&up[0].wk<=BYE_WEEK+1?`<span class="pill">Bye week ${BYE_WEEK}</span>`:''}</div>${heroHTML(up[0])}`;
-  list.innerHTML=`<h2 class="sec">Up next</h2><p class="sub">Pacific time. Win chance from ESPN.</p>
-   <div class="gstack">${up.map(g=>(g.wk===BYE_WEEK+1?bye:'')+matchup(g)).join('')}</div>
-   <h2 class="sec">Results</h2>${lost?`<p class="meta">The latest scores didn't load.</p>${retryBtn}`:''}<div class="gstack">${played.slice().reverse().map(matchup).join('')}</div>`;
+  const bye=`<div class="card mem hm"><span class="av"><i class="ph-bold ph-pause-circle"></i></span><span><b>Bye week</b><small>Week ${BYE_WEEK}</small></span></div>`;
+  const rec=LIVE.record||(lost?'':w+'-'+l);
+  top.innerHTML=heroHTML(up[0]);
+  list.innerHTML=`${up.length?hmHead('Schedule','<small>Pacific time</small>'):''}
+   <div class="hmlist">${up.map(g=>(g.wk===BYE_WEEK+1?bye:'')+matchup(g)).join('')}</div>
+   ${hmHead('Results',rec?`<small>${esc(rec)} in 2026</small>`:'')}${lost?`<p class="meta" style="margin:0 0 10px">The latest scores didn't load. <button class="linkbtn" data-retry>Try again</button></p>`:''}<div class="hmlist">${played.slice().reverse().map(matchup).join('')}</div>`;
   placeSide();
 }
 const retryBtn='<div><button class="btn small ghost" data-retry style="margin-top:10px"><i class="ph-bold ph-arrow-clockwise"></i> Try again</button></div>';
@@ -2275,12 +2282,12 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-retry]')){retry
 function fillNews(){
   const box=$('#gnews');if(!box)return;
   const g=nextGame(),s=g&&g.eid&&LIVE.sum[g.eid],inj=s&&s.inj,n=LIVE.news;
-  const news=Array.isArray(n)?(n.length?n.map(a=>`<a class="card nw" href="${esc(a.u)}" ${ext}>${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy">`:'<span></span>'}<div><span class="meta" style="margin:0">${a.video?'Video - ':''}${ago(a.t)}</span><b>${esc(a.h)}</b><p>${esc(a.d)}</p></div></a>`).join(''):'<div class="card empty">No Raiders headlines right now.</div>')
+  const news=Array.isArray(n)?(n.length?n.map(a=>`<a class="card nw${a.img?'':' noimg'}" href="${esc(a.u)}" ${ext}>${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy">`:''}<div><b>${esc(a.h)}</b><span class="meta" style="margin:0">${a.video?'Video, ':''}${ago(a.t)}</span></div></a>`).join(''):'<div class="card empty">No Raiders headlines right now.</div>')
     :n==='fail'?`<div class="card empty"><i class="ph-bold ph-wifi-slash"></i>Headlines didn't load. The news service may be slow.${retryBtn}</div>`:'<div class="card empty">Loading headlines...</div>';
-  const injH=inj?(inj.length?`<table class="ftable"><tbody>${inj.map(x=>`<tr><td><b>${esc(x.n)}</b><small>${esc(x.pos)}${x.why?' - '+esc(x.why):''}</small></td><td class="num"><span class="pill ${/out/i.test(x.st)?'out':''}">${esc(x.st)}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No Raiders injuries listed.</div>')
-    :(LIVE.sched===-1||(s&&s.fail))?`<div class="empty">Injury report didn't load.${retryBtn}</div>`:'<div class="empty">Loading...</div>';
-  box.innerHTML=`<div class="fwrap2"><div><h2 class="sec">Raiders headlines</h2><p class="sub">Latest from ESPN.</p><div class="gstack">${news}</div></div>
-   <div><h2 class="sec">Injury report</h2><p class="sub">${g?'Before '+esc(gTitle(g))+', week '+g.wk:''}</p><div class="card" style="padding:4px 10px">${injH}</div></div></div>`;
+  const injH=inj?(inj.length?`<div class="hmlist">${inj.map(x=>`<div class="card mem hm"><span class="av">${esc(x.pos||'')}</span><span><b>${esc(x.n)}</b>${x.why?`<small>${esc(x.why)}</small>`:''}</span><span class="mxr"><small class="${/out|reserve/i.test(x.st)?'bad':'warn'}">${esc(x.st)}</small></span></div>`).join('')}</div>`:'<div class="card empty">No Raiders injuries listed.</div>')
+    :(LIVE.sched===-1||(s&&s.fail))?`<div class="card empty">Injury report didn't load.${retryBtn}</div>`:'<div class="card empty">Loading...</div>';
+  box.innerHTML=`<div class="fwrap2"><div>${hmHead('Raiders headlines','<small>From ESPN</small>')}<div class="hmlist">${news}</div></div>
+   <div>${hmHead('Injury report',g?'<small>Week '+g.wk+'</small>':'')}${injH}</div></div>`;
 }
 function openVenue(k){
   const gs=GAMES.filter(g=>g.v===k),V=VENUES[k];
