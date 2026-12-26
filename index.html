@@ -1081,6 +1081,7 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 .es-r.new .es-nm,.es-r.new .es-hc{border-style:dashed;background:none}
 .es-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px 42px}.es-act span{font-size:14px;color:var(--muted)}.es-act .es-sm{min-width:48px;color:var(--text)}
 .es-sm.danger{color:#f0b4b4!important}
+.es-go .es-gh{justify-content:space-between}.es-go .es-g2{gap:8px;margin-top:8px}.es-go .es-g2 .es-sm{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 10px;text-align:left;justify-content:flex-start;min-width:0}.es-go .es-g2 i{font-style:normal;font-size:22px;line-height:1;color:var(--silver)}.es-go .es-g2 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .es-hint{margin:4px 72px 0 42px;border:1px solid var(--silver);border-radius:4px;background:var(--panel-2)}.es-hint button{display:block;width:100%;min-height:46px;padding:0 10px;text-align:left;font-size:17px;color:var(--text)}.es-hint button+button{border-top:1px solid var(--line)}
 .es-xtra{min-height:44px;margin-left:42px}
 .es-more{margin-top:14px;border-top:1px solid var(--line)}.es-more summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}.es-more summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--muted)}.es-more[open] summary::after{content:"\2212"}
@@ -1834,6 +1835,11 @@ function evCard(e){
    ${e.rules&&!past?`<details class="evrules"><summary>Event rules</summary><p class="meta">${esc(e.rules)}</p></details>`:''}
   </article>`;
 }
+/* Interested reaches the event's leaders (Dec 25 2026): kept on the phone first, sent when it can be. Marks from before this stay on the phone */
+const GOQ='rngc-going-q';
+function goingSend(id,on){let q={};try{q=JSON.parse(localStorage.getItem(GOQ))||{}}catch(e){}if(id)q[id]=on;const put=()=>{try{localStorage.setItem(GOQ,JSON.stringify(q))}catch(e){}};put();
+  if(!S.authMe||!window.RNGCCHAPTER||!RNGCCHAPTER.club)return;for(const [k,v] of Object.entries(q))RNGCCHAPTER.club('/event/going',{ev:k,on:v}).then(()=>1,e=>/^(400|403|404)$/.test(String(e&&(e.status||e.code)))).then(done=>{if(!done)return;try{q=JSON.parse(localStorage.getItem(GOQ))||{}}catch(e){}if(q[k]===v){delete q[k];put()}})}
+addEventListener('online',()=>goingSend());setTimeout(()=>goingSend(),9000);
 /* the page's tabs, evenly spread; leaders get New event on the same line */
 const evTabs=()=>subChips('events').replace('chips subchips','chips subchips evtabs').replace(/<\/div>$/,(window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canLead()?'<button class="chip" data-evnew aria-label="New event"><i class="ph-bold ph-plus"></i> New</button>':'')+'</div>');
 function renderEvents(){
@@ -1864,7 +1870,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{
   const r=e.target.closest('[data-rsvp]');
-  if(r){const id=r.dataset.rsvp;S.rsvp[id]=!S.rsvp[id];save();renderEvents();toast(S.rsvp[id]?((EVENTS.find(x=>x.id===id)||{}).url?'Marked interested. Your spot is held only after Register and pay.':'Marked interested.'):'Removed')}
+  if(r){const id=r.dataset.rsvp;S.rsvp[id]=!S.rsvp[id];save();renderEvents();toast(S.rsvp[id]?((EVENTS.find(x=>x.id===id)||{}).url?'Marked interested. Your spot is held only after Register and pay.':S.authMe?'Marked interested. The club can see it.':'Marked on this phone. Sign in so the club sees it.'):'Removed');goingSend(id,!!S.rsvp[id])}
   if(e.target.closest('#rc27')){S.rc27=!S.rc27;save();renderEvents();toast(S.rc27?'You will get Raider Cup 2027 updates.':'Taken off the list')}
 });
 
@@ -3571,7 +3577,7 @@ syncTop();
 <script src="tailgate.js?v=1"></script>
 <script src="live.js?v=11"></script>
 <script src="scorecard/upload.js?v=3"></script>
-<script src="evsetup.js?v=7"></script>
+<script src="evsetup.js?v=8"></script>
 <script src="pay.js?v=10"></script>
 <script src="chapter.js?v=18-api"></script>
 <script src="courseedit.js?v=2-api"></script>

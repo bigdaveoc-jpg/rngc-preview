@@ -59,7 +59,7 @@ function open(id,tile){const e=evOf(id);if(!e)return;
   if(!C().canInfo(e)){say('Club admins and this chapter\'s president change this event.');return}
   ST={id,tile:tile||'details',field:null,cards:{},here:{},closed:null,started:null,live:false,mv:null,upl:null,loaded:false};
   openSheet('<div id="es" class="es"></div>');draw();
-  call('/event/board',{ev:id}).then(j=>{if(!ST||ST.id!==id)return;ST.field=j.field||{teams:[],bench:[],cfg:{}};ST.cards=j.cards||{};ST.here=j.here||{};ST.closed=j.closed||null;C().ended(id,j.closed);ST.started=j.started||null;ST.live=!!j.live;ST.loaded=true;
+  call('/event/board',{ev:id}).then(j=>{if(!ST||ST.id!==id)return;ST.field=j.field||{teams:[],bench:[],cfg:{}};ST.cards=j.cards||{};ST.here=j.here||{};ST.closed=j.closed||null;C().ended(id,j.closed);ST.started=j.started||null;ST.live=!!j.live;ST.loaded=true;goingLoad(id);
     if(!tile&&(isDay(e)||!teamsOf().length&&e.course))ST.tile='teams';draw()},()=>{if(ST&&ST.id===id){ST.loaded=true;ST.err=1;draw()}});
   if(e.course)lib().then(()=>tilesOnly()).catch(()=>{})}
 const isDay=e=>e&&e.date===today();
@@ -105,6 +105,7 @@ const PANE={
    ${t.length>1&&!going?`<div class="es-g2" role="group" aria-label="Where the groups start"><button type="button" class="es-sm" data-eswhere="one" aria-pressed="${all1}">All start on hole 1</button><button type="button" class="es-sm" data-eswhere="shotgun" aria-pressed="${!all1}">Shotgun start</button></div>`:''}
    ${ST.undo?`<div class="es-moving"><span><b>${esc(ST.undo.n)}</b> ${esc(ST.undo.to)}</span><button type="button" class="es-sm" data-esundo>Undo</button></div>`:''}
    ${b.length?`<section class="es-gp" data-drop="bench"><div class="es-gh"><b>Not on a team</b></div>${b.map((p,j)=>rowHTML('b',j,p)).join('')}</section>`:''}
+   <div id="esGo">${goingHTML()}</div>
    <div id="esGroups">${t.map((g,i)=>grpHTML(g,i)).join('')}${openSpot()?'':grpHTML(null,t.length)}</div></div>
    ${t.length?`<div class="es-pf">${openSpot()?'<button type="button" class="linkbtn" data-esaddg>Add a group</button>':''}<button type="button" class="linkbtn danger" data-esclear>Clear all</button></div><div id="esClearQ" class="es-pb" hidden></div>`:''}`},
  game(e){if(!e.course)return `<div class="es-pb"><p class="meta">Pick the course in Details first. It's saved with the event for the live scorecard.</p><button type="button" class="btn full sq" data-est="details" style="width:100%;margin-top:10px">Pick the course</button></div>`;
@@ -171,10 +172,19 @@ function commit(inp,next){const row=inp.closest('.es-r'),sec=inp.closest('.es-gp
   if(fresh){sec.dataset.drop=i;sec.querySelector('.es-gh b').outerHTML=`<b>Group ${esc(g.id.slice(1))}</b><input class="es-tname" data-estn="${i}" maxlength="24" value="" placeholder="Team name" aria-label="Team name, optional">`}
   if(g.players.length<size())sec.insertAdjacentHTML('beforeend',addHTML(i));
   else if(!openSpot()&&!document.querySelector(`#esGroups [data-gi="${teamsOf().length}"]`))document.getElementById('esGroups').insertAdjacentHTML('beforeend',grpHTML(null,teamsOf().length));
-  const tip=document.getElementById('esTip');if(tip)tip.remove();const c=document.getElementById('esCount');if(c)c.textContent=countLine();
+  const tip=document.getElementById('esTip');if(tip)tip.remove();const c=document.getElementById('esCount');if(c)c.textContent=countLine();goingDraw();
   saveField().catch(()=>{});
   if(next){const n=sec.querySelector('[data-esnm]')||document.querySelector('#esGroups [data-esnm]');if(n){n.focus();const r=n.getBoundingClientRect();if(r.bottom>innerHeight*.5)n.closest('.es-gp').scrollIntoView({block:'center'})}}
   return p}
+/* who tapped Interested on this event (club server, going.py): a tap puts them in the next open spot, so nobody types those names */
+const goingLoad=id=>call('/admin/event-going',{ev:id}).then(j=>{if(!ST||ST.id!==id)return;ST.going=(j.items||[]).map(x=>String(x.name||'').replace(/[<>"`\\]/g,'').trim().slice(0,40)).filter(Boolean);goingDraw()},()=>{});
+const goingLeft=()=>{const inn=new Set(teamsOf().flatMap(g=>g.players).concat(benchOf()).map(p=>low(p.name))),seenN=new Set();return (ST.going||[]).filter(n=>!inn.has(low(n))&&!seenN.has(low(n))&&seenN.add(low(n)))};
+function goingHTML(){const L=goingLeft();if(!L.length||ST.closed)return '';const show=ST.goAll?L:L.slice(0,8);
+  return `<section class="es-gp es-go"><div class="es-gh"><b>Interested · ${L.length}</b>${L.length>1?'<button type="button" class="es-sm" data-esintall>Add all</button>':''}</div><div class="es-g2">${show.map(n=>`<button type="button" class="es-sm" data-esint="${esc(n)}" aria-label="Add ${esc(n)} to a team"><i aria-hidden="true">+</i><span>${esc(n)}</span></button>`).join('')}</div>${L.length>show.length?`<button type="button" class="linkbtn es-xtra" data-esintmore>Show ${L.length-show.length} more</button>`:''}</section>`}
+const goingDraw=()=>{const g=document.getElementById('esGo');if(g)g.innerHTML=goingHTML()};
+function goingAdd(L){const was={teams:JSON.stringify(teamsOf()),bench:JSON.stringify(benchOf())};let n=0;
+  for(const name of L){const g=teamsOf().find(x=>x.players.length<size())||makeGroup(nextStart());if(!g)break;const h=seen()[low(name)];g.players.push({id:mkId(),name,hcp:h==null?null:h});n++}
+  if(!n)return;const saved=saveField();ST.undo=Object.assign(was,{n:n>1?many(n,'player'):L[0],to:n>1?'are in':'is in'});draw();saved.catch(()=>{})}
 /* club members come up as you type, so a tap fills the name in */
 function hint(inp){document.querySelectorAll('#es .es-hint').forEach(x=>x.remove());if(!inp)return;const v=low(inp.value);if(v.length<2)return;
   const D=typeof DIR!=='undefined'?DIR:null;if(D&&!D.items&&!ST.dir){ST.dir=1;if(typeof loadDir==='function')loadDir().then(()=>{if(document.activeElement===inp)hint(inp)})}
@@ -265,6 +275,9 @@ document.addEventListener('click',ev=>{const box=document.getElementById('es');i
   if(b=q('[data-esp]')){const [a,j0]=b.dataset.esp.split(':'),g=a==='b'?'b':+a,j=+j0,mv=ST.mv;ST.mv=mv&&mv.g===g&&mv.j===j?null:{g,j};draw();return}
   if(b=q('[data-esto]')){move(ST.mv.g,ST.mv.j,b.dataset.esto);return}
   if(q('[data-esdel]')){const was={teams:JSON.stringify(teamsOf()),bench:JSON.stringify(benchOf())},p=take(ST.mv.g,ST.mv.j);ST.mv=null;const sv=saveField();ST.undo=Object.assign(was,{n:p.name,to:'is out of the event'});draw();sv.catch(()=>{});return}
+  if(b=q('[data-esint]')){goingAdd([b.dataset.esint]);return}
+  if(q('[data-esintall]')){goingAdd(goingLeft());return}
+  if(q('[data-esintmore]')){ST.goAll=1;goingDraw();return}
   if(b=q('[data-espick]')){const r=b.closest('.es-hint').previousElementSibling,i=r&&r.querySelector('[data-esnm]');if(i){i.value=b.dataset.espick;commit(i,true)}return}
   if(b=q('[data-esmore]')){const k=b.dataset.esmore;b.outerHTML=addHTML(k);const i=box.querySelector(`[data-esnm="${k}"]`);if(i)i.focus();return}
   if(b=q('[data-eswhere]')){const sg=b.dataset.eswhere==='shotgun';teamsOf().forEach((g,i)=>{g.start=sg?i%18+1:1});draw();saveField().catch(()=>{});return}
