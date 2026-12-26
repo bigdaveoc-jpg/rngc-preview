@@ -331,6 +331,7 @@ select.field{appearance:none;-webkit-appearance:none}
 .contest{padding:12px 14px;margin-top:10px}
 .contest > b{display:flex;align-items:center;gap:6px}
 .contest > .muted{font-size:13px;display:block;margin-top:2px}
+.contest .ctin{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:17px;font-weight:600}.contest #ctFix{margin-top:10px}
 .inl{display:block;margin-top:10px}
 .inl span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
 .steprow{display:flex;align-items:center;gap:12px;margin-top:12px}
@@ -960,7 +961,18 @@ function runTotal(){const us=myUnits();if(!us.length)return{txt:'E',c:'',thru:0}
 
 let wl=null;async function wake(){try{if('wakeLock'in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
 
+/* closest to the pin and long drive go in on the scorekeeper's phone. A phone that only watches shows what is in and who enters it,
+   never names that do nothing when tapped (Ross, Dec 26 2026); an event leader can enter it with the same unlock as Fix a score */
+function contestWatch(n,kind,ic,title,unit){const t=myTeam(),c=cardOf(t),v=((SYNC?c[kind]:S[kind])||{})[n],p=v&&v.pid&&v[unit]>0&&PEOPLE()[v.pid];
+  const who=CLOSED?'':!SYNC?esc(first((PEOPLE()[keeperOf(t)]||{name:'Someone else'}).name))+' enters this for your group.':c.mine?'Enter this on your other phone.':taken(t)?kName(t)+' enters this for your group.':'Tap Keep score to enter this.';
+  if(!p&&!who)return'';
+  return `<section class="card contest"><b><i class="ph-bold ${ic}"></i> ${title}</b>${p?`<div class="ctin"><span>${esc(p.name)}</span><b>${v[unit]} ${unit==='ft'?'ft':'yds'}</b></div>`:''}
+   ${who?`<span class="muted">${who}</span>`:''}${SYNC&&ADMIN&&!p?'<button class="btn small ghost" id="ctFix">Enter it here</button>':''}</section>`}
+/* a leader steps in for the group: start from what the club server has, so an older copy on this phone never goes back over a newer entry */
+function fixGroup(t,msg){const c=cardOf(t);for(const k of ['ctp','ld'])S[k]=JSON.parse(JSON.stringify(c[k]||{}));FIXT=t.id;save();note(msg);hole(S.hole)}
 function contestCard(n){const cfg=CFG(),ps=players(myTeam()),ro=!canScore();
+  if(ro){if((cfg.ctp||[]).includes(n))return contestWatch(n,'ctp','ph-target','Closest to the pin','ft');
+    return cfg.ld===n?contestWatch(n,'ld','ph-arrows-out-line-horizontal','Long drive','yd'):''}
   if(cfg.ctp&&cfg.ctp.includes(n)){const v=S.ctp[n]||{};
     return `<section class="card contest"><b><i class="ph-bold ph-target"></i> Closest to the pin</b><span class="muted">Anyone in your group on the green? Tap them and put in the feet.</span>
      <div class="chips2" style="margin-top:8px">${ps.map(p=>`<button class="chip2" data-ctp="${p.id}" aria-pressed="${v.pid===p.id}" ${ro?'disabled':''}>${esc(first(p.name))}</button>`).join('')}<button class="chip2" data-ctp="" aria-pressed="${!v.pid}" ${ro?'disabled':''}>Nobody</button></div>
@@ -1040,7 +1052,7 @@ function hole(n){if(n!==STRIP_N){STRIP_ALT=false;STRIP_N=n;QP=null;HOLE_AT=Date.
   document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{if(autoOn&&tooSoon())return;const w=b.dataset.set,grp=b.classList.contains('sc');if(grp)QP=QP===w&&mySc(w,n)!=null?null:w;if(mySc(w,n)==null){set(w,dfl(w,n));if(!grp)adv()}else if(grp)hole(n);else adv()});
   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(autoOn&&tooSoon())return;QP=null;set(b.dataset.qw||'team',+b.dataset.q);adv()});
   const hp=$('#hpick');if(hp)hp.onclick=()=>{const sh=$('#sheet');sh.setAttribute('aria-label','Pick a hole');sh.innerHTML=`<h3 style="margin:6px 0 4px">Pick a hole</h3><p class="muted" style="margin:0 0 12px;font-size:14px">Holes you scored show your score.</p><div class="strip hgrid">${strip([...Array(18)].map((_,i)=>i+1))}</div><button class="btn ghost block" style="margin-top:14px" id="closeSheet">Close</button>`;$('#scrim').classList.add('on');sh.classList.add('on');$('#closeSheet').onclick=closeSheet;sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeSheet();location.hash='#/hole/'+b.dataset.go})};
-  {wireKeep('takeKeep');const fx=$('#fixSc');if(fx)fx.onclick=()=>{FIXT=t.id;note('Tap the right score. It saves for everyone.');hole(n)}}
+  {wireKeep('takeKeep');const fx=$('#fixSc');if(fx)fx.onclick=()=>fixGroup(t,'Tap the right score. It saves for everyone.');const cx=$('#ctFix');if(cx)cx.onclick=()=>fixGroup(t,'Tap who is closest or longest. It saves for everyone.')}
   const ap=$('#allPar');if(ap)ap.onclick=()=>{if(!canScore())return;for(const p of players(t))if(mySc(p.id,n)==null)setSc(p.id,n,dfl(p.id,n));buzz();hole(n)};
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash='#/hole/'+b.dataset.go);
   document.querySelectorAll('[data-ctp]').forEach(b=>b.onclick=()=>{S.ctp[n]=b.dataset.ctp?{pid:b.dataset.ctp,ft:(S.ctp[n]||{}).ft||''}:{};save();hole(n);const i=$('#ctpFt');if(i&&!i.value)i.focus()});
