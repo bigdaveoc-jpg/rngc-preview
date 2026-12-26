@@ -3271,7 +3271,7 @@ function realAccountHTML(){
      <p class="help">Forgot your current one? Sign out, then tap "First time or forgot it?" on the sign-in screen.</p>`)}
    ${hmRow('paper-plane-tilt','Invite a friend','Your own link and QR code','data-sub="home|invite"')}
    ${hmRow('chat-text','Message my leader','Wrong chapter, role or dues? They can fix it','data-msgleaders')}
-   ${hmRow('identification-badge','Renew membership',esc(plan.name)+', $'+plan.price+' a year',`href="${plan.url}" ${ext}`)}
+   ${hmRow('identification-badge','Renew membership',esc(plan.name)+', $'+plan.price+' a year','data-sub="home|join"')}
    ${isStandalone()?'':hmRow('device-mobile','Put the app on your phone','One tap from your home screen','data-getapp')}
    ${hmRow('map-pin','Member map','Choose where you show','id="vis2"')}
    </div>
