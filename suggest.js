@@ -28,7 +28,7 @@ const css=`#rgSugBtn{position:fixed;right:14px;bottom:calc(62px + max(8px,env(sa
 #rgSugBtn i{font-size:20px;color:var(--silver,#d5dae1)}
 #rgSugBtn b{min-width:20px;height:20px;padding:0 5px;border-radius:4px;background:#e0a526;color:#0a0b0d;font:800 12px/20px var(--body,Barlow,sans-serif);text-align:center}
 #rgSugBtn[hidden],#rgSugBtn b[hidden],#rgSug[hidden]{display:none}
-body.golffull #rgSugBtn{display:none}
+body.golffull #rgSugBtn,body.golfbar #rgSugBtn{display:none}
 @media (min-width:1000px){#rgSugBtn{bottom:22px;right:22px}}
 @media (max-width:999px){body.has-sug .view:not(#v-golf){padding-bottom:calc(146px + env(safe-area-inset-bottom))}}
 #rgSug{position:fixed;inset:0;z-index:9400;background:rgba(5,5,6,.6);display:flex;align-items:flex-end;justify-content:center;
