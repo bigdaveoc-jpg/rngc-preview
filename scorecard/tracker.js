@@ -517,7 +517,7 @@ function trGroup(id){const g=G.groups.find(x=>x.id===id);if(!g){location.hash='#
   const am=$('#addM');if(am)am.onclick=()=>{
     $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">Add a member</h2>
      <div class="trrow2"><input class="field" id="amN" placeholder="Name" autocomplete="off"><input class="field" id="amI" type="number" inputmode="decimal" step="0.1" placeholder="Index"></div>
-     <p class="note"><i class="ph-bold ph-info"></i><span>Preview only. In the real app you pick club members, and they get an invite.</span></p>
+     <p class="note"><i class="ph-bold ph-info"></i><span>This adds the name to your group. They don't get a message.</span></p>
      <button class="btn block" style="margin-top:12px" id="amSave">Add</button><button class="btn ghost block" style="margin-top:8px" id="closeSheet">Cancel</button>`;
     trOpen();$('#amN').focus();
     $('#amSave').onclick=()=>{const n=$('#amN').value.trim();if(!n){$('#amN').focus();return}g.members.push({id:'m'+Date.now().toString(36),name:n,hcp:trIdx($('#amI').value)});gsave();closeSheet();trGroup(id)}}}

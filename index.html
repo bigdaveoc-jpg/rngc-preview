@@ -2339,7 +2339,7 @@ function openGame(id,quiet){
    </div>
    ${g.res?'':authTok()?`<button class="btn full" data-tixgame="${g.id}"><i class="ph-bold ph-ticket"></i> Tickets</button>`:`<a class="btn full" href="${V.tix}" ${ext}><i class="ph-bold ph-ticket"></i> Tickets</a>`}
    <a class="btn ghost full" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(V.n+' '+V.city)}" ${ext}><i class="ph-bold ph-navigation-arrow"></i> Directions</a>
-   ${STOREAPP?'':'<button class="btn ghost full" data-gameday><i class="ph-bold ph-chats-circle"></i> Game Day board</button>'}`);
+   <button class="btn ghost full" data-gameday><i class="ph-bold ph-chats-circle"></i> Club feed</button>`);
   S.sheetGame=id;
 }
 function ffHTML(){
@@ -2364,7 +2364,7 @@ document.addEventListener('click',e=>{
   const gm=e.target.closest('[data-game]');if(gm){openGame(gm.dataset.game);return}
   if(e.target.closest('[data-gotix]')){closeSheet();S.mview='tix';S.tixFilter='all';S.tixGame=null;save();setTab('members');return}
   const tg=e.target.closest('[data-tixgame]');if(tg){closeSheet();S.mview='tix';S.tixFilter='all';S.tixGame=tg.dataset.tixgame;save();setTab('members');return}
-  if(e.target.closest('[data-gameday]')){closeSheet();S.board='Game Day';S.openThread=null;save();setTab('forum');return}
+  if(e.target.closest('[data-gameday]')){closeSheet();goSub('home','feed');return}
   if(e.target.closest('#ffJoin')){S.ffJoin=!S.ffJoin;save();renderGames();toast(S.ffJoin?'You are on the list for next season.':'Taken off the list');return}
 });
 
@@ -2917,7 +2917,7 @@ $('#scrim').addEventListener('click',closeSheet);
 
 /* report something or block a member: one small "..." button everywhere. The club server keeps both. */
 const moreBtn=(kind,id,pid,name)=>authTok()?`<button type="button" class="morebtn" data-more="${esc([kind,id,pid||'',name||''].join('|'))}" aria-label="Report${pid?' or block':''}"><i class="ph-bold ph-dots-three"></i></button>`:'';
-const RPT={photo:'this photo',ticket:'this listing',message:'this message',member:'',post:'this post',comment:'this comment'};
+const RPT={photo:'this photo',ticket:'this listing',message:'this message',member:'',post:'this post',comment:'this comment',teetime:'this tee time',tailgate:'this Tailgate spot'};
 let BLK=null;
 const loadBlocks=()=>tclub('/blocks').then(r=>{BLK=r.blocked||[];return BLK});
 function openMore(kind,id,pid,name){const first=(name||'this member').split(' ')[0];
@@ -3075,6 +3075,7 @@ function showGate(t){
 /* which button is lit: Courses lives under Golf (Nov 12), Raiders games under Events and My profile under Members (Dec 25) */
 const navOf=t=>({courses:'golf',games:'events',settings:'members'})[t]||t;
 function setTab(t){
+  if(t==='forum'){goSub('home','feed');return}   /* the old demo forum only saved on that phone; the Club feed took its place */
   const riseFrom=S.tab;
   S.tab=t;
   if(window.riseReady&&riseFrom!==t){const h=document.documentElement;h.classList.add('rise-go');clearTimeout(window.riseT);window.riseT=setTimeout(()=>h.classList.remove('rise-go'),800)}
@@ -3639,7 +3640,7 @@ syncTop();
 <script src="suggest.js?v=4-api"></script>
 <script src="menus.js?v=9"></script>
 <script src="chat.js?v=2"></script>
-<script src="tailgate.js?v=2"></script>
+<script src="tailgate.js?v=3"></script>
 <script src="live.js?v=14"></script>
 <script src="scorecard/upload.js?v=3"></script>
 <script src="evsetup.js?v=12"></script>
@@ -3650,7 +3651,7 @@ syncTop();
 <script src="scorecard/coursetags.js?v=1"></script>
 <script src="fun.js?v=1"></script>
 <script src="feed.js?v=7-api"></script>
-<script src="clubhouse.js?v=5-ev"></script>
+<script src="clubhouse.js?v=6-ev"></script>
 <script src="photos.js?v=6-api"></script>
 <!-- fantasy.js is not loaded while the league is hidden (FANTASY_ON above). Put this back to bring it back: script src="fantasy.js?v=3" -->
 <script src="guestpass.js?v=club23"></script>
