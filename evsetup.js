@@ -108,7 +108,7 @@ const PANE={
    <div id="esGroups">${t.map((g,i)=>grpHTML(g,i)).join('')}${openSpot()?'':grpHTML(null,t.length)}</div></div>
    ${t.length?`<div class="es-pf">${openSpot()?'<button type="button" class="linkbtn" data-esaddg>Add a group</button>':''}<button type="button" class="linkbtn danger" data-esclear>Clear all</button></div><div id="esClearQ" class="es-pb" hidden></div>`:''}`},
  game(e){if(!e.course)return `<div class="es-pb"><p class="meta">Pick the course in Details first. It's saved with the event for the live scorecard.</p><button type="button" class="btn full sq" data-est="details" style="width:100%;margin-top:10px">Pick the course</button></div>`;
-  const c=F().cfg||{},pr=PARS[e.course]||[],ctp=c.ctp||[],ld=c.ld||0;
+  const c=F().cfg||{},pr=PARS[e.course]||[],ctp=ctpOf(e),ld=c.ld||0;
   if(!PARS[e.course])pars(e.course).then(()=>{if(ST&&ST.tile==='game')draw()});
   const holes=(k,on)=>`<div class="es-holes">${Array.from({length:18},(_,h)=>`<button type="button" class="es-h${pr[h]===3?' par3':''}" data-es${k}="${h+1}" aria-pressed="${on(h+1)}">${h+1}</button>`).join('')}</div>`;
   return `<div class="es-pb"><p class="meta" style="margin:0">${esc(courseName(e.course)||e.where||'Course picked')}</p>
@@ -129,7 +129,9 @@ const PANE={
    <label for="esU">Sign-up and pay link, optional</label><input class="field" id="esU" data-esinfo="url" type="url" maxlength="300" value="${esc(e.url&&/^(https:|\/)/.test(e.url)?e.url:'')}" placeholder="https://... from the club store">
 </div>
    ${typeof isPast==='function'&&!isPast(e.date)?`<div class="es-pf"><button type="button" class="linkbtn" data-gpqr="${esc(ST.id)}">Guest pass QR</button></div>`:''}`}};
-const teeOf=e=>{const T=TEES[e.course]||[],k=(F().cfg||{}).tee;return T.some(t=>t.id===k)?k:(T[1]||T[0]||{}).id};
+const teeOf=e=>{const T=TEES[e.course]||[],k=(F().cfg||{}).tee;if(T.some(t=>t.id===k))return k;
+  const men=T.filter(t=>!/ · W$/.test(t.name));return ((men.length?men[Math.ceil((men.length-1)/2)]:T[0])||{}).id};   /* nothing saved yet: the same middle tee the scorecard uses */
+const ctpOf=e=>(F().cfg||{}).ctp||(PARS[e.course]||[]).map((p,i)=>p===3?i+1:0).filter(Boolean);   /* and every par 3, as on the scorecard */
 const noHcp=()=>teamsOf().reduce((a,t)=>a+t.players.filter(p=>p.hcp==null).length,0);
 const ALLOW={scramble:100,bestball:85,best2:85,shamble:85,stroke:95,stableford:95};   /* the same shares the golf pages use */
 
@@ -296,7 +298,7 @@ document.addEventListener('click',ev=>{const box=document.getElementById('es');i
   const cfg=cfg0;
   if(b=q('[data-esfmt]')){cfg().format=b.dataset.esfmt;cfg().allow=ALLOW[b.dataset.esfmt];draw();saveCfg().catch(()=>{});return}
   if(b=q('[data-essk]')){cfg().skins=b.dataset.essk;draw();saveCfg().catch(()=>{});return}
-  if(b=q('[data-esctp]')){const h=+b.dataset.esctp,a=(cfg().ctp||[]).slice(),i=a.indexOf(h);i<0?a.push(h):a.splice(i,1);cfg().ctp=a.sort((x,y)=>x-y);draw();saveCfg().catch(()=>{});return}
+  if(b=q('[data-esctp]')){const h=+b.dataset.esctp,a=ctpOf(e).slice(),i=a.indexOf(h);i<0?a.push(h):a.splice(i,1);cfg().ctp=a.sort((x,y)=>x-y);draw();saveCfg().catch(()=>{});return}
   if(b=q('[data-esld]')){const h=+b.dataset.esld;cfg().ld=cfg().ld===h?0:h;draw();saveCfg().catch(()=>{});return}
   /* pay & invite */
   if(q('[data-esinv]')){C().invite(ST.id);return}
