@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hole maps | Raider Nation Golf Club</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0a0b0d">
+<!-- Every hole of a course, no round needed (David, Dec 25 2026: "I can't see the map on the course"). Opened by ../holeview.js from the
+     course page and the event card, full screen. Same hole maps, photo and Google 3D the score screen uses; reads the course file only. -->
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0a0b0d;color:#eef0f3;font-family:Barlow,system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.22);border-radius:4px;background:#16191e;min-height:48px;padding:0}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}button[disabled]{opacity:.35}button[aria-pressed=true]{background:#d5dae1;color:#0a0b0d}
+header{display:grid;grid-template-columns:64px 48px minmax(0,1fr) 48px 64px;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.11)}
+header button{font-size:24px;line-height:1}header .d3{font-size:17px;font-weight:800}header div{text-align:center}
+h1{margin:0;font:800 30px/1 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}header span{font-size:15px;color:#c9ced6}
+main{flex:1;min-height:0;position:relative;background:#101a13}main svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg.sat path.s{fill-opacity:.1}svg.sat path.green{fill-opacity:0;stroke:#fff;stroke-opacity:.8;stroke-width:1}
+.zg{position:absolute;right:12px;bottom:12px;padding:0 14px;font-weight:700;font-size:16px;background:rgba(10,11,13,.86)}
+.src{position:absolute;left:12px;bottom:12px;max-width:46%;font-size:12px;line-height:1.3;color:#fff;background:rgba(10,11,13,.6);padding:4px 7px;border-radius:4px}
+#d3{position:absolute;inset:0;background:#0a0b0d}#d3[hidden]{display:none}#d3 gmp-map-3d{width:100%;height:100%;display:block}
+.h3wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:17px}
+.h3fly{position:absolute;right:12px;top:12px;z-index:2;padding:0 14px;background:#d5dae1;color:#0a0b0d;font-weight:700}
+.h3hint{position:absolute;left:12px;bottom:12px;z-index:2;padding:6px 10px;border-radius:4px;background:rgba(10,11,13,.72);font-size:14px;pointer-events:none}
+footer{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.11)}
+footer div{text-align:center;border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:7px 2px}footer b{display:block;font:800 24px/1 'Barlow Condensed',Barlow,sans-serif}footer span{display:block;font-size:14px;color:#c9ced6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.none{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:18px}
+@media (min-width:800px){main{width:100%}}
+</style></head><body>
+<header><button id="x" aria-label="Close the hole maps">&#x2715;</button><button id="p" aria-label="Previous hole">&#x2039;</button><div aria-live="polite"><h1 id="h">Hole maps</h1><span id="i"></span></div><button id="n" aria-label="Next hole">&#x203A;</button><button id="b3" class="d3" aria-pressed="false" aria-label="Show the hole in 3D">3D</button></header>
+<main id="m"><div class="none">Loading the hole maps...</div></main><footer id="t"></footer>
+<script src="hole3d.js?v=2"></script>
+<script>
+(function(){'use strict';
+const q=new URLSearchParams(location.search),id=q.get('c')||'',$=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',R=Math.round;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const okId=/^(chimera|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.test(id);
+let C=null,H=Math.max(1,Math.min(18,+q.get('h')||1)),on3=false,green=false,DRAW=null;
+const none=t=>{$('#m').innerHTML=`<div class="none">${esc(t)}</div>`};
+const close=()=>{if(window.parent!==window)window.parent.postMessage({rngc:'holes-close'},location.origin);else if(history.length>1)history.back();else location.href='/'};
+/* same math as the score screen's photo map (holemap.js): the map is turned so you play up the screen */
+function turn(m){const[ta,tn]=m.tc,kx=111320*Math.cos(ta*Math.PI/180),ky=110540,G=m.greenAt,gx=(m.gc[1]-tn)*kx,gy=(m.gc[0]-ta)*ky,phi=Math.atan2(-G[1],G[0])-Math.atan2(gy,gx);return{ta,tn,kx,ky,c:Math.cos(phi),s:Math.sin(phi)}}
+function area(m,[x,y,w,h]){const t=turn(m),cs=[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(([X,Y])=>[X*t.c-Y*t.s,-X*t.s-Y*t.c]),W=Math.min(...cs.map(a=>a[0])),E=Math.max(...cs.map(a=>a[0])),S=Math.min(...cs.map(a=>a[1])),N=Math.max(...cs.map(a=>a[1]));
+  return{t,W,N,w:E-W,h:N-S,tf:`matrix(${t.c} ${-t.s} ${t.s} ${t.c} 0 0)`}}
+function photo(a,res,max){const k=Math.max(res,a.w/max,a.h/max),f=v=>v.toFixed(6),t=a.t,bb=[f(t.tn+a.W/t.kx),f(t.ta+(a.N-a.h)/t.ky),f(t.tn+(a.W+a.w)/t.kx),f(t.ta+a.N/t.ky)].join(',');
+  return`https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=${bb}&bboxSR=4326&imageSR=4326&size=${R(a.w/k)},${R(a.h/k)}&format=jpg&bandIds=0,1,2&interpolation=RSP_CubicConvolution&f=image`}
+function pic(g,href,x,y,w,h,done){const i=document.createElementNS(NS,'image');for(const[k,v]of Object.entries({href,x,y,width:w,height:h,preserveAspectRatio:'none'}))i.setAttribute(k,v);i.addEventListener('load',done);i.addEventListener('error',()=>i.remove());g.appendChild(i)}
+function tiles(g,a,done){const t=a.t,N=65536,X=o=>(o+180)/360*N,Y=l=>(1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*N,lng=x=>x/N*360-180,lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/N)))*180/Math.PI;
+  const x0=Math.floor(X(t.tn+a.W/t.kx)),x1=Math.floor(X(t.tn+(a.W+a.w)/t.kx)),y0=Math.floor(Y(t.ta+a.N/t.ky)),y1=Math.floor(Y(t.ta+(a.N-a.h)/t.ky));if((x1-x0+1)*(y1-y0+1)>20)return;
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const W=(lng(x)-t.tn)*t.kx,E=(lng(x+1)-t.tn)*t.kx,T=(lat(y)-t.ta)*t.ky,B=(lat(y+1)-t.ta)*t.ky;pic(g,'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/16/'+y+'/'+x,W,-T,E-W+.6,T-B+.6,done)}}
+const FILL={fairway:'#3f7a4c',green:'#6fbf7a',tee:'#57935f',bunker:'#e4d6ac',water:'#3f78b5'};
+function show(n){H=n;green=false;const m=C.maps[n],ks=Object.keys(C.maps).map(Number).sort((a,b)=>a-b),i=ks.indexOf(n);
+  $('#h').textContent='Hole '+n;$('#i').textContent=[C.par?'Par '+C.par[n-1]:'',C.si?'Rank '+C.si[n-1]:''].filter(Boolean).join(' · ');
+  $('#p').disabled=i<1;$('#n').disabled=i>=ks.length-1;$('#p').onclick=()=>show(ks[i-1]);$('#n').onclick=()=>show(ks[i+1]);$('#b3').hidden=!RNGC3D.can(m);
+  const T=(C.tees||[]).filter(t=>!/ · W$/.test(t.name)&&t.y&&t.y[n-1]).slice(0,5);$('#t').innerHTML=T.length?T.map(t=>`<div><b>${+t.y[n-1]}</b><span>${esc(t.name)}</span></div>`).join(''):`<div><b>${+m.yd}</b><span>Back tee</span></div>`;
+  RNGC3D.hide();
+  const G=m.greenAt,pts=m.line.split(' ').map(p=>p.split(',').map(Number)),st=`<g class="hl"><polyline points="${m.line}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="4" fill="#fff" stroke="#0a0b0d" stroke-width="1.2"/><path d="M${G[0]} ${G[1]}v-11l6 2.3-6 2.3" fill="#e25c5c" stroke="#0a0b0d" stroke-width="1"/></g>`;
+  $('#m').innerHTML=`<svg role="img" aria-label="Map of hole ${n}" preserveAspectRatio="xMidYMid slice"><g id="g1"></g><g id="g2"></g>${m.shapes.map(([k,d])=>`<path class="s ${esc(k)}" d="${esc(d)}" fill="${FILL[k]||'#555'}" fill-rule="evenodd"/>`).join('')}${st}</svg><div class="src">Photo USGS, map OpenStreetMap and RNGC</div><button class="zg" id="zg">Zoom to green</button><div id="d3" hidden></div>`;
+  const svg=$('#m svg'),box=$('#m').getBoundingClientRect(),asp=(box.width||390)/(box.height||600),fit=([x,y,w,h])=>{if(w/h<asp){const W=h*asp;x-=(W-w)/2;w=W}else{const h2=w/asp;y-=(h2-h)/2;h=h2}return[x,y,w,h]};
+  const full=fit([m.vb[0],m.vb[1]-8,m.vb[2],m.vb[3]*1.13+8])   /* room under the tee for the buttons */
+   ,r=Math.max(18,(m.depth||26)*.9),near=fit([G[0]-r,G[1]-r,2*r,2*r]),view=()=>{svg.setAttribute('viewBox',(green?near:full).map(v=>v.toFixed(1)).join(' '));$('#zg').textContent=green?'Whole hole':'Zoom to green'};
+  $('#zg').onclick=()=>{green=!green;view()};view();
+  if(m.tc){const a=area(m,full),sat=()=>svg.classList.add('sat');$('#g1').setAttribute('transform',a.tf);$('#g2').setAttribute('transform',a.tf);tiles($('#g1'),a,sat);pic($('#g2'),photo(a,.35,1700),a.W,-a.N,a.w,a.h,sat)}
+  three(on3)}
+function three(v){on3=v;$('#b3').setAttribute('aria-pressed',v);const m=C.maps[H],d=$('#d3');if(!d)return;d.hidden=!v;$('#zg').hidden=v;if(v&&RNGC3D.can(m))RNGC3D.show(d,{tee:m.tc,green:m.gc});else RNGC3D.hide()}
+$('#x').onclick=close;$('#b3').onclick=()=>C&&three(!on3);
+addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight'&&!$('#n').disabled)$('#n').click();else if(e.key==='ArrowLeft'&&!$('#p').disabled)$('#p').click()});
+let sx=null,sy=0;$('#m').addEventListener('touchstart',e=>{sx=on3||e.touches.length>1?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('#m').addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(t.clientY-sy)){const b=$(dx<0?'#n':'#p');if(!b.disabled)b.click()}},{passive:true});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(C&&!on3)show(H)},250)});
+const start=c=>{C=c;if(!C||!C.maps||!Object.keys(C.maps).length){$('#b3').hidden=true;return none('No hole maps for this course yet.')}show(C.maps[H]?H:+Object.keys(C.maps)[0]);$('#x').focus()};
+if(!okId)none('We can\'t find that course.');
+else if(id==='chimera'){const s=document.createElement('script');s.src='holes-chimera.js?v=28';s.onload=()=>start({maps:window.HOLEMAPS});s.onerror=()=>none('The maps need signal. Try again in a moment.');document.head.appendChild(s)}
+else fetch('courses/c/'+id+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const a=d.app||{};let e=null;try{e=(JSON.parse(localStorage.getItem('rngc-course-edits')||'{}').items||{})[id]}catch(x){}   /* a leader's card fix shows here too */
+    start(e&&e.par?{maps:a.maps,par:e.par,si:e.si,tees:(e.tees||[]).map(t=>({name:t.name+(t.w?' · W':''),y:t.y}))}:a)}).catch(()=>none('The maps need signal. Try again in a moment.'));
+})();
+</script></body></html>
