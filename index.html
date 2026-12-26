@@ -1193,6 +1193,37 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 .hmev2{padding:14px}.hmev2 b{display:block;font:800 20px/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}.hmev2 .meta{margin:4px 0 0;font-size:14px}.hmev2 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.hmev2 .acts .btn{width:100%;min-height:46px}
 @media (max-width:480px){.setrow:has(select),.setrow:has(.inrow input){display:grid;gap:8px}.setrow select.field,.setrow .inrow,.setrow .inrow input{width:100%;max-width:none}.setrow select.field,.setrow .inrow input{min-height:46px}}
 @media (max-width:350px){.mecard .mem{grid-template-columns:36px 1fr;padding:12px 10px}.mecard .mem .av{width:36px;height:36px}.mecard .mem b{font-size:17px;overflow:visible}.hmend{grid-template-columns:1fr}#v-members .chips{gap:14px}#v-members .chips .chip,#v-events .subchips .chip{font-size:15px;white-space:nowrap}#v-events .subchips .chip i{display:none}}
+/* ===== the website on a computer (David, Dec 26 2026: the menu under Home was too long). The main places first; each one's pages
+   fold out under it with its arrow and stay folded until asked for; chapter and Join sit together at the bottom. ===== */
+.navtog,.topin,.webtabs{display:none}
+@media (min-width:1000px){
+  .app{grid-template-columns:272px 1fr;grid-template-rows:auto auto 1fr auto auto auto}
+  .app::before{grid-row:1/-1}
+  .top{display:contents}
+  .app .tabs{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+  .brandrow{grid-column:1;grid-row:1;position:relative;z-index:1;padding:22px 14px 10px}
+  .tabs{grid-row:2;position:relative;z-index:1;gap:2px;padding:10px 14px}
+  .brandrow .iconbtn{display:none}
+  .top .logo{width:196px;height:125px}
+  #chapterChips{grid-column:1;grid-row:4;position:relative;z-index:1;padding:14px 14px 0;overflow:visible}
+  .top .topjoin{grid-column:1;grid-row:5;position:relative;z-index:1;width:auto;margin:10px 14px 0}
+  .topin{display:block;grid-column:1;grid-row:6;position:relative;z-index:1;margin:2px 14px 14px;min-height:44px;color:var(--silver);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  .views{grid-row:1/-1}
+  .tab,.navtog{grid-column:1}
+  .tab{width:100%}
+  body:not(.is-mem) .tab.for-mem[data-tab="members"]{display:grid!important}
+  body:not(.is-mem) #tabProfile{display:none!important}
+  .navtog{display:grid;place-items:center;justify-self:end;align-self:start;width:48px;height:52px;margin-top:-54px;border-radius:12px;color:var(--muted);font-size:16px;position:relative;z-index:1}
+  .navtog i{transition:transform .25s var(--ease)}.navtog[aria-expanded="true"] i{transform:rotate(180deg)}.navtog:hover{color:var(--text)}
+  .subnav:not(.open)>div{visibility:hidden}
+  .tabs .tab .rl-dot{top:22px;right:56px}
+  .webtabs.webtabs{display:flex;gap:28px;padding-top:14px;border-bottom:1px solid var(--glass-edge)}
+  .webtabs .chip.chip{font-size:20px}
+  .evgrid>.evc:nth-child(2):nth-child(2){border-top:0}.evgrid>.evc:nth-child(2):not(.past){padding-top:4px}
+  #v-home .hmtwo:not(.hmlead){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hmperks .perks{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.hmperks .perks li:nth-child(2){border-top:0}
+  .hmlist{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
 <noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}</style></noscript>
@@ -1207,6 +1238,7 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 <script>document.getElementById('plain').remove()</script>
 
 <div class="signin" id="signin" hidden role="dialog" aria-modal="true" aria-labelledby="siTitle">
+ <div class="si-tour" id="siTour"></div>
  <div class="si-box">
   <img class="si-mark" src="assets/logo/ross-ball-static.svg" alt="">
   <h2 id="siTitle">Raider Nation<em>Golf Club</em></h2>
@@ -1329,6 +1361,7 @@ var rngcLogoP=null,rngcLogoAC=null;function rngcLogo(){if(!rngcLogoP)rngcLogoAC=
     </div>
     <div class="chips" id="chapterChips" role="group" aria-label="Chapter filter"></div>
     <button type="button" class="btn topjoin" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button>
+    <button type="button" class="topin" id="topIn">Member sign in</button>
   </header>
 
   <main class="views">
@@ -1348,14 +1381,18 @@ var rngcLogoP=null,rngcLogoAC=null;function rngcLogo(){if(!rngcLogoP)rngcLogoAC=
 
   <nav class="tabs" role="tablist" aria-label="Main">
     <button class="tab" role="tab" data-tab="home" aria-selected="true"><i class="ph-fill ph-house"></i>Home<span class="bar"></span></button>
+    <button type="button" class="navtog" data-navtog="home" aria-expanded="false" aria-label="Home pages"><i class="ph-bold ph-caret-down"></i></button>
     <div class="subnav" data-for="home"><div></div></div>
     <button class="tab" role="tab" data-tab="events" aria-selected="false"><i class="ph-fill ph-calendar-check"></i>Events<span class="bar"></span></button>
+    <button type="button" class="navtog" data-navtog="events" aria-expanded="false" aria-label="Events pages"><i class="ph-bold ph-caret-down"></i></button>
     <div class="subnav" data-for="events"><div></div></div>
     <button class="tab" role="tab" data-tab="golf" aria-selected="false"><i class="ph-fill ph-golf"></i>Golf<span class="bar"></span></button>
+    <button type="button" class="navtog" data-navtog="golf" aria-expanded="false" aria-label="Golf pages"><i class="ph-bold ph-caret-down"></i></button>
     <div class="subnav" data-for="golf"><div></div></div>
     <!-- Raiders games live under Events, a member's profile and settings live under Members (David, Dec 25 2026) -->
     <button class="tab for-mem" role="tab" data-tab="messages" aria-selected="false"><i class="ph-fill ph-chat-text"></i>Messages<span class="bar"></span><span class="tabn" id="msgN" hidden></span></button>
     <button class="tab for-mem" role="tab" data-tab="members" aria-selected="false"><i class="ph-fill ph-users-three"></i>Members<span class="bar"></span></button>
+    <button type="button" class="navtog for-mem" data-navtog="members" aria-expanded="false" aria-label="Members pages"><i class="ph-bold ph-caret-down"></i></button>
     <div class="subnav for-mem" data-for="members"><div></div></div>
     <button class="tab for-guest" id="tabProfile" type="button"><i class="ph-fill ph-user-circle"></i>Profile<span class="bar"></span></button>
   </nav>
@@ -1608,8 +1645,8 @@ const evTop=on=>noGames()?'':`<div class="seg toptabs" role="group" aria-label="
 function subChips(t){
   /* Home (David, Dec 25 2026: the Members page's look everywhere): four plain tabs in place of the ten-item drop-down; every other
      Home page is one tap from the rows on Home, and shows a way back. The side menu on a computer still lists them all. */
-  if(t==='home'){const cur=subNow('home'),T=homeTabs();
-    return `<div class="${T.some(x=>x[1]===cur)?'':'hm-in '}chips subchips hmtabs" role="group" aria-label="Home pages">${T.map(([l,k,ic])=>`<button class="chip" data-sub="home|${k}" aria-pressed="${k===cur}"><i class="ph-bold ph-${ic}"></i>${l}</button>`).join('')}</div>`
+  if(t==='home'){const cur=subNow('home'),T=homeTabs(),G=[[['About','about'],['Club leaders','leaders'],['Sponsors','sponsors']],...(authTok()?[[['Club feed','feed'],['Club news','news']]]:[])].find(g=>g.some(x=>x[1]===cur));   /* a merged page's own tabs, on a computer */
+    return (G?`<div class="chips webtabs" role="group" aria-label="More pages">${G.map(([l,k])=>`<button class="chip" data-sub="home|${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`:'')+`<div class="${T.some(x=>x[1]===cur)?'':'hm-in '}chips subchips hmtabs" role="group" aria-label="Home pages">${T.map(([l,k,ic])=>`<button class="chip" data-sub="home|${k}" aria-pressed="${k===cur}"><i class="ph-bold ph-${ic}"></i>${l}</button>`).join('')}</div>`
       +(T.some(x=>x[1]===cur)?'':'<button type="button" class="hmback" data-sub="home|overview"><i class="ph-bold ph-caret-left"></i> Home</button>')}
   const cur=subNow(t),short=t==='settings'&&SUBNAV[t].length>3&&innerWidth<700?{account:'Profile',users:'Members',lead:'Tools',tix:'Tickets'}:{},items=SUBNAV[t].map(([l,k])=>[short[k]||l,k]);   /* four plain tabs fit a phone, so an admin gets tabs too, not a drop-down */
   return `<div class="chips subchips" role="group" aria-label="${t} pages">${items.map(([l,k])=>`<button class="chip" data-sub="${t}|${esc(k)}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
@@ -1650,7 +1687,7 @@ function overviewHTML(){
   const f=next&&fmtDate(next.date),ng=nextGame();
   const small=(ic,t,at)=>hmRow(ic,t,'',at,{r:'',c:'half'});
   const evAt=!next?'':locked('events')?`href="${next.id==='rc27'?'/raider-cup/':'/events/'}"`:`data-sub="events|${next.id==='rc27'?'cup':'up'}"`;
-  const pay=!next?'':next.url&&!(next.zelle&&/\/store\//.test(next.url))?`<a class="linkbtn" href="${safeUrl(next.url)}" ${ext}>Register</a>`:next.zelle?`<button type="button" class="linkbtn" data-zelle="${esc(next.id)}">Pay with Zelle</button>`:'';
+  const pay=!next||visitor()?'':next.url&&!(next.zelle&&/\/store\//.test(next.url))?`<a class="linkbtn" href="${safeUrl(next.url)}" ${ext}>Register</a>`:next.zelle?`<button type="button" class="linkbtn" data-zelle="${esc(next.id)}">Pay with Zelle</button>`:'';
   const cd=d=>`<span class="hmcd">${cdNum(d)}</span>`;
   return `<div class="rise">
    <div class="hero"><div class="bg" style="background-image:url('${UP}2026/06/IMG_5442-hero.webp')"></div><div class="in">
@@ -1660,8 +1697,8 @@ function overviewHTML(){
    <div class="hmtwo hmlead">${S.member?small('calendar-check','See events','data-sub="events|up"')+(canInvite()?small('qr-code','Invite a friend','data-invqr'):small('users','Club leaders','data-sub="home|leaders"'))
      :small('identification-badge','Join the club','data-sub="home|join"')+small('sign-in','Member sign in','data-signin')}</div>
    ${S.member&&window.bucksCard&&bucksCard()?`<div class="ovgrid">${bucksCard()}</div>`:''}
-   ${next||ng?hmHead('Next up')+`<div class="hmlist">${next?`<div class="hmev golf${pay?' card':''}">${hmRow('<i class="ph-fill ph-golf"></i>',esc(next.name),`${f.dow}, ${f.m} ${f.d}, ${esc(next.where)}`,evAt,{r:cd(next.date),c:pay?'flat':''})}${pay}</div>`:''}
-    ${ng?hmRow('<i class="ph-fill ph-football"></i>',esc(gTitle(ng)),`Week ${ng.wk}, ${gWhen(ng)}`,locked('games')?`href="/events/"`:'data-sub="games|sched"',{r:cd(ng.date)}):''}</div>`:''}
+   ${next||ng?hmHead('Next up')+`<div class="hmlist">${next?`<div class="hmev golf${pay?' card':''}">${hmRow('<i class="ph-fill ph-golf"></i>',esc(evSay(next).title||next.name),`${f.dow}, ${f.m} ${f.d}, ${esc(next.where)}`,evAt,{r:cd(next.date),c:pay?'flat':''})}${pay}</div>`:''}
+    ${ng?hmRow('<i class="ph-fill ph-football"></i>',esc(gTitle(ng)),`Week ${ng.wk}, ${gWhen(ng)}`,locked('games')?'data-go="games"':'data-sub="games|sched"',{r:cd(ng.date)}):''}</div>`:''}
    ${S.member?'':guestCard()}
    </div>
    ${window.RNGCCLUBHOUSE?RNGCCLUBHOUSE.peek():''}
@@ -1883,7 +1920,11 @@ const evCash=e=>(String(e.price||'').match(/\$[\d,]+/)||[''])[0];
 const evBtns=(a,c='')=>{a=a.filter(Boolean);const n=a.length;return n?`<div class="evi ${c} ${n===5?'five':''}" style="--n:${n>4?(n>6?4:3):n}">${a.join('')}</div>`:''};
 /* leaders: the guided GPS walk (scorecard/coursetags.js) one tap from the card (David, Dec 25 2026). It opens anywhere; tagging needs them at the course */
 const evGps=e=>{try{const T=window.RNGCTAGS;return T&&T.open&&T.leader()&&T.okId(e.course)?`<button class="btn small ghost" data-tagcourse="${esc(e.course)}"><i class="ph-bold ph-map-pin"></i> Set up GPS</button>`:''}catch(x){return ''}};
+/* a visitor (nobody signed in, no guest pass) sees the event, never the way to pay (the Zelle picture carries a name and phone number),
+   the scoring, the players or the Interested mark */
+const visitor=()=>!authTok()&&!(window.RNGCPASS&&RNGCPASS.active());
 function evCard(e){
+  if(visitor())return evOpen(e);
   const f=fmtDate(e.date),past=isPast(e.date),going=!!S.rsvp[e.id],w=evSay(e),id=esc(e.id),C=window.RNGCCHAPTER&&S.authMe?RNGCCHAPTER:null;
   const live=!past&&window.RNGCLIVE&&RNGCLIVE.isLive(e.id),today=e.date===ptToday(),card=!past&&SCORECARD_EVENTS.includes(e.id);
   const near=live||new Date(e.date)-new Date(ptToday())<=864e5;   /* scoring shows from the day before, not weeks ahead */
@@ -1913,6 +1954,15 @@ function evCard(e){
    ${e.rules&&!past?`<details class="evrules"><summary>Event rules</summary><p class="meta">${esc(e.rules)}</p></details>`:''}
   </article>`;
 }
+function evOpen(e){const f=fmtDate(e.date),past=isPast(e.date),w=evSay(e),live=!past&&window.RNGCLIVE&&RNGCLIVE.isLive(e.id);
+  return `<article class="card ev evc ${past?'past':''}" id="ev-${esc(e.id)}">
+   <div class="evh">${e.flyer&&!past?`<button class="evth" data-zoom="${esc(e.flyer)}" aria-label="Open the flyer for ${esc(w.title)}"><img src="${esc(e.flyer)}" alt="" loading="lazy"></button>`:past?'':`<div class="date" aria-hidden="true"><span>${f.m}</span><b>${f.d}</b></div>`}
+    <div class="evt"><p class="evwhen">${f.dow}, ${f.m} ${f.d}${live?'<br><span class="evlive"><i></i>Live now</span>':w.time&&!past?'<br>'+esc(w.time):''}</p><h3>${esc(w.title)}</h3><p class="where">${esc(calmPlace(e.where))}</p></div></div>
+   ${past?evBtns([window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e)]):`<p class="note">${esc([w.text,e.chapter&&e.chapter!=='National'?e.chapter+' chapter.':'',e.price].filter(Boolean).join(' '))}</p>
+   ${live?'':'<button class="btn evmain" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button>'}`}
+  </article>`}
+/* old flyers with somebody's phone number printed on them stay with members */
+const FLYPHONE=new Set(['arroyo-flyer','b4la2','bulle-rock-2024','chimera-rngc','lark10.19.24','legacy101224','legacy9.17-v2','meadowlark-11.29.25','revere-9.17-v1','rngc-spring-2022-v2','rngc-spring-2023','rngc-spring-2024','rngc-spring-iv','rngc-spring-v','thorncreek']);
 /* Interested reaches the event's leaders (Dec 25 2026): kept on the phone first, sent when it can be. Marks from before this stay on the phone */
 const GOQ='rngc-going-q';
 function goingSend(id,on){let q={};try{q=JSON.parse(localStorage.getItem(GOQ))||{}}catch(e){}if(id)q[id]=on;const put=()=>{try{localStorage.setItem(GOQ,JSON.stringify(q))}catch(e){}};put();
@@ -1929,7 +1979,7 @@ function renderEvents(){
     v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Raider Cup</h2>'+`<div class="cupgrid rise">
      <div><img class="cupflyer" src="${esc(rc.img)}" alt="Raider Cup 2027 flyer: May 28th to 30th, Monterey Bay, captains Mike Haynes and Mervyn Fernandez, $975 per hacker" loading="lazy">${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(rc)?`<button class="btn small ghost sq" data-evpic="rc27" style="margin-top:8px"><i class="ph-bold ph-image"></i> Change picture</button>`:''}</div>
      <div class="hmlist">
-      <button class="card mem hm main" data-rsvp="rc27" aria-pressed="${going}"><span class="av"><i class="ph-bold ph-${going?'check':'star'}"></i></span><span><b>${going?'You are interested':'I\'m interested'}</b><small>${esc(rc.spots)}, ${esc(rc.price)}</small></span></button>
+      ${visitor()?hmRow('identification-badge','Join the club',`${esc(rc.spots)}, ${esc(rc.price)}`,'data-sub="home|join"',{c:'main'}):`<button class="card mem hm main" data-rsvp="rc27" aria-pressed="${going}"><span class="av"><i class="ph-bold ph-${going?'check':'star'}"></i></span><span><b>${going?'You are interested':'I\'m interested'}</b><small>${esc(rc.spots)}, ${esc(rc.price)}</small></span></button>`}
       ${hmRow('calendar-check','May 28 to 30, 2027','Monterey Bay','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')}
       ${hmRow('flag-pennant','Three courses','Carmel Valley Ranch, Poppy Hills and Bayonet Black Horse','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')}
       ${hmRow('package','What you get','4 rounds, 3 polos, hat and prizes','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')}
@@ -1938,7 +1988,7 @@ function renderEvents(){
      </div></div>`;return}
   if(pg==='past'){const live=new Set([...up,...past].map(e=>stemOf(e.img)));
     v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Past events</h2>'+`<div class="evgrid rise">${past.length?past.map(evCard).join(''):'<div class="card empty"><i class="ph-bold ph-calendar-x"></i>No past events for this chapter yet.</div>'}</div>
-     ${hmHead('Past flyers','<small>Back to 2022</small>')}<div class="flyerwall">${FLYERS.filter(f=>!live.has(f)).map(f=>`<button class="zoomtile" data-zoom="assets/old-site/flyers/${f}.webp" aria-label="Open event flyer"><img src="assets/old-site/flyers/${f}-sm.webp" alt="Event flyer" loading="lazy"></button>`).join('')}</div>`;return}
+     ${hmHead('Past flyers','<small>Back to 2022</small>')}<div class="flyerwall">${FLYERS.filter(f=>!live.has(f)&&!(visitor()&&FLYPHONE.has(f))).map(f=>`<button class="zoomtile" data-zoom="assets/old-site/flyers/${f}.webp" aria-label="Open event flyer"><img src="assets/old-site/flyers/${f}-sm.webp" alt="Event flyer" loading="lazy"></button>`).join('')}</div>`;return}
   v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Upcoming events</h2>'+`<div class="evgrid rise">${up.length?up.map(evCard).join(''):'<div class="card empty"><i class="ph-bold ph-calendar-x"></i>No dates for this chapter yet. More get posted here as they are set.</div>'}</div>
    ${up.length&&up.every(e=>e.chapter==='Nevada')&&S.chapter!=='Nevada'?'<p class="sub" style="margin-top:10px">Only Nevada has a date posted right now. SoCal and NorCal chapter events show up here as soon as they are set.</p>':''}`;
 }
@@ -2371,7 +2421,8 @@ document.addEventListener('click',e=>{
 /* ---------- members (member area) ---------- */
 function renderMembers(){
   const v=$('#v-members');
-  if(!['dir','alumni','tix'].includes(S.mview))S.mview='dir';
+  if(!['dir','alumni','tix'].includes(S.mview)&&!(S.mview==='hub'&&innerWidth>=1000))S.mview='dir';
+  if(S.mview==='hub'&&authTok()){v.innerHTML=RNGCTOUR.area();return}   /* the members area, on a computer */
   const seg=`<div class="seg" role="tablist" aria-label="Member area"><button class="chip" data-mv="dir" aria-pressed="${S.mview==='dir'}"><i class="ph-bold ph-users-three"></i> Members</button><button class="chip" data-mv="tix" aria-pressed="${S.mview==='tix'}"><i class="ph-bold ph-ticket"></i> Tickets${tixUnread()?' ('+tixUnread()+')':''}</button><button class="chip" data-mv="alumni" aria-pressed="${S.mview==='alumni'}"><i class="ph-bold ph-trophy"></i> Alumni<span class="pm-long"> &amp; Hall of Fame</span></button></div>`;
   if(!authTok()){
     v.innerHTML=`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Members only</h3><p>The member list, the ticket exchange and the Alumni and Hall of Fame page are for signed-in members. Sign in with the email on your membership.</p><div class="acts"><button class="btn" id="realIn"><i class="ph-bold ph-sign-in"></i> Sign in</button><a class="btn ghost" href="${SITE}/shop/" ${ext}>Become a member</a></div></div>`;
@@ -3053,7 +3104,7 @@ document.addEventListener('click',e=>{
   const sc=e.target.closest('[data-scroll]');if(sc){e.preventDefault();const t=document.getElementById(sc.dataset.scroll);t&&t.scrollIntoView({behavior:'smooth'})}
 });
 /* the club website is Home only; every other page is for signed-in members */
-const PUBLIC_TABS=['home'];   /* golf and courses are members only (David, Dec 3 2026; was open, name only, from Nov 14) */
+const PUBLIC_TABS=['home','events'];   /* events opened to everyone (David, Dec 26 2026: "anybody that goes to the site should see that"); a visitor's card is evOpen */   /* golf and courses are members only (David, Dec 3 2026; was open, name only, from Nov 14) */
 /* a guest who scanned a club QR code (event pass or a member's guest link) gets golf, the events and the Raiders games while the
    pass is open (David, Nov 26 2026: "any qr code that is scanned tomorrow need to have full access"). The forum, members and
    settings stay members only: they hold members' names, messages and accounts. */
@@ -3069,7 +3120,8 @@ function showGate(t){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-gate'));
   $('#fab').classList.remove('on');
   if(golfLapsed(t)){$('#v-gate').innerHTML=`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Renew to keep golfing</h3><p>Your club dues ran out on ${esc(pfD(S.authMe.dues_to))}. Golf and courses come back as soon as you renew. Everything else in the club app still works.</p><div class="acts"><button class="btn" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Renew membership</button></div></div>`;$('#v-gate').scrollTop=0;renderSubnav();return}
-  $('#v-gate').innerHTML=`<div class="card gate rise"><i class="ph-fill ph-lock-key"></i><h3>Members only</h3><p>Sign in with the email on your membership, or join the club, to see events, golf, games, courses and the member area.</p><div class="acts"><button class="btn" data-signin><i class="ph-bold ph-sign-in"></i> Sign in</button><button class="btn ghost" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Become a member</button>${t==='events'?'<a class="btn ghost" href="/events/"><i class="ph-bold ph-calendar-dots"></i> See club events</a>':''}</div></div>`;
+  if(!window.RNGCTOUR){addEventListener('load',()=>{if(gateOn&&S.tab===t)showGate(t)},{once:true});return}
+  const gf=t==='golf'||t==='courses';$('#v-gate').innerHTML=gf?RNGCTOUR.page():RNGCTOUR.area();if(gf)RNGCTOUR.start($('#v-gate'));
   $('#v-gate').scrollTop=0;renderSubnav();
 }
 /* which button is lit: Courses lives under Golf (Nov 12), Raiders games under Events and My profile under Members (Dec 25) */
@@ -3134,8 +3186,17 @@ const SUBNAV={
  members:[['Members','dir'],['Tickets','tix'],['Alumni & Hall of Fame','alumni']]
 };
 /* the side menu on a computer lists what sits inside each page too: Games inside Events, my profile and settings inside Members */
-const sideOf=t=>t==='events'?[...SUBNAV.events,...(noGames()?[]:[['Raiders games','in:games:sched'],['Tailgate','in:games:tail'],...(STOREAPP?[]:[['Player news','in:games:news']])])]
-  :t==='members'?[...SUBNAV.members,...SUBNAV.settings.map(([l,k])=>[l,'in:settings:'+k])]:SUBNAV[t]||[];
+/* Dec 26 2026: fewer, merged. Feed holds the news, About holds leaders and sponsors, Games holds Tailgate and player news (tabs on the
+   page itself); Join and Invite are the button at the bottom of the menu; the members area lists the rest */
+const sideOf=t=>{const m=!!authTok();
+  if(t==='home')return [m?['Feed and news','feed']:['Club news','news'],['Photos','photos'],['About the club','about'],['Shop','shop']];
+  if(t==='events')return [...SUBNAV.events,...(noGames()?[]:[['Raiders games','in:games:sched']])];
+  if(t==='golf')return m?[['My golf','me'],['Play log','log'],['Groups','groups'],['Courses','c-list']]:[];
+  if(t==='members'){if(!m)return [];const tools=SUBNAV.settings.find(x=>x[1]!=='account');return [['Member list','dir'],['Tickets','tix'],['Alumni & Hall of Fame','alumni'],['My profile','in:settings:account'],...(tools?[['Club tools','in:settings:'+tools[1]]]:[])]}
+  return SUBNAV[t]||[]};
+const HOMEGRP={leaders:'about',sponsors:'about'};
+let navOpen='';try{navOpen=localStorage.getItem('rngc-nav')||''}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-navtog]');if(!b)return;navOpen=navOpen===b.dataset.navtog?'':b.dataset.navtog;try{localStorage.setItem('rngc-nav',navOpen)}catch(x){}renderSubnav()});
 const SUB={};
 function subNow(t){
   if(t==='home')return S.hpage||'overview';
@@ -3151,9 +3212,11 @@ function renderSubnav(){
   document.body.classList.toggle('is-mem',!!authTok());
   const mn=$('#msgN');if(mn){mn.hidden=!MSG.unread;mn.textContent=MSG.unread>99?'99+':MSG.unread;mn.parentNode.setAttribute('aria-label','Messages'+(MSG.unread?', '+MSG.unread+' new':''))}
   document.querySelectorAll('.subnav').forEach(n=>{
-    const t=n.dataset.for,open=t===navOf(S.tab)&&!locked(S.tab),cur=S.tab==='games'?'in:games:'+S.gview:S.tab==='settings'?'in:settings:'+(S.spage||'account'):subNow(t);
+    const t=n.dataset.for,side=sideOf(t),open=t===navOpen&&side.length>0,here=t===navOf(S.tab)&&!locked(S.tab),sn=subNow(t);
+    const cur=!here?'':S.tab==='games'?'in:games:sched':S.tab==='settings'?'in:settings:'+((S.spage||'account')==='account'?'account':(SUBNAV.settings.find(x=>x[1]!=='account')||[])[1]):t==='home'?(HOMEGRP[sn]||(sn==='news'&&authTok()?'feed':sn)):sn;
     n.classList.toggle('open',open);
-    n.firstElementChild.innerHTML=sideOf(t).map(([l,k])=>`<button type="button" data-sub="${t}|${esc(k)}" aria-current="${open&&k===cur}" ${open?'':'tabindex="-1"'}>${l}</button>`).join('');
+    const tg=n.previousElementSibling;tg.style.display=side.length?'':'none';tg.setAttribute('aria-expanded',open);
+    n.firstElementChild.innerHTML=side.map(([l,k])=>`<button type="button" data-sub="${t}|${esc(k)}" aria-current="${k===cur}" ${open?'':'tabindex="-1"'}>${l}</button>`).join('');
   });
 }
 function goSub(t,k){
@@ -3178,7 +3241,7 @@ function hashGo(){if(location.hash==='#/tailgate'&&!noGames()){try{history.repla
   if(!/^#\/(messages|members\/inbox)$/.test(location.hash))return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}closeSheet();setTab('messages')}
 addEventListener('hashchange',hashGo);
 $('#tabProfile').addEventListener('click',()=>$('#btnProfile').click());
-document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='home')S.hpage='overview';if(b.dataset.tab==='golf'&&(S.tab==='golf'||S.tab==='courses'))S.golfv='me';if(b.dataset.tab==='members'){S.mview='dir';save()}setTab(b.dataset.tab)}));
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='home')S.hpage='overview';if(b.dataset.tab==='golf'&&(S.tab==='golf'||S.tab==='courses'))S.golfv='me';if(b.dataset.tab==='members'){S.mview=innerWidth>=1000?'hub':'dir';save()}setTab(b.dataset.tab)}));
 /* ---------- settings (preview: saved on this device; the live app saves for everyone) ---------- */
 /* user types: Member, Sub admin, Chapter admin, Admin. Sub admins get only the areas a leader hands them. */
 const ROLES=[['member','Member','Plays, posts, buys and sells tickets'],['sub','Sub admin','Helps run the areas a leader gives them'],['chapter','Chapter admin','Runs one chapter: members, events, scores'],['admin','Admin','Runs the whole club, every setting']];
@@ -3405,12 +3468,13 @@ const invCode=()=>{const b=(S.name||'member').replace(/[^a-z]/gi,'').slice(0,6).
 const invLink=()=>location.origin+location.pathname+'?invite='+invCode()+'&by='+encodeURIComponent(S.name||'A member')+'&ch='+encodeURIComponent(invChapter());
 const invMsg=()=>'Hey, come golf with us. Raider Nation Golf Club: golf, travel and Raiders football. Here is my invite: '+invLink();
 const canInvite=()=>S.member&&S.cfg.club.invites&&(S.cfg.club.invWho==='all'||S.role!=='member');
-function syncTop(){const b=document.querySelector('.topjoin');if(!b)return;
+$('#topIn').addEventListener('click',()=>{if(authTok())goSub('settings','account');else openSignIn()});
+function syncTop(){const b=document.querySelector('.topjoin');if(!b)return;$('#topIn').textContent=authTok()?'My profile':'Member sign in';
   delete b.dataset.invqr;if(S.member&&canInvite()){delete b.dataset.sub;b.dataset.invqr='';b.innerHTML='<i class="ph-bold ph-paper-plane-tilt"></i> Invite a friend'}
   else{b.dataset.sub='home|join';b.innerHTML='<i class="ph-bold ph-identification-badge"></i> Join the club'}}
-const PERKS=[['map-trifold','Member map','See members near you and who is going to each game'],['ticket','Ticket exchange','Buy, sell and trade seats for every Raiders game'],['chats-circle','Chat with members','Start a talk or reply. Guests can read only'],['golf','Scorecards and handicap','Club leaderboard, chapter cup, official handicap'],['paper-plane-tilt','Your own invite link','Bring friends into your chapter']];
+const PERKS=[['map-trifold','Member map','See members near you and who is going to each game'],['ticket','Ticket exchange','Buy, sell and trade seats for every Raiders game'],['chats-circle','Club feed and messages','Photos, news and talk with members'],['golf','Scorecards and handicap','Club leaderboard, chapter cup, official handicap'],['paper-plane-tilt','Your own invite link','Bring friends into your chapter'],['map-pin','Tailgate','See which members are at the game']];
 const perksHTML=()=>`<ul class="perks">${PERKS.map(([i,t,d])=>`<li><i class="ph-bold ph-${i}"></i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>`;
-function guestCard(){return hmHead('What members get')+`<div class="card hmperks">${perksHTML()}</div>${hmRow('identification-badge','Join from $75 a year','Pick your chapter and pay online','data-sub="home|join"',{c:'main'})}`}
+function guestCard(){return hmHead('What members get')+`<div class="card hmperks">${perksHTML()}</div><div class="hmlist hmgap">${hmRow('golf','See the golf app','Watch it play a round','data-go="golf"')}${hmRow('identification-badge','Join from $75 a year','Pick your chapter and pay online','data-sub="home|join"',{c:'main'})}</div>`}
 /* Invite a friend: one tap, the QR code (David, Dec 25 2026). The page with every way to share is still in the menu. */
 async function openInvQR(){try{const qr=await loadQR(),q=qr(0,'M');q.addData(invLink());q.make();
   openSheet(`<h3 style="margin:0;text-align:center">Scan to join the club</h3>
@@ -3559,8 +3623,8 @@ async function openCompose(o){
 
 /* ---------- sign-in screen (preview: real sign-in connects to club accounts later) ---------- */
 const SI=$('#signin');
-function openSignIn(){SI.hidden=false;$('#siMsg').textContent='';requestAnimationFrame(()=>SI.classList.add('on'));popOn(SI,closeSignIn)}
-function closeSignIn(){SI.classList.remove('on');popOff(SI);setTimeout(()=>{if(!SI.classList.contains('on'))SI.hidden=true},360)}
+function openSignIn(){const tr=$('#siTour'),on=innerWidth>=1000&&!!window.RNGCTOUR;SI.classList.toggle('tour',on);SI.hidden=false;tr.innerHTML=on?RNGCTOUR.side():'';if(on)RNGCTOUR.start(tr);$('#siMsg').textContent='';requestAnimationFrame(()=>SI.classList.add('on'));popOn(SI,closeSignIn)}
+function closeSignIn(){SI.classList.remove('on');popOff(SI);setTimeout(()=>{if(!SI.classList.contains('on')){SI.hidden=true;$('#siTour').innerHTML=''}},360)}
 /* real sign-in: our own sign-in service on the cloud server holds the member list; the site only holds a sign-in token */
 var AUTH='https://raidernationgolfclub.com/api/auth',TOKK='rngc-auth-token';
 function authTok(){try{return localStorage.getItem(TOKK)||''}catch(e){return ''}}
@@ -3640,7 +3704,8 @@ syncTop();
 <script src="menus.js?v=9"></script>
 <script src="chat.js?v=2"></script>
 <script src="tailgate.js?v=2"></script>
-<script src="live.js?v=14"></script>
+<script src="golftour.js?v=1"></script>
+<script src="live.js?v=16"></script>
 <script src="scorecard/upload.js?v=3"></script>
 <script src="evsetup.js?v=12"></script>
 <script src="pay.js?v=10"></script>
