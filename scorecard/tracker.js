@@ -700,7 +700,7 @@ function trCoChips(){const rec=(G.recent||[]).filter(k=>COURSES[k]).slice(0,5),o
   const i=out.findIndex(([k])=>k===NR.course);if(i>0)out.unshift(out.splice(i,1)[0]);else if(i<0&&COURSES[NR.course])out.unshift([NR.course,COURSES[NR.course]]);return out}
 const trMi=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 7918*Math.asin(Math.sqrt(x))};
 const trFold=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function greenSvg(n){const m=CO().maps&&CO().maps[n];if(!m)return'';const[gx,gy]=m.greenAt,R=Math.max(38,m.depth/YD*1.6);
+function greenSvg(n){const m=HM(n);if(!m)return'';const[gx,gy]=m.greenAt,R=Math.max(38,m.depth/YD*1.6);
   const fill={fairway:'#3f7a4c',green:'#6fbf7a',tee:'#57935f',bunker:'#e4d6ac',water:'#3f78b5'};
   const sh=m.shapes.filter(([k])=>k!=='tee').map(([k,d])=>`<path d="${d}" fill="${fill[k]}" fill-rule="evenodd"${k==='bunker'?' stroke="#c9b98c" stroke-width=".4"':''}/>`).join('');
   return `<svg viewBox="${gx-R} ${gy-R} ${2*R} ${2*R}" role="img" aria-label="Close-up of the green on hole ${n}">${sh}<circle cx="${gx}" cy="${gy}" r="${R/40}" fill="#0a0b0d"/><line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy-R/4}" stroke="#0a0b0d" stroke-width="${R/70}"/><path d="M${gx} ${gy-R/4}l${R/8} ${R/22}-${R/8} ${R/22}z" fill="#e25c5c"/></svg><small>Green, ${m.depth} yds deep</small>`}
@@ -925,16 +925,17 @@ function trRound(id){const r=G.rounds.find(x=>x.id===id);if(!r){location.hash='#
 let trGpsId=null;
 function trGpsStop(){if(trGpsId!=null){try{navigator.geolocation.clearWatch(trGpsId)}catch(e){}trGpsId=null}}
 window.addEventListener('hashchange',()=>{if(!/^#\/hole\//.test(location.hash))trGpsStop()});
-function holeTop(n){const m=CO().maps&&CO().maps[n];if(!m)return `<p class="muted nogps">No map or GPS yards for this ${CO().maps?'hole':'course'} yet.</p>`;const c=TEE().y[n-1]||m.yd,h=Math.round(m.depth/2),nt=holeNotes(n);
+const tagLink=n=>{try{const T=window.parent!==window&&window.parent.RNGCTAGS;return T&&T.open&&T.leader()&&T.okId(EV().course)?`<button class="linkbtn" id="tagHole" style="display:block;margin:4px auto 0;min-height:44px"><i class="ph-bold ph-map-pin"></i> Tag this hole's tees and flag</button>`:''}catch(e){return''}};   /* club leaders only (coursetags.js) */
+function holeTop(n){const m=HM(n);if(!m)return `<p class="muted nogps">No map or GPS yards for this ${CO().maps?'hole':'course'} yet.</p>${tagLink(n)}`;const c=TEE().y[n-1]||m.yd,h=Math.round(m.depth/2),nt=holeNotes(n);
   return `<section class="card htop" aria-live="polite"><button class="hmapb" id="hinfo" aria-label="Hole ${n} map and details"><span class="mini">${holeSvg(n,false)}</span><span>${nt?esc(nt.sum):'Hole map'}<em>Map <i class="ph-bold ph-caret-right"></i></em></span></button><div class="yn"><div><b id="yF">${c-h}</b><span>Front</span></div><div><b id="yC">${c}</b><span>Center</span></div><div><b id="yB">${c+h}</b><span>Back</span></div></div>
-   ${window.RNGCBAG&&RNGCBAG.ready()?`<div class="ytip" id="yTip">${RNGCBAG.tipHTML(c)}</div>`:''}<div class="ysub"><span id="ySrc">${G.gps!==false?'Finding you...':'Yards to the green, from the tee'}</span>${G.gps!==false?'':'<button class="linkbtn" id="yGo" style="margin:0;min-height:36px"><i class="ph-bold ph-crosshair"></i> Live yards</button>'}</div></section>`}
-function holeYardsWire(n){trGpsStop();const m=CO().maps&&CO().maps[n];if(!m)return;
+   ${window.RNGCBAG&&RNGCBAG.ready()?`<div class="ytip" id="yTip">${RNGCBAG.tipHTML(c)}</div>`:''}<div class="ysub"><span id="ySrc">${G.gps!==false?'Finding you...':'Yards to the green, from the tee'}</span>${G.gps!==false?'':'<button class="linkbtn" id="yGo" style="margin:0;min-height:36px"><i class="ph-bold ph-crosshair"></i> Live yards</button>'}</div></section>${tagLink(n)}`}
+function holeYardsWire(n){trGpsStop();{const tl=$('#tagHole');if(tl)tl.onclick=()=>{try{window.parent.RNGCTAGS.open(EV().course,n)}catch(e){}}}const m=HM(n);if(!m)return;
   const go=$('#yGo');if(go)go.onclick=()=>{G.gps=true;gsave();hole(n)};
   if(G.gps===false||!('geolocation'in navigator))return;
   trGpsId=navigator.geolocation.watchPosition(p=>{window.RNGC_FIX={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};const g=greenYards(n,p.coords.latitude,p.coords.longitude),src=$('#ySrc');if(!src)return;
     if(g.far){src.textContent=`Yards from the tee · you're ${g.mi} mi from the course`;return}
     if(g.center>(TEE().y[n-1]||m.yd)+20){src.textContent=`Yards from the tee · GPS shows you're not on this hole yet`;return}
-    $('#yF').textContent=g.front;$('#yC').textContent=g.center;$('#yB').textContent=g.back;{const tp=$('#yTip');if(tp&&window.RNGCBAG)tp.innerHTML=RNGCBAG.tipHTML(g.center)}{const ty=TEE().y[n-1]||m.yd,dn=ty-g.center;if(dn>25)src.innerHTML=`<b class="ylive"><i class="ph-fill ph-map-pin"></i> From where you stand</b> · the hole is ${ty} from the tee`;else src.textContent=`Yards from the tee box · ${ty} tee to green`}},
+    $('#yF').textContent=g.front;$('#yC').textContent=g.center;{const l=$('#yC').nextElementSibling;if(l)l.textContent=m.tagHole?'Flag, '+RNGCTAGS.day(m.tagHole):'Center'}$('#yB').textContent=g.back;{const tp=$('#yTip');if(tp&&window.RNGCBAG)tp.innerHTML=RNGCBAG.tipHTML(g.center)}{const ty=TEE().y[n-1]||m.yd,dn=ty-g.center;if(dn>25)src.innerHTML=`<b class="ylive"><i class="ph-fill ph-map-pin"></i> From where you stand</b> · the hole is ${ty} from the tee`;else src.textContent=`Yards from the tee box · ${ty} tee to green`}},
    e=>{const src=$('#ySrc');if(src)src.textContent=e.code===1?'Location is off for this page, showing yards from the tee':'No GPS yet, showing yards from the tee';if(e.code===1){G.gps=false;gsave()}},{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
 function betLine(){if(!CASUAL)return'';const bs=myBets();if(!bs.length)return'';const list=field(),led={};
   for(const b of bs){const r=settleBet(b,list);for(const[k,v]of Object.entries(r.led))led[k]=(led[k]||0)+v}

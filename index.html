@@ -1954,7 +1954,7 @@ function coursePage(){const i=cInfo();
      <a class="btn small ghost" href="${dir}" ${ext}><i class="ph-bold ph-navigation-arrow"></i> Directions</a>
      ${tel?`<a class="btn small ghost" href="tel:${tel}"><i class="ph-bold ph-phone"></i> Call</a>`:''}
      ${i.web?`<a class="btn small ghost" href="${esc(i.web)}" ${ext}><i class="ph-bold ph-globe"></i> Website</a>`:''}
-     ${window.RGCE?RGCE.btn(S.selLib||i.lib):''}</div>`+
+     ${window.RGCE?RGCE.btn(S.selLib||i.lib):''}${window.RNGCTAGS&&RNGCTAGS.btn&&c?RNGCTAGS.btn(S.selLib||i.lib):''}</div>`+
    (i.addr||i.phone?`<p class="sub" style="margin-top:8px">${esc([i.addr,i.phone].filter(Boolean).join(' · '))}</p>`:'')+
    (i.found?'':cEvHtml(cEvs(i.trip?i.trip.id:i.id),i.note,i.trip?null:i.id))+
    (window.RNGCHOLES&&c&&c.maps?RNGCHOLES.grid(S.selLib||i.lib):'')+   /* every hole's map, no round needed (holeview.js) */
@@ -3564,6 +3564,7 @@ syncTop();
 <script src="chapter.js?v=18-api"></script>
 <script src="courseedit.js?v=2-api"></script>
 <script src="holeview.js?v=1"></script>
+<script src="scorecard/coursetags.js?v=1"></script>
 <script src="fun.js?v=1"></script>
 <script src="feed.js?v=6-api"></script>
 <script src="clubhouse.js?v=3-ev"></script>
@@ -3575,7 +3576,7 @@ syncTop();
 <script>
 /* quiet updates (autoupdate.js): never while a sheet, the sign-in or the golf screen is busy; after the reload the person
    lands back on the same page, golf hole included, at the same spot */
-window.rngcSafe=function(){if(document.querySelector('#sheet.on,#hvBox:not([hidden]),#rlSheet:not([hidden]),.signin:not([hidden]),#chat.on'))return false;
+window.rngcSafe=function(){if(document.querySelector('#sheet.on,#hvBox:not([hidden]),#rgTag:not([hidden]),#rlSheet:not([hidden]),.signin:not([hidden]),#chat.on'))return false;
   try{const w=document.getElementById('golfFrame').contentWindow;if(S.tab==='golf'&&w&&w.rngcSafe&&!w.rngcSafe())return false}catch(e){}return true};
 window.rngcBeforeReload=function(){let fh='';try{fh=S.tab==='golf'?document.getElementById('golfFrame').contentWindow.location.hash:''}catch(e){}
   const v=document.getElementById('v-'+S.tab);

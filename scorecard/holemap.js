@@ -43,7 +43,7 @@ function traps(m){return m.shapes.filter(s=>s[0]==='bunker'||s[0]==='water').map
   for(let i=0;i+1<a.length;i+=2)p.push([a[i],a[i+1]]);return{k,p,d}}).filter(z=>z.p.length>2)}
 function driver(){try{const b=G.bag;if(b){const y=Math.max(...b.clubs.filter(c=>!c.putt).flatMap(c=>c.shots.map(s=>+s.yd||0)));if(y>120)return y}}catch(e){}return 230}
 
-function open(n){const m=CO().maps&&CO().maps[n];if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1],ty=tee.y[n-1]||m.yd,GP=m.greenAt,pts=linePts(m);
+function open(n){const m=HM(n);if(!m)return;const c=CO(),tee=TEE(),par=c.par[n-1],ty=tee.y[n-1]||m.yd,GP=m.greenAt,pts=linePts(m);
   const poly=(m.g||[]).map(p=>holeLocal(m,p[0],p[1])).filter(Boolean),tr=traps(m);
   let el=Q('#bigh');if(!el){el=document.createElement('div');el.id='bigh';document.body.appendChild(el)}
   const keep=cur||{};shut(true);
@@ -91,7 +91,7 @@ function open(n){const m=CO().maps&&CO().maps[n];if(!m)return;const c=CO(),tee=T
     for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const W=(lng(x)-t.tn)*t.kx,E=(lng(x+1)-t.tn)*t.kx,T=(lat(y)-t.ta)*t.ky,B=(lat(y+1)-t.ta)*t.ky;
       const i=pic(g,{href:TILE+y+'/'+x,x:W,y:-T,width:E-W+.6,height:T-B+.6,preserveAspectRatio:'none'});i.addEventListener('load',seen);i.addEventListener('error',()=>i.remove())}}
   if(m.tc){const ph=photo(m,grow(whole(null),.04),.3,1800);tiles(ph);sharp(ph,'hxPh');
-    const nm=next&&CO().maps[next];if(nm&&nm.tc)setTimeout(()=>{if(cur===st)fetchPhoto(photo(nm,grow(view([[0,0],nm.greenAt,...linePts(nm)]),.04),.3,1800).url).catch(()=>{})},1500)}
+    const nm=next&&HM(next);if(nm&&nm.tc)setTimeout(()=>{if(cur===st)fetchPhoto(photo(nm,grow(view([[0,0],nm.greenAt,...linePts(nm)]),.04),.3,1800).url).catch(()=>{})},1500)}
   /* the drawing under the photo shows only while the photo is missing */
   Q('#hxShape').innerHTML=holeSvg(n,false).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 
@@ -173,7 +173,7 @@ function shut(quiet){const el=Q('#bigh');if(cur){clearInterval(cur.timer);cur.ur
   document.body.classList.remove('bh-open');if(el){el.className='';el.innerHTML=''}}
 /* the hole changed underneath: follow it; any other screen closes the map */
 addEventListener('hashchange',()=>{if(!cur)return;const h=/^#\/hole\/(\d+)/.exec(location.hash);if(!h)return shut();
-  setTimeout(()=>{if(!cur)return;CO().maps&&CO().maps[+h[1]]?open(+h[1]):shut()},0)});
+  setTimeout(()=>{if(!cur)return;HM(+h[1])?open(+h[1]):shut()},0)});
 addEventListener('resize',()=>{if(cur&&cur.draw)cur.draw()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)shut()});
 const H=s=>esc(String(s==null?'':s));
