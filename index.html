@@ -1127,6 +1127,8 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 /* Home: two even buttons, and the invite code (Dec 25 2026) */
 .hero .acts.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.6em,1fr));max-width:420px}.hero .acts.two .btn{width:100%;padding:0 6px}
 .invqr{background:#fff;padding:16px;border-radius:10px;max-width:300px;margin:14px auto 16px}.invqr svg{display:block;width:100%;height:auto}
+/* tab icons sit level with their words on every page, and a button inside an empty box keeps its own icon size (Dec 26 2026) */
+.chips .chip.chip,.seg .chip.chip{align-items:center}.chips .chip.chip i,.seg .chip.chip i{line-height:1;transform:none}.empty .btn i{display:inline-block;margin:0;font-size:18px;color:inherit}
 @media (max-width:350px){.brandtxt b{font-size:15px}.chsel{max-width:112px;padding:0 20px 0 8px;font-size:15px}}   /* smallest phones: the club name and the chapter picker no longer overlap */
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
@@ -2108,7 +2110,7 @@ function lineHTML(g){
 }
 function heroHTML(g){
   if(!g)return '';const [a,h]=sides(g),p=g.eid?LIVE.pred[g.eid]:null;
-  return `<div class="card hero2"><div class="mxtop"><span>Next game - Week ${g.wk}</span><span>${g.tbd?'Date TBD':daysTo(g.date)+' days - '+esc(g.tv||'')}</span></div>
+  return `<div class="card hero2"><div class="mxtop"><span>Next game - Week ${g.wk}</span><span>${g.tbd?'Date TBD':(n=>n<=0?'Today':n===1?'Tomorrow':'In '+n+' days')(daysTo(g.date))+(g.tv?', '+esc(g.tv):'')}</span></div>
    <div class="mxrow big">${tside(a)}${midHTML(g,1)}${tside(h,1)}</div>
    ${p!=null?winBar(p):''}${lineHTML(g)}
    <div class="hero2c"></div>
@@ -2206,7 +2208,7 @@ function fillGames(){
   const played=GAMES.filter(g=>g.res),up=GAMES.filter(toCome),lost=GAMES.length-played.length-up.length;
   const w=played.filter(g=>g.res[0]==='W').length,l=played.filter(g=>g.res[0]==='L').length;
   const bye=`<div class="card" style="padding:12px 14px;color:var(--muted);font-size:14px"><i class="ph-bold ph-pause-circle"></i> Week ${BYE_WEEK} bye</div>`;
-  top.innerHTML=`<div class="recbar">${tlogo('LV')}${LIVE.record||!lost?`<span class="rec">${esc(LIVE.record||w+'-'+l)}</span><span class="pill">2026 record</span>`:''}<span class="pill">Bye week ${BYE_WEEK}</span></div>${heroHTML(up[0])}`;
+  top.innerHTML=`<div class="recbar">${tlogo('LV')}${LIVE.record||!lost?`<span class="rec">${esc(LIVE.record||w+'-'+l)}</span><span class="pill">2026 record</span>`:''}${up[0]&&up[0].wk<=BYE_WEEK+1?`<span class="pill">Bye week ${BYE_WEEK}</span>`:''}</div>${heroHTML(up[0])}`;
   list.innerHTML=`<h2 class="sec">Up next</h2><p class="sub">Pacific time. Win chance from ESPN.</p>
    <div class="gstack">${up.map(g=>(g.wk===BYE_WEEK+1?bye:'')+matchup(g)).join('')}</div>
    <h2 class="sec">Results</h2>${lost?`<p class="meta">The latest scores didn't load.</p>${retryBtn}`:''}<div class="gstack">${played.slice().reverse().map(matchup).join('')}</div>`;
