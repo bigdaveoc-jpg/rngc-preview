@@ -82,7 +82,7 @@ document.addEventListener('click',e=>{
   if(!lsel)return;
   const c=e.target.closest('[data-rlc]');if(c){lsel.c=c.dataset.rlc;const sz=uniq(LIVE.find(x=>x.id===lsel.id).variants.filter(x=>(x.color||'')===lsel.c).map(x=>x.size));if(!sz.includes(lsel.z))lsel.z=sz.length<=1?(sz[0]||''):'';lsheet();return}
   const z=e.target.closest('[data-rlz]');if(z){lsel.z=z.dataset.rlz;lsheet();return}
-  if(e.target.closest('[data-rlbuy]')){const {p,v}=lv();if(!v){toast('Pick a size');return}if(p.buy)window.open(p.buy,'_blank','noopener');else toast('Checkout opens soon.');return}
+  if(e.target.closest('[data-rlbuy]')){const {p,v}=lv();if(!v){toast('Pick a size');return}if(p.buy)window.open(p.buy,'_blank','noopener');else toast('Not on sale yet.');return}
   if(e.target.closest('[data-rltrade]')){const {v}=lv();if(!v){toast('Pick a size');return}shipSheet();return}
 });
 document.addEventListener('submit',e=>{

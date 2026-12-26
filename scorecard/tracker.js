@@ -235,7 +235,7 @@ const EMBED=(()=>{try{return window.top!==window}catch(e){return true}})();
 function trBar(title,sub,right=''){return `<div class="bar">${EMBED?'':`<a href="../" aria-label="Back to the club app"><img class="logo" src="${LOGO}" alt=""></a>`}<div class="t"><b>${esc(title)}</b><span>${esc(sub)}</span></div>${typeof sizeBtn==='function'?sizeBtn():''}${typeof sunAny==='function'?sunAny():''}${right}</div>`}
 const trBack=h=>`<a class="ib" href="${h}" aria-label="Back"><i class="ph-bold ph-arrow-left"></i></a>`;
 function trTabs(cur){return `<div class="seg" role="group" aria-label="Golf sections">${[['me','My golf'],['log','Play log'],['groups','Groups'],['events','Events'],...(EMBED?[['courses','Courses']]:[])].filter(([k])=>k!=='groups'||G.groups.length||cur==='groups').map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`}
-function trWire(){document.querySelectorAll('.joinlive').forEach(b=>b.onclick=()=>{const c=prompt('Live round code from your scorekeeper (5 letters and numbers)');if(c)trJoin(c)});document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='courses'){try{parent.postMessage({golfCourses:1},location.origin)}catch(e){}return}location.hash='#/'+b.dataset.tab});
+function trWire(){document.querySelectorAll('.joinlive').forEach(b=>b.onclick=()=>{trJoinAsk()});document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='courses'){try{parent.postMessage({golfCourses:1},location.origin)}catch(e){}return}location.hash='#/'+b.dataset.tab});
   document.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>location.hash='#/round/'+b.dataset.round)}
 
 function hub(h){$('#app').className='wrap gmpg';
@@ -1137,8 +1137,14 @@ function trFollowTick(){fetch(TR_RELAY+'/live/'+LIVE.follow,{cache:'no-store'}).
   if(h.startsWith('#/hole')&&j.at&&Date.now()-trTouch>15000&&+h.split('/')[2]!==j.at){location.hash='#/hole/'+j.at;return}
   route()}).catch(()=>{})}
 if(CASUAL&&LIVE.follow){trFollowTick();setInterval(trFollowTick,3000);document.addEventListener('pointerdown',()=>trTouch=Date.now(),true)}
-function trJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){alert('Live round codes are 5 letters and numbers.');return}
-  fetch(TR_RELAY+'/live/'+code,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{j=trClean(j);if(!j||!j.live){alert('No live round with code '+code+'. Check the code with your scorekeeper.');return}
+/* the code goes in the app's own sheet, with what went wrong right under it */
+function trJoinAsk(){$('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">Join live</h2>
+   <form id="jlF"><label class="lbl" for="jlC" style="display:block">Code from your scorekeeper</label><input class="field" id="jlC" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 letters and numbers" style="text-transform:uppercase;letter-spacing:.12em">
+   <p class="muted" id="jlM" role="alert" style="margin:8px 0 0;min-height:20px;font-size:15px"></p><button class="btn block" id="jlGo" style="margin-top:8px">Join</button></form><button class="btn ghost block" type="button" style="margin-top:8px" id="closeSheet">Cancel</button>`;
+  trOpen();$('#jlC').focus();$('#jlF').onsubmit=e=>{e.preventDefault();$('#jlM').textContent='';trJoin($('#jlC').value)}}
+const trJoinSay=m=>{const x=$('#sheet.on #jlM');if(x)x.textContent=m;else note(m)};
+function trJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){trJoinSay('Live round codes are 5 letters and numbers.');return}
+  fetch(TR_RELAY+'/live/'+code,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{j=trClean(j);if(!j||!j.live){trJoinSay('No live round with code '+code+'. Check the code with your scorekeeper.');return}
    const ps=j.live.players;
    $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">Join ${esc(first(j.host||'your buddy'))}'s round</h2>
     <p class="muted" style="font-size:15px;margin-top:4px">${esc(j.course?j.course.name:'')} · ${ps.length} players · ${esc(first(j.host||''))} keeps score. Who are you?</p>
@@ -1150,7 +1156,7 @@ function trJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'
      const d=trSwap({players:ps,s:j.s},pid);
      G.live[rid]={...j.live,id:rid,kind:'group',group:null,players:d.players,bench:[],follow:code,followMe:pid||null,host:j.host||''};gsave();
      try{localStorage.setItem('rngc-scorecard-v2:'+rid,JSON.stringify({...d.s,me:pid?'me':'__watch',team:'g'}))}catch(e){}
-     location.href='./?r='+rid+'#/hole/'+(j.at||1)})}).catch(()=>alert('Could not reach the live service. Check your signal and try again.'))}
+     location.href='./?r='+rid+'#/hole/'+(j.at||1)})}).catch(()=>trJoinSay('Could not reach the live service. Check your signal and try again.'))}
 {const jq=new URLSearchParams(location.search).get('join');if(jq&&!CASUAL)setTimeout(()=>trJoin(jq),400)}
 
 /* history rows and round pages show each round in its own currency (dollars or Raider Bucks) */

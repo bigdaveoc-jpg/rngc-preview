@@ -2904,6 +2904,10 @@ function popOff(el){
 addEventListener('popstate',()=>{const was=bkAt,own=bkOwn;bkOwn=false;bkAt=bkNow();if(bkAt>=was)return;
   const p=POPS[POPS.length-1];if(p){p.close();if(POPS.length)bkPush()}
   else if(was&&!own&&location.href===bkUrl)history.back()});
+/* Android app only: leaving Home adds one step, so the phone's Back goes to Home first and then out, instead of straight out of the app */
+function tabStep(from,t){if(window.RNGCSTORE!=='android')return;const st=history.state||{};
+  try{if(t!=='home'){if(!st.tab)history.pushState({tab:1,pop:bkNow()},'')}else if(st.tab&&from!=='golf'&&from!=='home')history.back()}catch(e){}}
+addEventListener('popstate',()=>{if(window.RNGCSTORE==='android'&&!POPS.length&&!(history.state||{}).tab&&S.tab!=='home')setTab('home')});
 document.addEventListener('keydown',e=>{const p=POPS[POPS.length-1];if(!p||document.querySelector('#rgTerms:not([hidden]),#rlSheet:not([hidden])'))return;
   if(e.key==='Escape'){p.close();return}
   if(e.key!=='Tab')return;
@@ -3077,7 +3081,7 @@ const navOf=t=>({courses:'golf',games:'events',settings:'members'})[t]||t;
 function setTab(t){
   if(t==='forum'){goSub('home','feed');return}   /* the old demo forum only saved on that phone; the Club feed took its place */
   const riseFrom=S.tab;
-  S.tab=t;
+  S.tab=t;tabStep(riseFrom,t);
   if(window.riseReady&&riseFrom!==t){const h=document.documentElement;h.classList.add('rise-go');clearTimeout(window.riseT);window.riseT=setTimeout(()=>h.classList.remove('rise-go'),800)}
   window.riseReady=true;
   const lit=navOf(t);if(window.RNGCCHAT)RNGCCHAT.leave(t);document.body.classList.toggle('tgon',t==='events'||t==='games'&&S.gview==='tail');
@@ -3641,7 +3645,7 @@ syncTop();
 <script src="menus.js?v=9"></script>
 <script src="chat.js?v=2"></script>
 <script src="tailgate.js?v=3"></script>
-<script src="live.js?v=14"></script>
+<script src="live.js?v=15"></script>
 <script src="scorecard/upload.js?v=3"></script>
 <script src="evsetup.js?v=12"></script>
 <script src="pay.js?v=10"></script>
@@ -3656,7 +3660,7 @@ syncTop();
 <!-- fantasy.js is not loaded while the league is hidden (FANTASY_ON above). Put this back to bring it back: script src="fantasy.js?v=3" -->
 <script src="guestpass.js?v=club23"></script>
 <script src="bright.js?v=5"></script>
-<script src="shop.js?v=club4"></script>
+<script src="shop.js?v=club5"></script>
 <script>
 /* quiet updates (autoupdate.js): never while a sheet, the sign-in or the golf screen is busy; after the reload the person
    lands back on the same page, golf hole included, at the same spot */

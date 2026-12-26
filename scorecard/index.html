@@ -662,7 +662,7 @@ const SCR_W={4:[.25,.2,.15,.1],3:[.3,.2,.1],2:[.35,.15],1:[1]};
 const teamHcp=t=>{if(!CFG().hcp)return 0;const ch=players(t).map(p=>courseHcp(idx(p.id))).sort((a,b)=>a-b),w=SCR_W[ch.length]||SCR_W[4];return Math.round(ch.reduce((a,c,i)=>a+c*(w[i]||0),0))};
 const mk=(s,par)=>{const d=s-par;const c=d<=-2?'e':d===-1?'b':d===1?'bo':d>=2?'d':'';return `<span class="mk ${c}">${s}</span>`};
 const tagFor=c=>!c?'':`<span class="tag ${c==='RNGC'?'rngc':'tm'}">${esc(c)}</span>`;
-let ADMIN=new URLSearchParams(location.search).has('admin');
+let ADMIN=!window.RNGCSTORE&&new URLSearchParams(location.search).has('admin');   /* a preview switch, never in the store apps; the club server decides who leads */
 const stbl=(net,par)=>Math.max(0,2-(net-par));
 
 /* my scores: scramble = one team score per hole, the rest = each player per hole */
@@ -1574,12 +1574,12 @@ function tellClub(){try{if(window.parent!==window){window.parent.postMessage({go
 addEventListener('hashchange',tellClub);tellClub();new MutationObserver(tellClub).observe($('#sheet'),{attributes:true,attributeFilter:['class']});fitSoon();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash.startsWith('#/hole'))wake()});
 </script>
-<script src="tracker.js?v=63-api"></script>
+<script src="tracker.js?v=64-api"></script>
 <script src="weather.js?v=3"></script>
 <script src="balls.js?v=7"></script>
 <script src="bag.js?v=2"></script>
 <script src="holemap.js?v=4"></script>
-<script src="../live.js?v=14"></script>
+<script src="../live.js?v=15"></script>
 <script>
 /* quiet updates (../autoupdate.js): not while a sheet is open or a score is still on its way to the club server */
 window.rngcRoute=()=>route();
