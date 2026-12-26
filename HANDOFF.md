@@ -38,17 +38,17 @@ If a change also needs new server code, the server goes first and the site secon
 |---|---|
 | 44 Randomize two-man teams | Finished and tested before 45 went live. Still merges cleanly with main, not retested on top of 45. Waits on the event ending and the server step. |
 | 42 Word filter and report buttons | Draft. Tested earlier. Now conflicts with main in `index.html`, so merge main in and retest. |
-| Lake Powell National | Draft, unfinished. A test round over all 18 holes passes. The full round test has not had a clean run. Card figures below are unconfirmed. |
-| Golf demo scroll bar | Draft. Measured at five computer widths, no sideways scroll left. Full tests not run. |
-| This handoff | Words only. Nothing depends on it. |
+| 46 Lake Powell National | Draft, unfinished. A test round over all 18 holes passes. The full round test has not had a clean run. Card figures below are unconfirmed. |
+| 47 Golf demo scroll bar | Draft. Measured at five computer widths, no sideways scroll left. Full tests not run. |
+| 48 This handoff | Words only. Nothing depends on it. |
 
 ## Open list, in order
 1. **Randomize (44).** The owner has said yes to live, but only once the club president ends today's event in the app. Order: event ended, server step (it restarts the club server and needs the owner's own tap to start), merge 44, check the live site. If it can't go live in time, the agreed fallback is a draw by hand from the scores, changing nothing live. The rules are in the private handoff.
 2. **Word filter and report buttons (42).** The owner said: "Wait for the round." Server half first (private repo pull request 17), then 42.
-3. **Lake Powell National.** The owner's home course, and it must have the best data of any course. The course swapped its nines, so the old back nine is now the front. Pars, yards and maps are moved and all 18 holes traced from aerial photos. Still needed: **a photo of the current scorecard**, for the hole handicaps (2 and 3 look swapped against a 2019 card), the tee ratings, a possible sixth set of tees, and hole 7, where the traced line is about 21 yards shorter than the card. Never guess a number.
+3. **Lake Powell National (46).** The owner's home course, and it must have the best data of any course. The course swapped its nines, so the old back nine is now the front. Pars, yards and maps are moved and all 18 holes traced from aerial photos. Still needed: **a photo of the current scorecard**, for the hole handicaps (2 and 3 look swapped against a 2019 card), the tee ratings, a possible sixth set of tees, and hole 7, where the traced line is about 21 yards shorter than the card. Never guess a number.
 4. **Messages: shared inbox.** Not started. When a message goes to several club leaders and one of them answers, clear the unread alert for everyone it went to and show each of them the whole history, including what the others wrote. Where to look is in the private handoff.
 5. **Events page: two buttons.** Not started. For a visitor, each event now has only "Join the club". The owner wants "Join the club" and "Sign up for the event", because a person doesn't need to be a member to play. Look at `evOpen` in `index.html`. Not decided: what the sign up asks for, who gets it, and how a guest pays. Ask before building.
-6. **Golf demo scroll bar.** Small, ready to go in with the next change.
+6. **Golf demo scroll bar (47).** Small, ready to go in with the next change.
 7. **App stores.** First iPhone and Android versions compile (private repo pull request 16). Nothing is submitted. Accounts, agreements, fees and the submit button are the owner's.
 8. **Parked by the owner:** step counter, privacy page changes until they have read the page.
 
