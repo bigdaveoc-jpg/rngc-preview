@@ -1,6 +1,7 @@
 /* RNGC hole view in Google 3D (David, Nov 16 2026: "google 3d is the way to go" after the demo page).
-   The free aerial photo stays the default; a 3D button on the big hole view loads Google's 3D map only when tapped,
-   so Google bills only the players who use it. One 3D map is made per page visit and moved from hole to hole.
+   3D opens first, with a 3D / Flat map switch on every hole (David, Dec 25 2026); the phone remembers the last pick. The flat drawn map is
+   always underneath, so when 3D can't load (no signal, an older phone) the hole still shows and nobody sees an error.
+   One 3D map is made per page visit and moved from hole to hole, so Google counts one load, not one a hole.
    Camera heights are meters above sea level, so ground height comes from Open-Meteo (free, no key), kept per spot. */
 (function(){
 'use strict';
@@ -30,8 +31,17 @@ async function heights(pts){let c={};try{c=JSON.parse(localStorage.getItem(ELEV_
 function teeCam(h){const hd=bearing(h.tee,h.green),L=meters(h.tee,h.green),f=.6;
   return {center:{lat:h.tee[0]+(h.green[0]-h.tee[0])*f,lng:h.tee[1]+(h.green[1]-h.tee[1])*f,altitude:h.gz},range:Math.max(220,L*.9),tilt:55,heading:hd}}
 
-async function show(box,h){const my=++busy;
-  box.innerHTML='<div class="h3wait"><i class="ph-bold ph-cube"></i> Loading 3D...</div>';
+/* first pick is 3D; want(true|false) keeps a tap for next time */
+const WANT='rngc-hole-view';
+function want(v){try{if(v===undefined)return localStorage.getItem(WANT)!=='flat';localStorage.setItem(WANT,v?'3d':'flat')}catch(e){return true}}
+
+/* cb.ready: the 3D picture is up. cb.fail: it isn't coming, the caller goes back to its flat map */
+async function show(box,h,cb={}){const my=++busy;let over=false;
+  const fail=e=>{if(my!==busy||over)return;over=true;hide();box.classList.remove('on');box.innerHTML='';if(cb.fail)cb.fail(e)};
+  const up=()=>{if(my!==busy||over)return;over=true;clearTimeout(late);box.classList.add('on');const w=box.querySelector('.h3wait');if(w)w.remove();if(cb.ready)cb.ready()};
+  const late=setTimeout(()=>fail(new Error('slow')),20000);
+  box.classList.remove('on');box.innerHTML='<div class="h3wait" role="status">Loading 3D...</div>';
+  if(navigator.onLine===false){clearTimeout(late);return setTimeout(()=>fail(new Error('offline')),0)}
   try{await loadG();if(!lib)lib=await window.google.maps.importLibrary('maps3d');
     const [tz,gz]=await heights([h.tee,h.green]);if(my!==busy)return;
     h.tz=isFinite(tz)?tz:(isFinite(gz)?gz:0);h.gz=isFinite(gz)?gz:h.tz;
@@ -40,9 +50,11 @@ async function show(box,h){const my=++busy;
     else{try{map.stopCameraAnimation()}catch(e){}Object.assign(map,cam)}
     map.querySelectorAll('gmp-marker-3d').forEach(x=>x.remove());
     [[h.tee,'Tee'],[h.green,'Pin']].forEach(([p,l])=>map.append(new Marker3DElement({position:{lat:p[0],lng:p[1]},altitudeMode:'CLAMP_TO_GROUND',label:l})));
-    box.innerHTML='<button class="h3fly" type="button"><i class="ph-bold ph-airplane-tilt"></i> Fly the hole</button><div class="h3hint">Drag to turn · pinch to zoom</div>';
+    map._up=up;map._fail=fail;
+    if(!map._ears){map._ears=true;map.addEventListener('gmp-steadychange',e=>{if(e.isSteady!==false&&map._up)map._up()});map.addEventListener('gmp-error',()=>map._fail&&map._fail(new Error('google')))}
+    box.innerHTML='<div class="h3wait" role="status">Loading 3D...</div><button class="h3fly" type="button"><i class="ph-bold ph-airplane-tilt"></i> Fly the hole</button><div class="h3hint">Drag to turn · pinch to zoom</div>';
     box.prepend(map);box.querySelector('.h3fly').onclick=()=>fly(h);
-  }catch(e){if(my===busy)box.innerHTML=`<div class="h3wait">${String(e.message||'3D did not load. Try again.').replace(/[<&]/g,'')}</div>`}}
+  }catch(e){clearTimeout(late);fail(e)}}
 
 async function fly(h){if(!map)return;const my=++busy,hd=bearing(h.tee,h.green),L=meters(h.tee,h.green),wait=ms=>new Promise(r=>setTimeout(r,ms));
   try{map.stopCameraAnimation()}catch(e){}
@@ -53,5 +65,5 @@ async function fly(h){if(!map)return;const my=++busy,hd=bearing(h.tee,h.green),L
 
 function hide(){busy++;if(map){try{map.stopCameraAnimation()}catch(e){}map.remove()}}
 
-window.RNGC3D={show,hide,can:m=>!!(m&&m.tc&&m.gc),_teeCam:teeCam};
+window.RNGC3D={show,hide,want,can:m=>!!(m&&m.tc&&m.gc),_teeCam:teeCam};
 })();
