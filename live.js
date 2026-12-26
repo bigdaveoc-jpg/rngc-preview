@@ -119,10 +119,12 @@ const evUrl=h=>`${ROOT}scorecard/${L.ev&&L.ev.id!=='nov14'?'?ev='+encodeURICompo
 const NUM={};
 function num(id){if(NUM[id]===undefined){NUM[id]='';call('/event/board',{ev:id}).then(j=>{const t=(j.field&&j.field.teams)||[],p=t.reduce((a,x)=>a+(x.players||[]).length,0);
   if(p){NUM[id]=`${t.length} group${t.length===1?'':'s'}, ${p} player${p===1?'':'s'}`;paint()}}).catch(()=>{delete NUM[id]})}return NUM[id]||''}
+/* the newer flyer made for Facebook, picked for this event's header (David, Dec 26 2026); every other event shows its own uploaded flyer */
+const NEWFLY={e202612260224:'assets/flyers/fall-of-the-titans-fire.webp'};
 function bannerInner(){if(!isLive())return '';const e=L.ev,pr=prefs(),nm=parts(e.name),f=L.feed[0];
   const sub=[nm.slice(1).map(calm).join(', '),parts(e.where).map(calm).join(', '),e.start].filter(Boolean).map(esc).join('<br>');
   /* the flyer as it is right now (it can change while the page is open); only an uploaded flyer counts, never the stand-in club photo */
-  const now=typeof EVENTS!=='undefined'&&Array.isArray(EVENTS)&&EVENTS.find(x=>x.id===e.id)||e,fly=now.flyer||'',out=!ROOT&&typeof visitor==='function'&&visitor(),bg=fly?` style="background-image:url('${esc(fly)}')"`:'';
+  const now=typeof EVENTS!=='undefined'&&Array.isArray(EVENTS)&&EVENTS.find(x=>x.id===e.id)||e,fly=!ROOT&&NEWFLY[e.id]||now.flyer||'',out=!ROOT&&typeof visitor==='function'&&visitor(),bg=fly?` style="background-image:url('${esc(fly)}')"`:'';
   const head=`<div class="rl-hd"><span class="rl-on"><i></i>Live now${preview&&!L.realLive?' (preview)':''}</span>
     ${window.RNGCSTORE==='ios'||out?'':`<button type="button" class="rl-bell${pr.on?' on':''}" data-rl="alerts" aria-label="${pr.on?'Phone alerts are on':'Get phone alerts'}"><i class="ph-bold ph-bell${pr.on?'-ringing':''}"></i></button>`}</div>
    <button type="button" class="rl-t" data-rl="details" aria-label="${esc(e.name)}, event details"><b>${esc(nm[0]||e.name)}</b><span>${sub}</span></button>`;
