@@ -271,8 +271,7 @@ function trNextHole(id){const m=trMeHoles(id);for(let h=1;h<=18;h++)if(m[h]==nul
 function trNextEv(){const e=typeof EVENTS!=='undefined'&&(EVENTS[S.event]||EVENTS.nov14);if(!e||!e.date)return'';const d=e.day?new Date(e.day+'T00:00:00'):new Date(String(e.date).replace(/^[A-Za-z]+ /,''));if(isNaN(d))return'';
   const now=new Date(),diff=Math.round((d-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);if(diff<0||diff>7)return'';
   const tm=S.team&&TEAMS.find(x=>x.id===S.team),c=COURSES[e.course];
-  return `<section class="card ev" style="padding:14px;margin-top:14px"><span class="tag">${diff===0?'Today':diff===1?'Tomorrow':'Next club event'}</span><h2 style="font-size:24px;margin:6px 0 2px">${esc(e.name)}</h2><div class="muted">${diff>1?esc(e.date)+' · ':''}${esc(e.start||'')}${c?' · '+esc(c.name):''}</div>
-    <div class="row2"><a class="btn" href="#/event">${tm?'Open my card':'Pick my group'}</a><a class="btn ghost" href="#/board"><i class="ph-bold ph-ranking"></i> Leaderboard</a></div></section>`}
+  return `<div class="card gm gmlive"><a href="#/event"><span class="gmav"><i class="ph-fill ph-flag"></i></span><span><b>${esc(e.name)}</b><small>${diff===0?'Today':diff===1?'Tomorrow':esc(e.date)}${e.start?', '+esc(e.start):''}${c?' · '+esc(c.name):''}</small><small class="gmon">${tm?'Open my card':'Pick my group'}</small></span><i class="ph-bold ph-caret-right"></i></a><a class="linkbtn" href="#/board">Leaderboard</a></div>`;}
 function trMe(){const my=trMine(),full=my.filter(x=>x.p.holes===18&&x.p.par>=66),nines=my.filter(x=>x.p.holes>=9&&x.p.holes<18).length,est=trEst();
   const live=Object.values(G.live).filter(l=>COURSES[l.course]).sort((a,b)=>b.date-a.date);
   const grossA=full.map(x=>x.p.gross),best=full.slice().sort((a,b)=>a.p.gross-b.p.gross)[0];
@@ -285,24 +284,23 @@ function trMe(){const my=trMine(),full=my.filter(x=>x.p.holes===18&&x.p.par>=66)
   const tile=(v,l,s,h)=>`<div class="card"><b>${v}</b><span>${l}${h?' '+hlp(h):''}</span><small>${s}</small></div>`;
   const notT='tap Drive or Putts on a hole to start',few=(n,v)=>n>=1?v:'-',fewS=(n,t)=>n>=5?t:t+' · small sample';
   const hcTop=G.me.hcp!=null?trHc(G.me.hcp):est.v!=null?trHc(est.v):'-',hcSub=G.me.hcp!=null?'tap to change':est.v!=null?'worked out by the app':(3-est.n)+' more full round'+(3-est.n===1?'':'s')+' · or tap to enter it';
+  /* same look as the club app's Members page (David, Dec 25 2026: "use that same theme and methodology"): round icons, one line of name, a quiet line under it */
+  const disc=i=>`<span class="gmav"><i class="ph-fill ph-${i}"></i></span>`,pair=(t,at,i,n,sm)=>`<${t} ${at.replace(/^class="/,'class="card gm ').replace(/^(?!class)/,'class="card gm" ')}>${disc(i)}<span><b>${n}</b>${sm?`<small>${sm}</small>`:''}</span></${t}>`;
+  const gmRow=(r,p)=>{const who=r.kind==='event'?esc(r.team||'Club event'):r.players.filter(x=>x.id!=='me').map(x=>esc(first(x.name))).join(', ')||'Solo',pts=p&&p.pts!=null&&r.format==='stableford',m=(r.money||{}).me;
+    return`<button class="card gm" data-round="${r.id}"><span class="gmav gmsc">${p?(pts?p.pts:p.gross):esc(String(r.pos||'-'))}</span><span><b>${esc(r.kind==='event'?r.name:r.cname)}</b><small>${trDay(r.date)} · ${who}</small><small class="${p&&!pts?cls(p.gross-p.par):''}">${p?(pts?'points, '+p.gross+' strokes':(x=>x==='E'?'Even par':x+' to par')(toPar(p.gross-p.par))+(p.holes<18?', '+p.holes+' holes':'')):esc(r.result||'Club event')}${m?', '+(m>0?'won ':'lost ')+money(Math.abs(m)):''}</small></span><i class="ph-bold ph-caret-right"></i></button>`};
   /* golf home, cleaned up (David, Nov 14 2026: "make it as obvious as possible and hide what can be"): event, start, your 3 numbers, last 3 rounds; every other stat sits under More stats */
   $('#app').innerHTML=trBar('My golf',G.me.name)+trTabs('me')+`
    ${trNextEv()}
-   ${live.map(l=>`<section class="card ev" style="padding:14px;margin-top:14px"><span class="tag rngc">In progress</span><h2 style="font-size:24px;margin:6px 0 2px">${esc(l.name)}</h2>
-     <div class="muted">${esc(COURSES[l.course].name)} · ${esc(l.dateTxt)} · thru ${trThru(l.id)}</div>
-     <div class="row2"><a class="btn" href="./?r=${l.id}#/hole/${trNextHole(l.id)}">Keep scoring</a><button class="btn ghost" data-drop="${l.id}">Throw it out</button></div></section>`).join('')}
-   <div class="lbl">Play golf</div>
-   <div class="row2 playgo"><a class="btn" href="#/new/solo"><i class="ph-bold ph-user"></i><span>Play solo</span><small>just you</small></a><a class="btn" href="#/new/crew"><i class="ph-bold ph-users-three"></i><span>Play with a group</span><small>you + up to 3</small></a></div>
-   <div class="row2" style="margin-top:8px"><button class="btn ghost joinlive"${TR_TOK()?'':' style="grid-column:1/-1"'}><i class="ph-bold ph-broadcast"></i> Join a live round</button>${TR_TOK()?'<button class="btn ghost" data-bringguest><i class="ph-bold ph-ticket"></i> Bring a guest</button>':''}</div>
-   <div class="lbl">Your game</div>
-   <div class="tiles"><button class="card" id="editMe"><b>${hcTop}</b><span>Handicap</span><small>${hcSub}</small></button>
-    ${tile(grossA.length?Math.round(trAvg(grossA)):'-','Avg score',grossA.length?'last '+grossA.length+' full 18s':'after a full 18')}
-    ${tile(best?best.p.gross:'-','Best',best?toPar(best.p.gross-best.p.par)+' · '+trDay(best.r.date):'after a full 18')}</div>
-   <div class="lbl" style="display:flex;justify-content:space-between;align-items:center">Recent rounds <a class="linkbtn" href="#/log" style="margin:0;text-transform:none;letter-spacing:0">Full play log</a></div>
-   <section class="card tcard">${my.length?my.slice(0,3).map(({r,p})=>trRow(r,p)).join('')
-     :'<div class="trow"><span class="muted">No rounds yet. Start one and it lands here.</span></div>'}</section>
+   ${live.map(l=>`<div class="card gm gmlive"><a href="./?r=${l.id}#/hole/${trNextHole(l.id)}">${disc('play')}<span><b>${esc(l.name)}</b><small>${esc(COURSES[l.course].name)} · ${esc(l.dateTxt)}</small><small class="gmon">${trThru(l.id)?'Thru '+trThru(l.id)+', tap to keep scoring':'Tap to start scoring'}</small></span><i class="ph-bold ph-caret-right"></i></a><button class="linkbtn" data-drop="${l.id}" aria-label="Throw out ${esc(l.name)}">Throw it out</button></div>`).join('')}
+   <div class="gmtwo gmplay">${pair('a','href="#/new/solo"','user','Play solo','Just you')}${pair('a','href="#/new/crew"','users-three','Play a group','You + up to 3')}</div>
+   <section class="card gmyou"><h2>Your game</h2>
+    <div class="gmst"><button id="editMe"><b>${hcTop}</b><span>Handicap</span></button><div><b>${grossA.length?Math.round(trAvg(grossA)):'-'}</b><span>Average</span></div><div><b>${best?best.p.gross:'-'}</b><span>Best</span></div></div>
+    <p>${best?`Best was ${toPar(best.p.gross-best.p.par)==='E'?'even':toPar(best.p.gross-best.p.par)} on ${trDay(best.r.date)}. ${grossA.length} full round${grossA.length===1?'':'s'} so far.`:hcTop==='-'?'Tap Handicap to enter yours, or play 3 full rounds and the app works it out.':'Average and best show after a full 18.'}</p></section>
+   <div class="gmtwo">${pair('button','class="joinlive"','broadcast','Join live')}${TR_TOK()?pair('button','data-bringguest','ticket','Bring a guest'):''}${window.RNGCBAG?pair('a','href="#/bag"','golf','My bag'):''}${typeof ballLink==='function'?pair('a','href="#/balls"','crosshair','My shots'):''}</div>
+   <div class="gmh"><h2>Recent rounds</h2>${my.length?'<a class="linkbtn" href="#/log">See all</a>':''}</div>
+   ${my.length?`<div class="gmlist">${my.slice(0,3).map(({r,p})=>gmRow(r,p)).join('')}</div>`:`<p class="gmnone">No rounds yet. Your first one lands here.</p>`}
    ${G.rounds.some(r=>r.demo)?`<p class="note"><i class="ph-bold ph-flask"></i><span>These are sample rounds so you can see how it works. <button class="linkbtn" id="clearDemo" style="margin:0;min-height:0">Clear samples</button></span></p>`:''}
-   ${typeof ballLink==='function'?ballLink():''}${window.RNGCBAG?RNGCBAG.link():''}${my.length?`<details class="whyd more" id="moreStats"${(G.pref||{}).more?' open':''} style="margin-top:14px"><summary><i class="ph-bold ph-caret-right"></i> More stats: goal, handicap, putts, trends</summary>
+   ${my.length?`<details class="whyd more" id="moreStats"${(G.pref||{}).more?' open':''} style="margin-top:14px"><summary><i class="ph-bold ph-caret-right"></i> More stats</summary>
    ${trCoach(my,full)}
    ${mixR.length?`<div class="lbl">Scoring</div><div class="tiles">${tile(trOne((mix.b+mix.e)/n),'Birdies','per round')}<div class="card"><b>${my.length}</b><span>Rounds</span><small>${full.length} full 18${full.length===1?'':'s'}${nines?' · '+nines+' nine'+(nines===1?'':'s'):''}</small></div></div>`:''}
    <div class="lbl">Handicap ${hlp('index')}</div>
