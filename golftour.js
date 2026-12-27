@@ -27,7 +27,7 @@ const css=`.gt{display:grid;gap:18px;padding-top:18px}
 @keyframes gtBar{from{transform:scaleY(0)}to{transform:none}}
 .gt-acts{display:grid;gap:10px}.gt-acts .btn{width:100%}
 .gt-dev{position:relative;justify-self:center;width:min(300px,78vw)}
-.gt-dev::before{content:"";position:absolute;inset:6% -34%;z-index:-1;background:radial-gradient(closest-side,rgba(150,176,220,.34),transparent);pointer-events:none}
+.gt-dev::before{content:"";position:absolute;inset:6% -12% 6% -34%;z-index:-1;background:radial-gradient(closest-side,rgba(150,176,220,.34),transparent);pointer-events:none}
 .gt-scr{position:relative;aspect-ratio:390/800;border-radius:38px;overflow:hidden;background:#08090b;box-shadow:0 0 0 7px #17191d,0 0 0 8px #3a3f47,0 34px 60px -24px rgba(0,0,0,.95)}
 .gt-scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease}
 .gt-scr img.on{opacity:1}
