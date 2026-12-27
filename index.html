@@ -1127,6 +1127,9 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 @media (max-width:999px){#v-events .toptabs,#v-games .toptabs{padding-top:0}#v-games.view,#v-events.view{padding-top:calc(60px + env(safe-area-inset-top))}#v-events .toptabs .chip.chip{min-height:46px;padding-bottom:8px;font-size:20px}#v-events .evtabs .chip.chip{min-height:46px}}
 @media (max-width:350px){.evth,.evc .evh .date{width:92px;height:116px}.evc .evt h3{font-size:24px}.evi .btn.btn{font-size:13px}}
 @media (min-width:1000px){.evgrid{gap:0 40px!important}.evmain.evmain{max-width:460px}}
+/* a visitor's two choices, side by side and the same size (Dec 27 2026) */
+.evtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;max-width:560px}.evtwo .btn.btn{width:100%;min-height:54px;padding:6px 8px;font-size:17px;line-height:1.15;text-align:center;text-wrap:balance}
+.evtwo .btn:only-child{grid-column:1/-1}.evtwo.evf{margin-top:0;max-width:none}.evf>span{min-width:0;display:block}
 /* Home: two even buttons, and the invite code (Dec 25 2026) */
 .hero .acts.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.6em,1fr));max-width:420px}.hero .acts.two .btn{width:100%;padding:0 6px}
 .invqr{background:#fff;padding:16px;border-radius:10px;max-width:300px;margin:14px auto 16px}.invqr svg{display:block;width:100%;height:auto}
@@ -1960,8 +1963,30 @@ function evOpen(e){const f=fmtDate(e.date),past=isPast(e.date),w=evSay(e),live=!
    <div class="evh">${e.flyer&&!past?`<button class="evth" data-zoom="${esc(e.flyer)}" aria-label="Open the flyer for ${esc(w.title)}"><img src="${esc(e.flyer)}" alt="" loading="lazy"></button>`:past?'':`<div class="date" aria-hidden="true"><span>${f.m}</span><b>${f.d}</b></div>`}
     <div class="evt"><p class="evwhen">${f.dow}, ${f.m} ${f.d}${live?'<br><span class="evlive"><i></i>Live now</span>':w.time&&!past?'<br>'+esc(w.time):''}</p><h3>${esc(w.title)}</h3><p class="where">${esc(calmPlace(e.where))}</p></div></div>
    ${past?evBtns([window.RNGCPHOTOS&&RNGCPHOTOS.evBtn(e)]):`<p class="note">${esc([w.text,e.chapter&&e.chapter!=='National'?e.chapter+' chapter.':'',e.price].filter(Boolean).join(' '))}</p>
-   ${live?'':'<button class="btn evmain" data-sub="home|join"><i class="ph-bold ph-identification-badge"></i> Join the club</button>'}`}
+   ${live?'':`<div class="evtwo">${e.closed?'':`<button class="btn" data-evsign="${esc(e.id)}">Sign up for the event</button>`}<button class="btn ${e.closed?'':'ghost'}" data-sub="home|join">Join the club</button></div>`}`}
   </article>`}
+/* Anyone can sign up for an event, member or not (Dec 27 2026).
+   It goes to that chapter's president through the contact form's own door, then the event's Zelle code is the last step. */
+function openSignUp(id){const e=EVENTS.find(x=>x.id===id);if(!e)return;const f=fmtDate(e.date),w=evSay(e),cash=evCash(e);
+  openSheet(`<h3>${esc(w.title)}</h3><p class="help" style="margin:0;font-size:16px">${f.dow}, ${f.m} ${f.d}${cash?', '+cash+' a player':''}. You don't need to be a member.</p>
+   <form id="evSignForm" data-ev="${esc(e.id)}" novalidate>
+    <label for="esName">Your name</label><input class="field" id="esName" name="who" maxlength="60" autocomplete="name">
+    <label for="esEmail">Email</label><input class="field" id="esEmail" name="email" type="email" maxlength="80" autocomplete="email">
+    <div class="evtwo evf"><span><label for="esPhone">Phone</label><input class="field" id="esPhone" name="phone" type="tel" maxlength="20" autocomplete="tel"></span><span><label for="esHcp">Handicap</label><input class="field" id="esHcp" name="hcp" maxlength="10" inputmode="decimal" placeholder="Best guess is fine"></span></div>
+    <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><p class="si-msg bad" role="status"></p>
+    <button class="btn full" type="submit">Sign up</button></form>`)}
+function sendSignUp(f){const e=EVENTS.find(x=>x.id===f.dataset.ev);if(!e)return;
+  const L=LEAD_X[PRES[e.chapter]||'ross'],v=n=>f.elements[n].value.trim(),msg=f.querySelector('.si-msg'),b=f.querySelector('button[type=submit]'),w=evSay(e),d=fmtDate(e.date),cash=evCash(e),email=v('email');
+  const bad=v('who').length<2?['who','Add your name.']:!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)?['email','Check the email address.']:v('phone').replace(/\D/g,'').length<10?['phone','Add a phone number.']:'';
+  if(bad){msg.textContent=bad[1];f.elements[bad[0]].focus();return}
+  b.disabled=true;msg.textContent='Sending...';
+  authCall('/club/contact',{kind:'leader',to:L.id,name:v('who'),email,phone:v('phone'),website:v('website'),text:`Event sign up: ${w.title}, ${d.dow}, ${d.m} ${d.d}\nHandicap: ${v('hcp')||'not given'}`}).then(()=>{
+    openSheet(`<h3>Your sign up is in</h3><p class="help" style="font-size:16px">${esc(L.name)} has it.${e.zelle?` Last step: pay ${cash||'for the event'} with Zelle, and put your name in the memo.`:` Expect an email at ${esc(email)} about paying.`}</p>
+     ${e.zelle?`<button class="btn full" data-signpay data-zelle="${esc(e.id)}"><i class="ph-bold ph-qr-code"></i> Pay with Zelle</button><button class="btn ghost full" data-zoomclose>Pay later</button>`:'<button class="btn full" data-zoomclose>Close</button>'}`)})
+   .catch(err=>{b.disabled=false;msg.textContent=err.status&&err.status!==404?err.message:'That did not go through. Check your connection and tap Sign up again.'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-evsign]');if(b)openSignUp(b.dataset.evsign);
+  if(e.target.closest('[data-signpay]'))setTimeout(()=>{const x=$('#sheet [data-zelrsvp]');if(x)x.outerHTML='<button class="btn full" data-zoomclose style="margin-top:8px">Done</button>'},0)});   /* signed up already: no Interested to mark */
+document.addEventListener('submit',e=>{if(e.target.id==='evSignForm'){e.preventDefault();sendSignUp(e.target)}});
 /* old flyers with somebody's phone number printed on them stay with members */
 const FLYPHONE=new Set(['arroyo-flyer','b4la2','bulle-rock-2024','chimera-rngc','lark10.19.24','legacy101224','legacy9.17-v2','meadowlark-11.29.25','revere-9.17-v1','rngc-spring-2022-v2','rngc-spring-2023','rngc-spring-2024','rngc-spring-iv','rngc-spring-v','thorncreek']);
 /* Interested reaches the event's leaders (Dec 25 2026): kept on the phone first, sent when it can be. Marks from before this stay on the phone */
@@ -1980,7 +2005,7 @@ function renderEvents(){
     v.innerHTML=evTop('events')+evTabs()+'<h2 class="sr">Raider Cup</h2>'+`<div class="cupgrid rise">
      <div><img class="cupflyer" src="${esc(rc.img)}" alt="Raider Cup 2027 flyer: May 28th to 30th, Monterey Bay, captains Mike Haynes and Mervyn Fernandez, $975 per hacker" loading="lazy">${window.RNGCCHAPTER&&S.authMe&&RNGCCHAPTER.canPic&&RNGCCHAPTER.canPic(rc)?`<button class="btn small ghost sq" data-evpic="rc27" style="margin-top:8px"><i class="ph-bold ph-image"></i> Change picture</button>`:''}</div>
      <div class="hmlist">
-      ${visitor()?hmRow('identification-badge','Join the club',`${esc(rc.spots)}, ${esc(rc.price)}`,'data-sub="home|join"',{c:'main'}):`<button class="card mem hm main" data-rsvp="rc27" aria-pressed="${going}"><span class="av"><i class="ph-bold ph-${going?'check':'star'}"></i></span><span><b>${going?'You are interested':'I\'m interested'}</b><small>${esc(rc.spots)}, ${esc(rc.price)}</small></span></button>`}
+      ${visitor()?hmRow('pencil-simple-line','Sign up for the event',`${esc(rc.spots)}, ${esc(rc.price)}`,'data-evsign="rc27"',{c:'main'})+hmRow('identification-badge','Join the club','','data-sub="home|join"'):`<button class="card mem hm main" data-rsvp="rc27" aria-pressed="${going}"><span class="av"><i class="ph-bold ph-${going?'check':'star'}"></i></span><span><b>${going?'You are interested':'I\'m interested'}</b><small>${esc(rc.spots)}, ${esc(rc.price)}</small></span></button>`}
       ${hmRow('calendar-check','May 28 to 30, 2027','Monterey Bay','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')}
       ${hmRow('flag-pennant','Three courses','Carmel Valley Ranch, Poppy Hills and Bayonet Black Horse','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')}
       ${hmRow('package','What you get','4 rounds, 3 polos, hat and prizes','',{r:''}).replace(/^<button/,'<div').replace(/button>$/,'div>')}
