@@ -129,7 +129,8 @@ function spot(pid){const s=T.spots.find(x=>x.pid===pid&&!x.mine);if(!s)return;co
   openSheet(`<div class="tgspot"><div class="who">${face(s)}<div><h3>${esc(s.name)}</h3><span class="meta">${[f?far(f,[s.lat,s.lng])+' away':'','shared '+(Date.now()-s.at<9e4?'just now':ago(s.at))].filter(Boolean).join(', ')}</span></div></div>
    ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
    <div class="two"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" ${ext}><i class="ph-bold ph-navigation-arrow"></i> Directions</a>
-   <button class="btn ghost" type="button" data-tgmsg="${esc(s.pid)}"><i class="ph-bold ph-chat-text"></i> Message</button></div></div>`)}
+   <button class="btn ghost" type="button" data-tgmsg="${esc(s.pid)}"><i class="ph-bold ph-chat-text"></i> Message</button></div>
+   ${authTok()?`<button class="btn ghost full" type="button" data-more="${esc(['tailgate',s.pid,s.pid,s.name].join('|'))}"><i class="ph-bold ph-flag"></i> Report or block</button>`:''}</div>`)}
 document.addEventListener('click',e=>{const q=x=>e.target.closest(x);let b;
   if(q('[data-tgshare]'))shareSheet();
   else if(b=q('[data-tgstop]'))stop(b);

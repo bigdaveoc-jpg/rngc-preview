@@ -121,7 +121,7 @@ function openPost(){if(!tok()){say('Sign in to post.');return}let pic=null;
    <div class="row" style="gap:8px;margin-top:10px"><label class="btn ghost small" for="fdFile" style="cursor:pointer"><i class="ph-bold ph-camera-plus"></i> Add a photo</label>
     <input type="file" id="fdFile" accept="image/*" hidden><span class="meta" id="fdCount" style="margin-left:auto">0/1000</span></div>
    <button class="btn" type="submit" style="width:100%;margin-top:12px" disabled><i class="ph-bold ph-paper-plane-tilt"></i> Post</button>
-   <p class="meta" id="fdErr" role="alert" style="min-height:1.2em;margin-top:6px"></p>
+   <p id="fdErr" role="alert" style="min-height:1.2em;margin:8px 0 0;font-size:16px;font-weight:600"></p>
    <p class="help">Keep it about the club: golf, Raiders, trips. Leaders can take posts down.</p></form>`);
   const f=document.getElementById('fdForm'),ta=document.getElementById('fdText'),inp=document.getElementById('fdFile'),btn=f.querySelector('button[type=submit]'),err=document.getElementById('fdErr'),prev=document.getElementById('fdPrev');
   const sync=()=>{btn.disabled=!ta.value.trim()&&!pic;document.getElementById('fdCount').textContent=ta.value.length+'/1000'};
