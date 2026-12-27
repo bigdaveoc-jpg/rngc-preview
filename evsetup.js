@@ -86,9 +86,11 @@ function dayBox(e){if(!ST.loaded||!isDay(e))return '';const cards=ST.cards||{},s
   return `<div class="es-day"><div class="es-dayrow"><b class="${closed?'':'live'}">${closed?'Final':on?'● Live'+(ST.started?' since '+hm(ST.started):''):'Today'}</b><span class="meta">${esc(F().start||'')}</span></div>
    ${closed||on?`<p class="meta" style="margin:4px 0 0">${scoring} of ${many(teamsOf().length,'group')} scoring · ${many(inn,'player')} checked in</p>
    <div class="two" style="margin-top:10px">${hasCard(ST.id)?`<a class="btn ghost sq" href="${esc(scLink(ST.id,'board'))}">Leaderboard</a>`:''}
-    <button type="button" class="btn ghost sq" data-esend>${closed?'Reopen the event':'End the event'}</button></div>`
+    <button type="button" class="btn ghost sq" data-esend>${closed?'Reopen the event':'End the event'}</button></div>${closed&&canRand()?`<a class="btn full sq" href="${esc(scLink(ST.id,'board/teams'))}" style="width:100%;margin-top:10px"><i class="ph-bold ph-shuffle" aria-hidden="true"></i> ${F().draw?'See the two-man teams':'Randomize two-man teams'}</a>`:''}`
    :`<button type="button" class="btn full sq" data-esgo style="width:100%;margin-top:8px"><i class="ph-bold ph-play" aria-hidden="true"></i> Start the event</button><div id="esGoQ"></div>`}${closed?'':gps(e)}
    <div id="esEndQ"></div></div>`}
+/* two-man teams after the round (scorecard/drawteams.js): needs a score for each player, so not a scramble */
+const canRand=()=>hasCard(ST.id)&&((F().cfg||{}).format||'scramble')!=='scramble';
 const hasCard=id=>typeof SCORECARD_EVENTS!=='undefined'&&SCORECARD_EVENTS.includes(id);
 const scLink=(id,h)=>'scorecard/'+(id&&id!=='nov14'?'?ev='+encodeURIComponent(id):'')+'#/'+h;
 
