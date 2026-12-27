@@ -33,9 +33,28 @@ const L={ev:null,live:false,feed:[],talkOn:true,lines:[],admin:false,at:0};
 const isLive=id=>!!(L.live&&L.ev&&(!id||L.ev.id===id));
 
 const css=`.rl-banner:empty{display:none}
-.rl-az{display:block;background:none;border:0;padding:0;margin:0 -16px 12px;width:calc(100% + 32px);cursor:zoom-in}
-.rl-az img{display:block;width:100%;height:auto}
-@media(min-width:700px){.rl-az{width:100%;max-width:960px;margin:16px auto}.rl-az img{border-radius:20px}}
+/* events in the next 10 days: the soonest one big, no box on a phone; the others one line each under it */
+.pm{position:relative;margin:0 -16px;isolation:isolate}.pm-glow{display:none}
+.pm-pic button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.pm-pic img{display:block;width:100%;height:auto;aspect-ratio:1.91;object-fit:cover}
+.pm.tall{overflow:hidden}.pm.tall .pm-glow{display:block;position:absolute;z-index:-1;inset:-30px -30px auto;height:400px;background:center/cover no-repeat;filter:blur(26px) brightness(.4);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.pm.tall .pm-pic{padding-top:14px}.pm.tall .pm-pic img{width:auto;max-width:calc(100% - 32px);height:340px;margin:0 auto;aspect-ratio:auto;object-fit:contain}
+.pm-in{padding:14px 16px 0}.pm-h{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.pm-h>div{min-width:0}
+.pm h2{margin:0;font:800 34px/1 var(--display,'Barlow Condensed',sans-serif);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;overflow-wrap:anywhere}
+.pm p{margin:6px 0 0;color:var(--muted);font-size:16px;line-height:1.35}
+.pm-n{flex:none;text-align:center;color:#62c184;font-family:var(--display)}.pm-n b{display:block;font-size:40px;font-weight:800;line-height:.9}.pm-n b.now{font-size:26px;line-height:1.2;text-transform:uppercase}.pm-n small{display:block;margin-top:3px;color:var(--muted);font:500 14px var(--body)}
+.pm-a{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.pm-a .btn.btn{width:100%;min-height:54px;padding:6px 8px;font-size:17px;line-height:1.15;text-align:center;text-wrap:balance}.pm-a>:only-child{grid-column:1/-1}
+.pm-more{margin-top:14px;border-top:1px solid var(--line)}
+.pm-r{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:84px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);text-align:left;font-family:inherit;cursor:pointer}
+.pm-r>img,.pm-d{width:56px;height:70px;border-radius:8px;object-fit:cover}.pm-d{display:grid;place-content:center;text-align:center;background:var(--panel-2);border:1px solid var(--line);font-family:var(--display)}.pm-d small{font-size:14px;color:var(--muted);text-transform:uppercase}.pm-d b{font-size:26px;line-height:1}
+.pm-t b{display:block;font:700 21px/1.05 var(--display,'Barlow Condensed',sans-serif);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}.pm-t small{display:block;margin-top:3px;color:var(--muted);font-size:15px;line-height:1.3}
+.pm-r .pm-n b{font-size:28px}.pm-r .pm-n b.now{font-size:20px}
+@media (max-width:350px){.pm h2{font-size:28px}.pm-a .btn.btn{font-size:16px}}
+@media (min-width:700px){.pm{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:center;margin:20px 0 0;border-radius:22px;overflow:hidden}
+  .pm .pm-glow,.pm.tall .pm-glow{display:block;position:absolute;z-index:-1;inset:-40px;height:auto;background:center/cover no-repeat;filter:blur(38px) brightness(.34) saturate(1.2);-webkit-mask-image:none;mask-image:none}
+  .pm.tall{grid-template-columns:auto minmax(0,1fr)}.pm.tall .pm-pic{padding:0}.pm.tall .pm-pic img{height:min(56vh,460px);max-width:none;margin:0}
+  .pm-in{padding:20px clamp(20px,2.4vw,36px)}.pm h2{font-size:clamp(34px,3.4vw,52px)}.pm p{color:#d5dae1}.pm-n b{font-size:52px}.pm-n small{color:#d5dae1}
+  .pm-a{margin-top:20px}.pm-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 32px;border-top:0;margin-top:8px}}
+@media (min-width:700px) and (max-width:1250px){.pm-a{grid-template-columns:1fr}}
 @media(max-width:699px){.rl-n.az .rl-fly{display:block;margin:-12px -16px 0}.rl-n.az .rl-fly button{display:block;width:100%;border:0;padding:0;background:none}.rl-n.az .rl-fly img{display:block;width:100%;height:auto}.rl-n.az .rl-t{margin-top:10px}.rl-n.az::before{display:none}}
 .rl-dot,.rl-pill i,.rl-on i{width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block;animation:rlPulse 1.4s ease-in-out infinite}
 .rl-pill{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 10px;border-radius:4px;background:#C8161F;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em}
@@ -121,14 +140,37 @@ function num(id){if(NUM[id]===undefined){NUM[id]='';call('/event/board',{ev:id})
 /* the newer flyer made for Facebook, picked for this event's header (David, Dec 26 2026); every other event shows its own uploaded flyer */
 const AZ='e20270102ae60';
 const NEWFLY={[AZ]:'assets/flyers/arizona-invasion-facebook.jpg',e202612260224:'assets/flyers/fall-of-the-titans-fire.webp'},ART={e202612260224:'assets/flyers/fall-of-the-titans-art.webp'};
-function upcomingCover(){
-  if(ROOT||typeof EVENTS==='undefined'||!Array.isArray(EVENTS))return '';
-  const event=EVENTS.find(e=>e.id===AZ);
-  if(!event||event.status||event.cancelled||event.date!=='2027-01-02'||pacific()>event.date)return '';
-  const src=NEWFLY[AZ];
-  return `<button type="button" class="rl-az" data-zoom="${src}" aria-label="Open the Arizona Invasion flyer"><img src="${src}" width="1920" height="1005" fetchpriority="high" alt="Arizona Invasion at We-Ko-Pa, Saturday, January 2"></button>`;
-}
-function bannerInner(){if(!isLive())return upcomingCover();const e=L.ev,pr=prefs(),nm=parts(e.name),f=L.feed[0];
+/* Golf events coming up in the next 10 days go to the top of Home by themselves (David, Dec 27 2026: "the closest golf event will be the one that's
+   highlighted the most, and then the other ones will be underneath it"). Every chapter's events count, soonest first, days counted in Pacific
+   time. An event comes in 10 days before it and leaves when it is over, closed or cancelled. While one is live it keeps the top, and the rest
+   stay under it. None within 10 days: Home opens as it always did. */
+const PROMO_DAYS=10,TALL={};
+const daysOff=d=>Math.round((Date.parse(d+'T00:00:00Z')-Date.parse(pacific()+'T00:00:00Z'))/864e5);
+function promoted(){if(ROOT||typeof EVENTS==='undefined'||!Array.isArray(EVENTS))return [];
+  return EVENTS.filter(e=>{if(!/^\d{4}-\d\d-\d\d$/.test(e.date||'')||e.status||e.cancelled||e.closed||isLive(e.id))return false;const n=daysOff(e.date);return n>=0&&n<=PROMO_DAYS})
+    .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
+const pmSay=e=>{const w=typeof evSay==='function'?evSay(e):{title:e.name,time:''},f=fmtDate(e.date);return {title:w.title,when:`${f.dow}, ${f.m} ${f.d}${w.time?', '+w.time:''}`,where:typeof calmPlace==='function'?calmPlace(e.where):e.where||''}};
+const inDays=e=>{const n=daysOff(e.date);return n<=0?'<b class="now">Today</b>':`<b>${n}</b><small>${n===1?'day':'days'}</small>`};
+function promoHTML(){const all=promoted();if(!all.length)return '';const live=isLive(),e=live?null:all[0],rest=live?all:all.slice(1);let h='';
+  if(e){const w=pmSay(e),fly=NEWFLY[e.id]||e.flyer||(/assets\/flyers\//.test(e.img||'')?e.img:''),src=fly||'assets/old-site/2026/06/IMG_5442-hero.webp',tall=src in TALL?TALL[src]:!!fly&&!NEWFLY[e.id];
+    const pay=e.zelle?`<button type="button" class="btn ghost" data-zelle="${esc(e.id)}">Pay with Zelle</button>`:e.url?`<a class="btn ghost" href="${safeUrl(e.url)}" ${ext}>Register</a>`:'',more=`<button type="button" class="btn ghost" data-pmev="${esc(e.id)}">Event details</button>`;
+    const out=typeof visitor==='function'&&visitor(),acts=out?`<button type="button" class="btn" data-evsign="${esc(e.id)}">Sign up for the event</button>${pay||more}`:(pay?pay.replace('btn ghost','btn')+more:more.replace('btn ghost','btn'));
+    const img=`<img class="pm-i" src="${esc(src)}" alt="${fly?'Flyer for '+esc(w.title):''}" fetchpriority="high">`;
+    h=`<section class="pm${tall?' tall':''}" aria-label="Next golf event"><div class="pm-glow" style="background-image:url('${esc(src)}')"></div>
+     <div class="pm-pic">${fly?`<button type="button" data-zoom="${esc(src)}" aria-label="Open the flyer for ${esc(w.title)}">${img}</button>`:img}</div>
+     <div class="pm-in"><div class="pm-h"><div><h2>${esc(w.title)}</h2><p>${esc(w.when)}<br>${esc(w.where)}</p></div><span class="pm-n">${inDays(e)}</span></div><div class="pm-a">${acts}</div></div></section>`}
+  if(rest.length)h+=`<div class="pm-more" role="group" aria-label="${live?'Coming up':'Also coming up'}">${rest.map(x=>{const w=pmSay(x),f=fmtDate(x.date),fly=x.flyer||(/assets\/flyers\//.test(x.img||'')?x.img:'')||NEWFLY[x.id];
+    return `<button type="button" class="pm-r" data-pmev="${esc(x.id)}">${fly?`<img src="${esc(fly)}" alt="" loading="lazy">`:`<span class="pm-d" aria-hidden="true"><small>${f.m}</small><b>${f.d}</b></span>`}<span class="pm-t"><b>${esc(w.title)}</b><small>${esc(w.when)}<br>${esc(w.where)}</small></span><span class="pm-n">${inDays(x)}</span></button>`}).join('')}</div>`;
+  return h}
+/* a flyer can be tall or wide: know which once it has loaded, and remember */
+document.addEventListener('load',e=>{const i=e.target;if(!i.classList||!i.classList.contains('pm-i')||!i.naturalWidth)return;const t=i.naturalHeight>i.naturalWidth;TALL[i.getAttribute('src')]=t;i.closest('.pm').classList.toggle('tall',t)},true);
+/* to that event's own card on the Events page */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pmev]');if(!b)return;const id=b.dataset.pmev;
+  if(typeof locked==='function'&&locked('events')){location.href=id==='rc27'?'/raider-cup/':'/events/';return}
+  goSub('events',id==='rc27'?'cup':'up');
+  setTimeout(()=>{const c=document.getElementById('ev-'+id);if(c)c.scrollIntoView({block:'start'})},350)});
+function bannerInner(){return isLive()?liveInner()+promoHTML():promoHTML()}
+function liveInner(){const e=L.ev,pr=prefs(),nm=parts(e.name),f=L.feed[0];
   const sub=[nm.slice(1).map(calm).join(', '),parts(e.where).map(calm).join(', '),e.start].filter(Boolean).map(esc).join('<br>');
   /* the flyer as it is right now (it can change while the page is open); only an uploaded flyer counts, never the stand-in club photo */
   const now=typeof EVENTS!=='undefined'&&Array.isArray(EVENTS)&&EVENTS.find(x=>x.id===e.id)||e,fly=!ROOT&&NEWFLY[e.id]||now.flyer||'',out=!ROOT&&matchMedia('(min-width:700px)').matches&&typeof visitor==='function'&&visitor(),bg=fly?` style="background-image:url('${esc(fly)}')"`:'';
@@ -249,5 +291,5 @@ if(!ROOT&&location.hash==='#signin'&&typeof openSignIn==='function'){try{history
 
 poll();setInterval(()=>{if(!document.hidden)poll()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-L.at>10000)poll()});
-window.RNGCLIVE={banner,card,isLive,poll,alertSheet,talkSheet,ev:()=>isLive()?L.ev:null};
+window.RNGCLIVE={banner,promoted,card,isLive,poll,alertSheet,talkSheet,ev:()=>isLive()?L.ev:null};
 })();
