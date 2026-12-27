@@ -26,7 +26,7 @@ function events(){try{if(typeof XEV!=='undefined'&&XEV&&typeof EVENTS==='object'
   try{if(typeof EVENTS!=='undefined'&&Array.isArray(EVENTS)&&typeof SCORECARD_EVENTS!=='undefined')
   return EVENTS.filter(e=>SCORECARD_EVENTS.includes(e.id)).map(e=>Object.assign({start:(FALLBACK.find(f=>f.id===e.id)||{}).start||''},e))}catch(e){}return FALLBACK}
 const pacific=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());   /* YYYY-MM-DD */
-let preview=false;try{if(/[?&#]livepreview/.test(location.search+location.hash))sessionStorage.setItem('rngc-live-preview','1');preview=sessionStorage.getItem('rngc-live-preview')==='1'}catch(e){}
+let preview=false;try{if(!window.RNGCSTORE&&/[?&#]livepreview/.test(location.search+location.hash))sessionStorage.setItem('rngc-live-preview','1');preview=sessionStorage.getItem('rngc-live-preview')==='1'}catch(e){}
 function pickEvent(){const t=pacific(),evs=events();return evs.find(e=>e.date===t)||(preview?evs.filter(e=>e.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0]:null)||null}
 
 const L={ev:null,live:false,feed:[],talkOn:true,lines:[],admin:false,at:0};

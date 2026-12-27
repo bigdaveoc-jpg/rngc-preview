@@ -13,9 +13,9 @@ let mem=null,busy=null,failAt=0;
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-/* where the course is: the hole map's green, else the course's own spot, else where the phone is */
+/* where the course is: the hole map's green, else the course's own spot. Never the phone's own spot: that stays on the phone */
 function spot(n){try{const m=CO().maps&&(CO().maps[n]||CO().maps[1]);if(m&&m.gc)return m.gc;const c=CO();if(c&&c.lat!=null)return[c.lat,c.lng]}catch(e){}
-  const f=window.RNGC_FIX;return f?[f.lat,f.lng]:null}
+  return null}
 const keyOf=p=>p[0].toFixed(2)+','+p[1].toFixed(2);
 const j=u=>fetch(u,{headers:{Accept:'application/geo+json'}}).then(r=>{if(!r.ok)throw new Error('weather '+r.status);return r.json()});
 const mph=v=>v==null?null:v*0.621371;   /* NWS readings come in km/h */
