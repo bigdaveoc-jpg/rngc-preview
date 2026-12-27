@@ -3,6 +3,8 @@
    theirs on the left and yours on the right, with the text box at the bottom. Any member on the app can message any other.
    The sign-in server keeps every message (GET /msg/chats, POST /msg/send, /msg/read, /msg/hide). Club and chapter news lands here
    too, as its own conversation. Leaders keep their tools: join requests, sign-up links and the news form (openCompose in index.html).
+   A message to several leaders is shared by them (David, Dec 26 2026): the first answer clears it for all, and each sees every answer.
+   Another leader's answer comes with m.team; m.shared = the others will see what I answer.
    MSG.items holds both sides of every conversation, oldest first. */
 (function(){
 const css=`
@@ -98,6 +100,7 @@ async function load(quiet,full){
     const wait=(MSG.items||[]).filter(m=>m.wait||m.fail||C.old&&m.mine),had=new Set((MSG.items||[]).map(m=>m.id));
     const got=r.items.map(m=>{m.from=m.by;if(C.seen.has(m.id))m.read=true;if(MSG.items&&!had.has(m.id))m.fresh=true;return m}),ids=new Set(got.map(m=>m.id));
     MSG.items=(since?[...(MSG.items||[]).filter(m=>!ids.has(m.id)&&!m.wait&&!m.fail),...got]:got).concat(wait.filter(m=>!ids.has(m.id)));
+    const done=new Set();r.items.forEach(m=>m.team&&m.team.clear.forEach(i=>done.add(i)));if(done.size)MSG.items.forEach(m=>{if(done.has(m.id))m.read=true});
     if(C.old)MSG.items.sort((a,b)=>a.ts-b.ts);
     if(r.last)C.last=r.last;C.err='';
     if(!MSG.perm)MSG.perm=await authCall('/msg/people',null,t);
@@ -120,7 +123,7 @@ const face=(key,name,pid)=>ICON[key[0]]?`<span class="av"><i class="ph-fill ph-$
 const plain=s=>/^(re:|message from |reply$)/i.test(s||'')?'':s||'';   /* a subject only shows when it says something */
 /* a form from the club site: the name, email and phone show in the card under it, so the bubble keeps just their words */
 const words=m=>{if(!m.outside)return m.body;const t=m.body.replace(/^(Name|Email|Phone): .*\n?/gm,'').replace(/\n*Sent from the club site without signing in.*$/s,'').trim();return t||m.body};
-const peek=m=>(m.me?'You: ':/^(c:|leaders)/.test(m.key)?firstOf(m.by)+': ':'')+(plain(m.subject)?plain(m.subject)+'. ':'')+words(m);
+const peek=m=>(m.me?'You: ':m.team||/^(c:|leaders)/.test(m.key)?firstOf(m.by)+': ':'')+(plain(m.subject)?plain(m.subject)+'. ':'')+words(m);
 function show(){C.gone=false;if(!DIR.items)loadDir();draw();load(true)}
 function draw(){if(S.tab==='messages'&&!locked('messages'))list();if(C.open)thread()}
 function list(){
@@ -157,17 +160,20 @@ function side(c){const k=C.open.key;   /* under the name */
   if(k==='leaders')return 'Your chapter president and the club';
   if(k[0]==='c')return 'Club news';if(k[0]==='r')return 'Reports';if(k[0]==='x')return 'From the club site';if(k[0]==='g')return 'Each got it on their own';
   const m=mem(k.slice(2));return m?chapLine(m)+(roleTag(m)?', '+roleTag(m).toLowerCase():''):''}
-function rowsHTML(c){let h='',prev=null;const L=c?c.rows:[];
+const team=c=>!!c&&c.rows.some(m=>m.team);
+/* what I type goes back to a message the other leaders got too, so they will see it */
+const shared=c=>{const l=c&&[...c.rows].reverse().find(m=>!m.me&&!m.team);return !!l&&!!l.shared};
+function rowsHTML(c){let h='',prev=null;const L=c?c.rows:[],many=team(c);
   L.forEach((m,i)=>{const nx=L[i+1],gap=!prev||m.ts-prev.ts>3600,same=prev&&!gap&&prev.me===m.me&&prev.by===m.by;
     const lastOf=!nx||nx.me!==m.me||nx.by!==m.by||nx.ts-m.ts>3600;
     if(gap)h+=`<div class="cday">${stamp(m.ts)}</div>`;
-    if(!m.me&&!same&&/^(c:|leaders)/.test(m.key))h+=`<div class="cby">${esc(m.by)}</div>`;
+    if(!m.me&&!same&&(many||/^(c:|leaders)/.test(m.key)))h+=`<div class="cby">${esc(m.by)}</div>`;
     const s=plain(m.subject);
     h+=`<div class="bub${m.me?' me':''}${lastOf?' last':''}${m.wait?' wait':''}${m.fresh?' new':''}"><span class="sr">${m.me?'You':esc(firstOf(m.by))}, ${clock(at(m.ts))}: </span>${s&&s!==m.body?`<b>${esc(s)}</b>`:''}${link(words(m))}</div>`;m.fresh=false;
     if(m.fail)h+=`<button type="button" class="cst" data-cretry="${esc(m.id)}">${esc(m.fail)} Tap to try again.</button>`;
     else if(m.wait)h+='<div class="cst">Sending</div>';
     else if(m.me&&i===L.length-1)h+=`<div class="cst">${m.sent?`Sent to ${m.sent.n>1?m.sent.n+' members':firstOf(c.name)}${m.sent.emailed?', emailed too':''}`:'Sent'}</div>`;
-    if(!m.me&&m.replied&&m.replied.by!==firstOf((S.authMe||{}).name))h+=`<div class="cst l">Answered by ${esc(m.replied.by)}</div>`;
+    if(!m.me&&!many&&m.replied&&m.replied.by!==firstOf((S.authMe||{}).name))h+=`<div class="cst l">Answered by ${esc(m.replied.by)}</div>`;
     prev=m});
   const w=c&&[...c.rows].reverse().find(x=>x.contact);   /* leaders: somebody who isn't set up yet */
   if(w&&(w.outside||!w.contact.setUp)){const p=w.contact,f=esc(firstOf(p.name)),tel=(p.phone||'').replace(/[^0-9+]/g,'');
@@ -186,9 +192,9 @@ function thread(first){
   const h=rowsHTML(c)||(C.busy&&!MSG.items?'':`<p class="mempty"><span>${tg?'This is the start of your messages with '+esc(k==='leaders'?'the club leaders':firstOf(name))+'.':''}</span></p>`);
   if(h!==C.html){log.innerHTML=h;C.html=h.replace(/ new"/g,'"')}
   /* the box, kept as is while typing */
-  const from=c&&[...c.rows].reverse().find(x=>!x.me&&x.byPid),f=tg?'box':'none:'+(from?from.byPid:'')+(lead()?1:0)+(mem(pid)?1:0);
-  if(f!==C.foot){C.foot=f;const ft=box.querySelector('.cfoot');
-    ft.innerHTML=tg?`${tg.mail?`<p class="cnote">Goes to ${esc(firstOf(name))} by email. The answer comes to your email.</p>`:''}<form class="cbox"><textarea rows="1" maxlength="2000" aria-label="${esc(tg.ph)}" placeholder="${esc(tg.ph)}" enterkeyhint="send"></textarea><button class="csend" type="submit" aria-label="Send" disabled><i class="ph-bold ph-arrow-up"></i></button></form>`
+  const from=c&&[...c.rows].reverse().find(x=>!x.me&&!x.team&&x.byPid),sh=!!tg&&shared(c),f=tg?'box'+(sh?1:0):'none:'+(from?from.byPid:'')+(lead()?1:0)+(mem(pid)?1:0);
+  if(f!==C.foot){C.foot=f;keep();const ft=box.querySelector('.cfoot');
+    ft.innerHTML=tg?`${tg.mail?`<p class="cnote">Goes to ${esc(firstOf(name))} by email. The answer comes to your email.</p>`:''}${sh?'<p class="cnote">The other leaders see your answer too.</p>':''}<form class="cbox"><textarea rows="1" maxlength="2000" aria-label="${esc(tg.ph)}" placeholder="${esc(tg.ph)}" enterkeyhint="send"></textarea><button class="csend" type="submit" aria-label="Send" disabled><i class="ph-bold ph-arrow-up"></i></button></form>`
      :k[0]==='p'?`<div class="cbox"><p class="meta" style="margin:8px 4px">${C.old&&!lead()?'For now you can write to your club leaders.':esc(firstOf(name))+' isn\'t on the app yet.'}</p>${lead()?`<button type="button" class="btn" data-cmail="${esc(pid)}">Email instead</button>`:''}</div>`
      :`<div class="cbox">${from?`<button type="button" class="btn ghost" data-cto="${esc(from.byPid)}">Message ${esc(firstOf(from.by))}</button>`:''}${k[0]==='c'&&lead()?'<button type="button" class="btn" data-cnews>Send news</button>':''}</div>`;
     const t=ft.querySelector('textarea');if(t){t.value=C.draft[k]||'';fitBox(t);if(!PHONE()||first&&!c)t.focus({preventScroll:true})}}
@@ -228,7 +234,7 @@ function to(pid,name){const m=mem(pid)||{};if(S.tab!=='messages')setTab('message
 function news(o){shut();setTimeout(()=>openCompose(o),330)}
 
 /* ---------- more: report, block, put away ---------- */
-function more(){const c=conv(C.open.key);if(!c)return;const m=[...c.rows].reverse().find(x=>!x.me&&x.byPid),gone=c.gone;
+function more(){const c=conv(C.open.key);if(!c)return;const m=[...c.rows].reverse().find(x=>!x.me&&!x.team&&x.byPid),gone=c.gone;
   openSheet(`<h3>${esc(c.name)}</h3><button type="button" class="btn full ghost" id="cAway">${gone?'Bring it back':'Put this away'}</button>
    ${m?'<button type="button" class="btn full ghost danger" id="cRpt"><i class="ph-bold ph-flag"></i> Report or block</button>':''}<button type="button" class="btn full ghost" data-zoomclose>Cancel</button>`);
   $('#cAway').addEventListener('click',()=>{closeSheet();away(c,!gone)});
