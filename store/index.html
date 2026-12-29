@@ -42,6 +42,10 @@ input:focus,select:focus{outline:2px solid var(--silver);outline-offset:1px}
 .sizes button{min-width:56px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 15px Barlow,sans-serif;cursor:pointer}
 .sizes button[aria-pressed="true"]{background:var(--silver);color:#0a0b0d;border-color:var(--silver)}
 .sizes button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.paywith{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.paywith button{min-height:48px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 16px Barlow,sans-serif;cursor:pointer}
+.paywith button[aria-pressed="true"]{background:var(--silver);color:#0a0b0d;border-color:var(--silver)}
+.paynote{font-size:14px;margin:8px 0 0}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1.4fr .7fr .9fr;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:16px;border:0;border-radius:6px;background:var(--silver);color:#0a0b0d;font:700 17px Barlow,sans-serif;cursor:pointer;text-decoration:none}
@@ -69,19 +73,22 @@ footer.pol{display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--l
 <main id="app"><p class="muted">Loading the store.</p></main>
 <footer class="pol"><a href="/store-policy/">Store policy</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
 </div>
-<script src="/pay.js?v=10"></script>
+<script src="/pay.js?v=11"></script>
 <script>
 const API=(()=>{try{const o=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rngc-club-api');if(o)return o}catch(e){}return 'https://raidernationgolfclub.com/api/club'})();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=c=>'$'+(c/100).toLocaleString(undefined,{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const STATES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
-let CAT=null,MODE='test',NOTE='',ASKSHIP=true;
+let CAT=null,MODE='test',NOTE='',ASKSHIP=true,CHG={ship:false,tax:[],card:0};
 const api=(path,body)=>fetch(API+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})
   .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'The club server had a problem. Try again.');return j});
 const priceOf=p=>{if(!p.variants)return money(p.price);const v=p.variants.filter(x=>!x.soldOut).map(x=>x.price);if(!v.length)return 'Sold out';const lo=Math.min(...v),hi=Math.max(...v);return lo===hi?money(lo):money(lo)+' to '+money(hi)};
 function testBar(){$('#testbar').innerHTML=MODE==='live'?'':`<div class="test" role="note">TEST STORE: ${MODE==='test'?'no card is asked for and no money moves.':MODE==='elavon-demo'?'Elavon demo account, use a test card. No real money moves.':'Stripe test mode, use card 4242 4242 4242 4242. No real money moves.'}</div>`}
-function load(){return CAT?Promise.resolve():api('/store/products').then(j=>{CAT=j.products||[];MODE=j.mode;ASKSHIP=j.askShip!==undefined?!!j.askShip:MODE==='test';NOTE=j.shippingNote||'';testBar()})}
+function load(){return CAT?Promise.resolve():api('/store/products').then(j=>{CAT=j.products||[];MODE=j.mode;ASKSHIP=j.askShip!==undefined?!!j.askShip:MODE==='test';NOTE=j.shippingNote||'';CHG=j.charges||CHG;testBar()})}
+/* items, shipping, sales tax, card processing: the club server works them out; this only shows them */
+const linesHTML=o=>rngcLines(o).map(l=>`<div><span>${esc(l.label)}</span><span>${money2(l.amt)}</span></div>`).join('');
+const money2=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 function home(){const groups=[...new Set(CAT.map(p=>p.group))];
   $('#app').innerHTML=groups.map(g=>`<h2>${esc(g)}</h2><div class="grid">${CAT.filter(p=>p.group===g).map(p=>`<a class="card prod" href="#/p/${esc(p.id)}">
@@ -102,7 +109,7 @@ function zellePage(p){
      :`<p>Pay for this event with Zelle. The code is on the event in the <a href="/#events">club app</a>.</p>`}).catch(()=>{$('#zel').innerHTML=`<p>Pay for this event with Zelle. The code is on the event in the <a href="/#events">club app</a>.</p>`})}
 let PICK={};
 function product(id){const p=CAT.find(x=>x.id===id);if(!p){$('#app').innerHTML='<p>That item isn\'t in the store. <a href="#/">See everything</a></p>';return}
-  PICK={id:p.id,variant:null,qty:1};
+  PICK={id:p.id,variant:null,qty:1,card:'credit'};
   /* Events are Zelle only (David, Dec 23 2026: "take down the credit card payment option for events, zelle only").
      The ticket page shows the event's Zelle QR from Event setup in place of the card form. */
   if(p.group==='Events'){zellePage(p);return}
@@ -122,13 +129,28 @@ function product(id){const p=CAT.find(x=>x.id===id);if(!p){$('#app').innerHTML='
       <div class="row3"><div><label for="ci">City</label><input id="ci" autocomplete="address-level2"></div>
        <div><label for="stt">State</label><select id="stt" autocomplete="address-level1"><option value="">-</option>${STATES.map(s=>`<option>${s}</option>`).join('')}</select></div>
        <div><label for="zp">Zip</label><input id="zp" inputmode="numeric" autocomplete="postal-code"></div></div>`:''}
-     ${p.ship?`<p class="muted" style="font-size:14px;margin:10px 0 0">${esc(NOTE)}</p>`:''}
-     <div class="sum" id="sum"></div>
+     ${p.ship&&NOTE?`<p class="muted" style="font-size:14px;margin:10px 0 0">${esc(NOTE)}</p>`:''}
+     ${CHG.card?rngcPayWith(CHG.card):''}
+     <div class="sum" id="sum" aria-live="polite"></div>
      <p class="muted agree">Paying means you agree to the <a href="/store-policy/">store policy</a>: shipping, refunds and exchanges.</p>
      <button class="btn" id="go" type="submit">Pay</button><div class="err" id="err" role="alert"></div>
     </form></div></div>`;
   const total=()=>{const v=p.variants?p.variants.find(x=>x.id===PICK.variant):null;const each=v?v.price:(p.variants?null:p.price);return each==null?null:each*PICK.qty};
-  const sum=()=>{const t=total();$('#sum').innerHTML=t==null?'<div class="muted">Pick a size to see your total.</div>':`<div class="tot"><span>Total</span><span>${money(t)}</span></div>`;$('#go').textContent=t==null?'Pick a size':'Pay '+money(t)};
+  const extras=CHG.card||(p.ship&&(CHG.ship||CHG.tax.length));let Q=null,turn=0,wait=0;
+  const shipTo=()=>shipForm?{address1:$('#a1').value.trim(),address2:$('#a2').value.trim(),city:$('#ci').value.trim(),state_code:$('#stt').value,zip:$('#zp').value.trim()}:null;
+  const shipDone=s=>s&&s.address1&&s.city&&s.state_code&&/^\d{5}(-\d{4})?$/.test(s.zip);
+  const order=()=>({items:[{id:p.id,variant:PICK.variant,qty:PICK.qty}],card:PICK.card});
+  const show=()=>{const t=total(),go=$('#go');if(t==null){$('#sum').innerHTML='<div class="muted">Pick a size to see your total.</div>';go.textContent='Pick a size';return}
+    if(!extras){$('#sum').innerHTML=`<div class="tot"><span>Total</span><span>${money(t)}</span></div>`;go.textContent='Pay '+money(t);return}
+    if(!Q){$('#sum').innerHTML='<div class="muted">Adding it up.</div>';go.textContent='Pay';return}
+    $('#sum').innerHTML=linesHTML(Q)+(Q.needAddress?'<div class="muted"><span>Sales tax</span><span>Add your address</span></div>':'')+`<div class="tot"><span>${Q.needAddress?'Total so far':'Total'}</span><span>${money2(Q.total)}</span></div>`;
+    go.textContent=Q.needAddress?'Pay':'Pay '+money2(Q.total)};
+  /* ask the club server for the lines; a slow answer to an older question is dropped */
+  const ask=()=>{const s=shipTo(),n=++turn,b=order();if(shipDone(s))b.ship=s;
+    return api('/store/quote',b).then(q=>{if(n===turn){Q=q;$('#err').textContent='';show()}return q},x=>{if(n===turn){Q=null;$('#sum').innerHTML='';$('#err').textContent=x.message}throw x})};
+  const sum=()=>{if(extras&&total()!=null){Q=null;ask().catch(()=>{})}show()};
+  if(extras&&shipForm)['a1','ci','stt','zp'].forEach(k=>$('#'+k).addEventListener(k==='stt'?'change':'input',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(total()!=null&&(shipDone(shipTo())||Q&&!Q.needAddress))sum()},500)}));
+  document.querySelectorAll('[data-paycard]').forEach(b=>b.onclick=()=>{PICK.card=b.dataset.paycard;document.querySelectorAll('[data-paycard]').forEach(x=>x.setAttribute('aria-pressed',x===b));sum()});
   document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{PICK.variant=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));sum()});
   const q=$('#qty');if(q)q.onchange=()=>{PICK.qty=+q.value;sum()};
   sum();
@@ -137,17 +159,19 @@ function product(id){const p=CAT.find(x=>x.id===id);if(!p){$('#app').innerHTML='
     const buyer={name:$('#nm').value.trim(),email:$('#em').value.trim(),phone:$('#phn').value.trim(),chapter:p.chapter||''};
     if(buyer.name.length<2){err.textContent='Add your name.';$('#nm').focus();return}
     if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(buyer.email)){err.textContent='Add a good email so we can send your receipt.';$('#em').focus();return}
-    const body={items:[{id:p.id,variant:PICK.variant,qty:PICK.qty}],buyer};
-    if(shipForm)body.ship={name:buyer.name,address1:$('#a1').value,address2:$('#a2').value,city:$('#ci').value,state_code:$('#stt').value,zip:$('#zp').value,phone:buyer.phone};
+    const body=Object.assign(order(),{buyer});
+    if(shipForm){body.ship=Object.assign({name:buyer.name,phone:buyer.phone},shipTo());if(!shipDone(body.ship)){err.textContent='Add the full shipping address.';$(!body.ship.address1?'#a1':!body.ship.city?'#ci':!body.ship.state_code?'#stt':'#zp').focus();return}}
     try{localStorage.setItem('rngc-store-buyer',JSON.stringify({name:buyer.name,email:buyer.email,phone:buyer.phone}))}catch(e){}
-    const go=$('#go');go.disabled=true;go.textContent='Opening checkout';
-    api('/store/checkout',body).then(j=>{rngcPay(j,()=>{go.disabled=false;sum()},{api:API,email:buyer.email})}).catch(x=>{err.textContent=x.message;go.disabled=false;sum()})}}
+    const go=$('#go');clearTimeout(wait);go.disabled=true;go.textContent='Opening checkout';
+    /* the buyer pays the total they were shown: if it moved, they see the new one first */
+    const seen=Q&&!Q.needAddress?Q.total:null;
+    (extras?ask().then(q=>{if(seen!==q.total)throw new Error('Your total is '+money2(q.total)+'. Tap Pay to go on.');body.expect=q.total}):Promise.resolve()).then(()=>api('/store/checkout',body)).then(j=>{rngcPay(j,()=>{go.disabled=false;sum()},{api:API,email:buyer.email})}).catch(x=>{err.textContent=x.message;go.disabled=false;if(!extras||Q)show();else go.textContent='Pay'})}}
 
 function orderView(o,k,extra){const st={paid:'Paid',waiting:'Waiting for payment',declined:'Not paid'}[o.status]||o.status;
   return `<div class="card pane center"><div class="muted" style="font-size:14px">Order ${esc(o.id)}</div>
    <h1 style="margin-top:4px">${o.status==='paid'?'Thank you, '+esc((o.name||'').split(' ')[0]):o.status==='declined'?'Payment didn\'t go through':'Almost done'}</h1>
    <span class="status st-${esc(o.status)}">${esc(st)}${o.mode!=='live'?' · test':''}</span>
-   <div class="sum">${o.items.map(i=>`<div><span>${esc(i.name)}${i.qty>1?' x '+i.qty:''}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}<div class="tot"><span>Total</span><span>${money(o.total)}</span></div></div>
+   <div class="sum">${o.items.map(i=>`<div><span>${esc(i.name)}${i.qty>1?' x '+i.qty:''}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}${linesHTML(o).replace(/^<div>.*?<\/div>/,'')}<div class="tot"><span>Total</span><span>${o.lines&&o.lines.length?money2(o.total):money(o.total)}</span></div></div>
    ${extra||''}</div>`}
 function testpay(id,k){api('/store/order',{order:id,k}).then(j=>{const o=j.order;
   if(o.status!=='waiting'){location.hash='#/done/'+id+'/'+k;return}
@@ -169,10 +193,12 @@ function memberBox(m){if(!m)return'';
   return`<div class="welcome"><b>Dues paid, thanks.</b><p class="muted">${m.duesTo?'Membership good through '+esc(fmtDay(m.duesTo))+'. ':''}Sign in to the club app like always.</p></div>`}
 function fmtDay(d){const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
 // Ross's "check Converge" email link: /store/?mp=ORDER&t=TOKEN. Shows the order, one tap marks it paid (Dec 5 2026 stopgap)
+/* when the card company adds the fee, the invoice in Converge is with it (credit) or without it (debit) */
+const markFor=o=>o.send!=null&&o.send!==o.total?money2(o.total)+' (credit) or '+money2(o.send)+' (debit)':o.lines&&o.lines.length?money2(o.total):money(o.total);
 function mark(id,t,confirm){api('/store/mark-paid',confirm?{order:id,t,confirm:1}:{order:id,t}).then(j=>{const o=j.order;
   const who=`<p class="muted" style="margin-top:12px">${esc(o.name||'')} · ${esc(j.email||'')}</p>`;
   $('#app').innerHTML=orderView(o,'',o.status==='paid'?who+`<p style="margin-top:12px"><b>Marked paid.</b> ${j.member&&j.member.new?"They're on the club list and got the welcome email.":o.items.some(i=>/^mem-/.test(i.id))?'They were already on the club list.':''}</p>`
-    :o.status==='waiting'?who+`<p class="muted" style="margin-top:12px">Only tap this once you see invoice ${esc(o.id)} for ${money(o.total)}, approved, in Converge.</p><button class="btn" id="mp">I see it in Converge: mark paid</button><div class="err" id="err" role="alert"></div>`
+    :o.status==='waiting'?who+`<p class="muted" style="margin-top:12px">Only tap this once you see invoice ${esc(o.id)} for ${markFor(o)}, approved, in Converge.</p><button class="btn" id="mp">I see it in Converge: mark paid</button><div class="err" id="err" role="alert"></div>`
     :who);
   const b=$('#mp');if(b)b.onclick=()=>{b.disabled=true;mark(id,t,true)}}).catch(x=>{$('#app').innerHTML='<p>'+esc(x.message)+'</p>'})}
 function cancel(id,k){$('#app').innerHTML=`<div class="card pane center"><h1>Checkout canceled</h1><p class="muted">Nothing was charged.</p><a class="btn" href="#/">Back to the store</a></div>`}

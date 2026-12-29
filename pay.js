@@ -47,6 +47,17 @@
     if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
     wrap = frame = onResize = null;
   }
+  // An order's lines (shipping, sales tax, card processing) come worked out from the club server, never from the page.
+  window.rngcLines = function (o) {
+    var l = o.lines || [];
+    return l.length || o.needAddress ? [{ label: 'Items', amt: o.subtotal }].concat(l) : [];
+  };
+  // Credit card or debit card, shown only when the club passes on the card fee. Debit never pays it (card company rule).
+  window.rngcPayWith = function (pct) {
+    return '<div class="paywith" role="group" aria-label="Pay with"><button type="button" data-paycard="credit" aria-pressed="true">Credit card</button>' +
+      '<button type="button" data-paycard="debit" aria-pressed="false">Debit card</button></div><p class="muted help paynote">Credit cards add ' + pct + '% for card processing. Debit cards don\'t.</p>';
+  };
+
   function invoice(o, opt) {
     var d = new Date((o.at || Date.now() / 1000) * (o.at > 1e12 ? 1 : 1000));
     var date = isNaN(d) ? new Date() : d;
@@ -59,7 +70,8 @@
       '<div><span>Date</span><b>' + date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</b></div></div>' +
       '<div class="rp-to"><span>Billed to</span><b>' + esc(o.name) + '</b>' + (opt && opt.email ? '<div>' + esc(opt.email) + '</div>' : '') + '</div>' +
       '<table class="rp-t"><thead><tr><th>Item</th><th class="q">Qty</th><th class="a">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div class="rp-line"><span>Subtotal</span><span>' + money(o.total) + '</span></div>' +
+      '<div class="rp-line"><span>Subtotal</span><span>' + money(o.subtotal == null ? o.total : o.subtotal) + '</span></div>' +
+      (o.lines || []).map(function (l) { return '<div class="rp-line"><span>' + esc(l.label) + '</span><span>' + money(l.amt) + '</span></div>'; }).join('') +
       '<div class="rp-line rp-total"><span>Total due, USD</span><span>' + money(o.total) + '</span></div>' +
       '<p class="rp-note">Your card statement will show ALPHA TEAM GOLF. Card details go straight to Elavon, our card processor; the club never sees your card number.</p>' +
       '<p class="rp-foot">Powered by ATG</p></div>';
