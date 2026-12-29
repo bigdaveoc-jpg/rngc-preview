@@ -612,6 +612,12 @@ h2.pagehead{margin-top:18px}
 .joinform .jcol{display:grid;gap:0}
 .jstep{font-family:var(--display);font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--silver-2);margin:4px 0 2px}
 .jsq{border-radius:6px}
+.paywith{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.paywith button{min-height:48px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--text);font:600 16px var(--body);cursor:pointer}
+.paywith button[aria-pressed="true"]{background:var(--silver);color:#0a0b0d;border-color:var(--silver)}
+.paynote{margin:8px 0 0}
+.paysum{margin-top:12px}.paysum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--text)}
+.paysum .tot{font-weight:700;font-size:18px;border-top:1px solid var(--line);margin-top:4px;padding-top:9px}
 .jstart{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;margin-top:22px;padding:16px;border-radius:6px}
 .jstart>i{font-size:30px;color:var(--silver)}
 .jstart b{display:block;font-family:var(--display);font-size:20px;text-transform:uppercase}
@@ -1669,7 +1675,7 @@ const hmHead=(t,r)=>`<div class="hmh"><h2>${t}</h2>${r||''}</div>`;
 const pageHead=(title,sub)=>`<h2 class="sec pagehead">${title}</h2>${sub?`<p class="sub">${sub}</p>`:''}`;
 function renderHome(){
   const pg=S.hpage||'overview',v=$('#v-home');let h;
-  if(pg==='join')h=subChips('home')+joinHTML();
+  if(pg==='join'){h=subChips('home')+joinHTML();setTimeout(joinFees,0)}
   else if(pg==='leaders')h=subChips('home')+leadersHTML();
   else if(pg==='shop')h=subChips('home')+shopHTML();
   else if(pg==='sponsors')h=subChips('home')+sponsorsHTML();
@@ -1755,7 +1761,7 @@ function joinHTML(){
       <label for="jm">Anything the president should know?</label><textarea class="field" id="jm" maxlength="500" placeholder="Where you play, who you golf with, events you want in on">${S.invite?'Invited by '+esc(S.invite.by)+'. ':''}</textarea>
      </details>
      <input id="jweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-     <div class="jstep" style="margin-top:16px">3. Pay</div>
+     <div class="jstep" style="margin-top:16px">3. Pay</div><div id="joinSum" aria-live="polite"></div>
      <p class="si-msg" id="joinMsg" role="status"></p>
      <button class="btn full jsq" type="submit" id="joinPay" style="width:100%;margin-top:6px"><i class="ph-bold ph-lock-simple"></i> ${payWord()} $${plan.price}</button>
      <p class="help">You type your card on our card company's secure page; we never see it. ${me?'':'Your chapter president hears the minute you join.'}</p>
@@ -1807,6 +1813,18 @@ function joinCheck(d,msg,needCity){
   return true}
 /* short Facebook group links (/g1 to /g33): the join request says which group sent the person (David, Dec 3) */
 function srcNote(){let g='';try{g=sessionStorage.getItem('rngcSrc')||''}catch(e){}return /^g\d{1,2}$/.test(g)?'[Facebook group '+g.slice(1)+'] ':''}
+/* the card fee on dues, once a club admin turns it on (shop, Shipping, tax and card fee). Until then nothing shows and the button keeps the plain price */
+let JQ=null,JCARD='credit',JTURN=0,JCHG=null;
+const usd2=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const joinItems=()=>[{id:MEM_ID[(document.querySelector('input[name=jc]:checked')||{}).value],qty:1}];
+const joinPost=(p,b)=>fetch(JOIN_API+p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||'The club server had a problem. Try again.');return j}));
+function joinQuote(){const n=++JTURN;return joinPost('/store/quote',{items:joinItems(),card:JCARD}).then(q=>{if(n!==JTURN)return q;JQ=q;const b=$('#joinPay'),box=$('#joinSum');if(!box||!b)return q;
+  box.innerHTML=rngcPayWith(JCHG).replace(/aria-pressed="\w+"/g,'aria-pressed="false"').replace('data-paycard="'+JCARD+'" aria-pressed="false"','data-paycard="'+JCARD+'" aria-pressed="true"')
+   +'<div class="paysum">'+(q.lines.length?rngcLines(q).map(l=>`<div><span>${l.label==='Items'?'Membership, 1 year':esc(l.label)}</span><span>${usd2(l.amt)}</span></div>`).join(''):`<div><span>Membership, 1 year</span><span>${usd2(q.subtotal)}</span></div>`)+`<div class="tot"><span>Total</span><span>${usd2(q.total)}</span></div></div>`;
+  b.innerHTML='<i class="ph-bold ph-lock-simple"></i> '+payWord()+' '+usd2(q.total);return q})}
+function joinFees(){if(!$('#joinSum'))return;(JCHG==null?joinPost('/store/products').then(j=>{JCHG=(j.charges||{}).card||0}):Promise.resolve()).then(()=>{if(JCHG)return joinQuote()}).catch(()=>{})}
+document.addEventListener('click',e=>{const b=e.target.closest('#joinSum [data-paycard]');if(b){JCARD=b.dataset.paycard;joinQuote().catch(x=>{$('#joinMsg').textContent=x.message})}});
+document.addEventListener('change',e=>{if(e.target.name==='jc')setTimeout(joinFees,0)});
 document.addEventListener('change',e=>{if(e.target.name!=='jc')return;S.joinCh=e.target.value;
   const p=PLANS.find(x=>x.chapter===e.target.value),b=$('#joinPay'),a=$('#joinAsk');
   if(p&&b)b.innerHTML='<i class="ph-bold ph-lock-simple"></i> '+payWord()+' $'+p.price;if(a)a.textContent='Questions first? Send '+leadFirst(e.target.value)+' a note instead'});
@@ -1815,7 +1833,7 @@ document.addEventListener('submit',e=>{
     const d=joinVals(),msg=$('#joinMsg');if(d.website)return;if(!joinCheck(d,msg))return;
     const btn=$('#joinPay');btn.disabled=true;msg.textContent='Opening secure checkout...';
     const tryFetch=(u,o,n)=>fetch(u,o).catch(e=>{if(n>0)return new Promise(r=>setTimeout(r,1500)).then(()=>tryFetch(u,o,n-1));throw new Error('We could not reach the club server. Check your connection and tap the button again.')});
-    tryFetch(JOIN_API+'/store/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:[{id:MEM_ID[d.chapter],qty:1}],
+    tryFetch(JOIN_API+'/store/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:[{id:MEM_ID[d.chapter],qty:1}],card:JCARD,...(JCHG&&JQ?{expect:JQ.total}:{}),
       buyer:{name:d.first+' '+d.last,email:d.email,phone:d.phone,chapter:d.chapter},join:{city:d.city,hcp:d.hcp,heard:d.heard,by:d.by,note:d.note}})},2)
      .then(r=>r.json().then(j=>({ok:r.ok,j})))
      .then(({ok,j})=>{if(!ok||!j.url)throw new Error(j.error||'');S.joinCh=d.chapter;save();msg.textContent='';rngcPay(j,()=>{btn.disabled=false},{api:JOIN_API,email:d.email})})
@@ -3746,7 +3764,7 @@ syncTop();
 <script src="live.js?v=20"></script>
 <script src="scorecard/upload.js?v=3"></script>
 <script src="evsetup.js?v=13"></script>
-<script src="pay.js?v=10"></script>
+<script src="pay.js?v=11"></script>
 <script src="chapter.js?v=19-api"></script>
 <script src="courseedit.js?v=2-api"></script>
 <script src="holeview.js?v=1"></script>

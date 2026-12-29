@@ -78,6 +78,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .pic img{width:96px;height:96px;object-fit:cover;border-radius:4px;background:#0f1114}
 .err{color:#ffb3b5;min-height:1.4em;margin-top:8px}
 .ok{color:var(--ok)}
+.chf{max-width:640px}.chf h2{margin:22px 0 4px}.note{font-size:14px;margin:8px 0 0}.chf .btn{margin-top:14px}.chf label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}.chf .check{display:flex;font-size:16px;color:var(--text)}.chf input:not([type=checkbox]),.chf select{width:100%}
 .gate{max-width:520px;margin:40px auto;text-align:center}
 .mode{display:flex;gap:6px}
 .mode button{flex:1}
@@ -131,9 +132,9 @@ function summary(){const live=items().filter(p=>!p.archived);let units=0,costV=0
 
 function draw(){
   $('#app').innerHTML=summary()+`<div class="tabs" role="group" aria-label="View">
-   ${[['items','Items'],['log','Stock log'],['sales','Sales']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}
+   ${[['items','Items'],['log','Stock log'],['sales','Sales'],['charges','Shipping, tax, card fee']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}
    <span style="flex:1"></span><button class="btn" data-new>+ New item</button><button class="btn ghost" data-csv>Download CSV</button></div><div id="pane"></div>`;
-  ({items:drawItems,log:drawLog,sales:drawSales})[TAB]()}
+  ({items:drawItems,log:drawLog,sales:drawSales,charges:drawCharges})[TAB]()}
 
 function drawItems(){
   const f=items().filter(p=>{if(SHOW==='retired')return p.archived;if(p.archived)return false;
@@ -257,6 +258,28 @@ function shrink(file,max=1400,q=.85){return new Promise((ok,no)=>{const u=URL.cr
     let d=c.toDataURL('image/jpeg',q);while(d.length>780000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('That picture did not open. Try another one.'))};im.src=u})}
 
+/* shipping, sales tax and card fee on every store order. The server checks and keeps the numbers. */
+let CH=null;
+function drawCharges(){const p=$('#pane');
+  if(!CH){p.innerHTML='<p class="muted">Getting the settings.</p>';call('/admin/store-charges').then(j=>{CH=j;if(TAB==='charges')drawCharges()}).catch(x=>{p.innerHTML='<p class="err">'+esc(x.message)+'</p>'});return}
+  const c=CH.charges,st=Object.entries(c.tax.states);
+  p.innerHTML=`<form id="chf" class="chf" novalidate>
+   <h2>Shipping</h2><label class="check"><input type="checkbox" id="cs" ${c.shipping.on?'checked':''}> Charge shipping on gear</label>
+   <div class="two"><div><label for="cs1">First item, $</label><input id="cs1" inputmode="decimal" value="${c.shipping.first?dollars(c.shipping.first):''}"></div><div><label for="cs2">Each extra item, $</label><input id="cs2" inputmode="decimal" value="${c.shipping.each?dollars(c.shipping.each):''}"></div></div>
+   <p class="muted note">Keep it at what postage really costs. California taxes anything over that.</p>
+   <h2>Sales tax</h2><label class="check"><input type="checkbox" id="ct" ${c.tax.on?'checked':''}> Charge sales tax on gear</label>
+   <div id="cts">${(st.length?st:[['','']]).map(taxRow).join('')}</div><button type="button" class="btn ghost" data-taxadd>+ Add a state</button>
+   <p class="muted note">Add only the states where the club has a sales tax permit. California looks up the rate from the buyer's address. Dues are never taxed here.</p>
+   <h2>Card fee</h2><label class="check"><input type="checkbox" id="cc" ${c.card.on?'checked':''}> Pass the card fee on</label>
+   <div class="two"><div><label for="ccp">Percent, up to ${CH.max}</label><input id="ccp" inputmode="decimal" value="${c.card.pct||''}"></div><div><label for="ccb">Who adds it to the charge</label><select id="ccb"><option value="elavon">Elavon's card page</option><option value="club" ${c.card.by==='club'?'selected':''}>Our site</option></select></div></div>
+   <p class="muted note">Credit cards only, never debit. Turn it on after Elavon has the club in its surcharge program, and pick what Elavon says.</p>
+   <button class="btn" id="chgo" type="submit">Save</button> <span id="chmsg" role="status"></span></form>`;
+  $('#chf').onsubmit=e=>{e.preventDefault();const m=$('#chmsg'),c2=v=>{v=v.replace(/[$,\s]/g,'');return v===''?0:/^\d+(\.\d{1,2})?$/.test(v)?Math.round(v*100):NaN},states={};
+    document.querySelectorAll('.taxrow').forEach(r=>{const s=r.querySelector('select').value,v=r.querySelector('input').value.trim();if(s)states[s]=s==='CA'&&!v?{how:'lookup'}:{how:'rate',rate:v}});
+    const f=c2($('#cs1').value),n=c2($('#cs2').value);if(isNaN(f)||isNaN(n)){m.className='err';m.textContent='Type shipping like 4.95.';return}
+    $('#chgo').disabled=true;call('/admin/store-charges',{charges:{shipping:{on:$('#cs').checked,first:f,each:n},tax:{on:$('#ct').checked,states},card:{on:$('#cc').checked,pct:$('#ccp').value.trim(),by:$('#ccb').value}}})
+     .then(j=>{CH=j;drawCharges();$('#chmsg').className='ok';$('#chmsg').textContent='Saved. The store uses it now.'}).catch(x=>{m.className='err';m.textContent=x.message;$('#chgo').disabled=false})}}
+const taxRow=([s,v])=>`<div class="two taxrow"><div><label>State</label><select aria-label="State"><option value="">Pick a state</option>${CH.states.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Rate, %</label><input aria-label="Tax rate" inputmode="decimal" value="${v&&v.rate||''}" placeholder="${s==='CA'?'Looked up by address':'8.375'}"></div></div>`;
 function csv(){const rows=[['Item','Category','SKU','Size','Price','Cost','On hand','Counting','Low at','Sold','Hidden','Sold out','Retired']];
   items().forEach(p=>slots(p).forEach(s=>rows.push([p.name,p.group||'',p.sku||'',s.name,dollars(s.price),dollars(s.cost),p.track?s.stock:'',p.track?'yes':'no',p.low||'',D.sold[p.id+'|'+s.vid]||0,p.hidden||s.hidden?'yes':'',p.soldOut||s.soldOut?'yes':'',p.archived?'yes':''])));
   const t=rows.map(r=>r.map(c=>/[",\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n');
@@ -265,6 +288,7 @@ function csv(){const rows=[['Item','Category','SKU','Size','Price','Cost','On ha
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-close]');if(!t)return;
   if(t.dataset.close!==undefined){close();return}
   if(t.dataset.tab){TAB=t.dataset.tab;draw();return}
+  if(t.dataset.taxadd!==undefined){$('#cts').insertAdjacentHTML('beforeend',taxRow(['','']));return}
   if(t.dataset.show){SHOW=t.dataset.show;drawItems();return}
   if(t.dataset.new!==undefined){editSheet('');return}
   if(t.dataset.csv!==undefined){csv();return}
