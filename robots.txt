@@ -1,6 +1,30 @@
-User-agent: *
+# Raider Nation Golf Club
+# Search engines and AI assistants are welcome to read, quote and recommend the public pages.
+# The admin, pay and scorecard pages stay blocked for everyone, same as before.
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+Allow: /
 Disallow: /store/admin/
 Disallow: /pay/
 Disallow: /scorecard/
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+User-agent: *
+Allow: /
+Disallow: /store/admin/
+Disallow: /pay/
+Disallow: /scorecard/
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://raidernationgolfclub.com/sitemap.xml

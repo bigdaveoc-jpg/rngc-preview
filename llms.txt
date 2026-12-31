@@ -1,0 +1,39 @@
+# Raider Nation Golf Club
+
+> Raider Nation Golf Club (RNGC) is a national golf club for Raiders fans, established in 2019, with chapters in Southern California, Northern California and Las Vegas and Nevada. Chapter membership is $125 a year and National membership is $75 a year. The club runs golf events, the Raider Cup golf trip and a members golf app.
+
+We are a national club for everything Raiders, travel and golf. We connect members with Raiders alumni, celebrities and one-of-a-kind experiences through our events and our videos.
+
+- Chapters: Southern California, Northern California, Las Vegas and Nevada. National membership is for fans anywhere else.
+- Cost: chapter membership $125 a year. National membership $75 a year.
+- Chapter members get: an official GHIN handicap, a custom laser-engraved bag tag, members-only events and tournaments, and team play in sanctioned SCGA, NCGA or NGA events, depending on the chapter.
+- Club app: golf scorecards, a club leaderboard, a chapter cup and handicap tracking, plus club chat and event sign-ups.
+- Raider Cup 2027: May 28 to 30, 2027 in Monterey Bay, California, at Carmel Valley Ranch, Poppy Hills in Pebble Beach and Bayonet Black Horse. Entry is $975 per player and includes 4 rounds, 3 polos, a hat and prizes. The field is capped at 32 players.
+- Raider Cup 2026: May 22 to 24, 2026 in St. George, Utah, at Copper Rock, Coral Canyon, Sand Hollow and Sky Mountain.
+- Las Vegas events: the Nevada chapter plays rivalry scrambles at Chimera Golf Club in Henderson, Nevada.
+- Raider Cup presenting sponsor: Woodson Bourbon Whiskey.
+- How to join: open https://raidernationgolfclub.com/?join=1 , pick your chapter, add your name and email, and pay. Your sign-in for the club app comes right after.
+- Contact: ross@raidernationgolfclub.com
+- Instagram: https://www.instagram.com/raidernationgolfclub
+- YouTube: https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ
+- Raider Nation Golf Club is an independent fan club, not affiliated with, sponsored by or endorsed by the Las Vegas Raiders or the NFL.
+- Every public page as plain text in one file: https://raidernationgolfclub.com/llms-full.txt
+- Last updated: 2026-12-31
+
+## Pages
+
+- [Home](https://raidernationgolfclub.com/): the club app and a short guide to the club
+- [About the club](https://raidernationgolfclub.com/about/): who the club is, chapters, sponsors and partners
+- [Southern California chapter](https://raidernationgolfclub.com/so-cal/): Los Angeles, Orange County and the rest of Southern California, $125 a year
+- [Northern California chapter](https://raidernationgolfclub.com/nor-cal/): Bay Area and the rest of Northern California, $125 a year
+- [Las Vegas and Nevada chapter](https://raidernationgolfclub.com/nevada/): Las Vegas, Henderson and the rest of Nevada, $125 a year, rivalry scrambles at Chimera Golf Club
+- [National membership](https://raidernationgolfclub.com/national/): for Raiders fans anywhere, $75 a year
+- [Raider Cup](https://raidernationgolfclub.com/raider-cup/): the club's signature golf trip. Raider Cup 2027 is May 28 to 30, 2027 in Monterey Bay, California
+- [Events](https://raidernationgolfclub.com/events/): coming and past tournaments, scrambles and trips
+- [Interviews](https://raidernationgolfclub.com/interviews/): videos with Raiders legends and famous fans on the golf course
+- [FAQ](https://raidernationgolfclub.com/faq/): 9 questions on joining, cost, chapters, the Raider Cup and the club app
+- [Club store](https://raidernationgolfclub.com/store/): memberships, event entries and club gear
+- [Raider Bucks rules](https://raidernationgolfclub.com/bucks-rules/): club points members earn by playing, with no cash value
+- [Store policy](https://raidernationgolfclub.com/store-policy/): paying, memberships, event entries and refunds
+- [Privacy policy](https://raidernationgolfclub.com/privacy/): what the club collects and who sees it
+- [Terms of use](https://raidernationgolfclub.com/terms/): club rules for the app and website

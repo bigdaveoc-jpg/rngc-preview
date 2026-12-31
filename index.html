@@ -122,7 +122,7 @@ html.rise-go .rise > *{animation:rise .5s var(--ease) both}
 .hero::after{content:none}
 .hero .in{position:relative;z-index:2;padding:6px 18px 20px;width:100%}
 .hero .tag{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--silver)}
-.hero h1{font-family:var(--display);font-weight:800;font-size:44px;line-height:.96;letter-spacing:.01em;text-transform:uppercase;margin:8px 0 8px}
+.hero h1,.hero .h1{font-family:var(--display);font-weight:800;font-size:44px;line-height:.96;letter-spacing:.01em;text-transform:uppercase;margin:8px 0 8px}
 .hero p{color:#c3c9d2;font-size:16px;max-width:46ch}
 .hero .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .next{margin-top:12px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px}
@@ -543,7 +543,7 @@ body.thread-open .fab{display:none!important}
   .hero{margin-top:20px}
   .hero .bg{height:400px;background-size:cover;background-position:center 92%}
   .hero .in{padding:10px 40px 34px}
-  .hero h1{font-size:76px}
+  .hero h1,.hero .h1{font-size:76px}
   .hero p{font-size:18px}
   .split{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:start}
   #v-events .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:14px;align-items:start}
@@ -821,7 +821,7 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
   .sub{font-size:14px;line-height:1.5}
   .hero{margin-top:12px;border-radius:18px}
   .hero .bg{height:180px}
-  .hero h1{font-size:36px}
+  .hero h1,.hero .h1{font-size:36px}
   .hero p{font-size:15px;line-height:1.5}
   .hero .in{padding:4px 16px 18px}
   .next{gap:12px}
@@ -882,7 +882,7 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
   h2.sec + .sub,.pagehead + .sub{margin-top:0}
   .sub{margin:0 0 10px}
   .hero .bg{height:150px}
-  .hero h1{font-size:32px;margin:6px 0}
+  .hero h1,.hero .h1{font-size:32px;margin:6px 0}
   .hero .acts{margin-top:12px}
   .next{margin-top:10px;padding:12px 14px}
   .tiles{margin-top:12px;gap:8px}
@@ -1195,7 +1195,7 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 /* my page, and rows that open in place */
 .pfme{display:grid;grid-template-columns:88px 1fr;gap:16px;align-items:center;padding:16px;margin-top:14px}.pfme h2{margin:0;font:800 28px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}.pfme p{margin:4px 0 0;font-size:15px;color:var(--muted)}
 .pfpic{position:relative;display:block;width:88px;height:88px;cursor:pointer}.pfpic .av{width:88px;height:88px;font-size:30px;border-radius:50%}.pfpic .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.pfpic>i{position:absolute;right:-4px;bottom:-2px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--silver);color:var(--on-silver);font-size:17px}
-.hmfold{padding:0;overflow:hidden}.hmfold>summary{list-style:none;cursor:pointer;padding:12px 14px;border:0}.hmfold>summary::-webkit-details-marker{display:none}.hmfold[open] .hmgo{transform:rotate(180deg)}.hmfoldb{padding:2px 14px 16px;border-top:1px solid var(--line)}.hmfoldb label:not(.setrow):not(.check):not(.btn){display:block;margin:12px 0 4px;font-size:14px;color:var(--muted)}.hmfoldb .btn.full{width:100%;min-height:50px}
+.hmfold{padding:0;overflow:hidden}.hmfold>summary{list-style:none;cursor:pointer;padding:12px 14px;border:0}.hmfold>summary::-webkit-details-marker{display:none}.hmfold[open] .hmgo{transform:rotate(180deg)}.hmfoldb{padding:2px 14px 16px;border-top:1px solid var(--line)}#homeFaq .hmfoldb a{color:var(--silver);text-decoration:underline}.hmfoldb label:not(.setrow):not(.check):not(.btn){display:block;margin:12px 0 4px;font-size:14px;color:var(--muted)}.hmfoldb .btn.full{width:100%;min-height:50px}
 .hmend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.hmend .btn{min-height:48px;width:100%}
 #v-members .hmh small{color:var(--muted);font-size:14px}
 .connp{padding:14px 6px;margin-top:0}.connp .conntop{gap:0}.connp .conn{border:0;border-radius:0;background:none;padding:2px 4px;min-height:60px}.connp .conn+.conn{border-left:1px solid var(--line)}.connp .conn b{font-size:32px;line-height:1}.connp .conn small{display:block;margin-top:5px;font-size:14px}.connp .conn[aria-pressed="true"]{background:none}.connp .conn[aria-pressed="true"] small{color:var(--text);text-decoration:underline;text-underline-offset:4px}
@@ -1241,16 +1241,77 @@ body:not(.is-mem) .for-mem,body.is-mem .for-guest{display:none!important}
 }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SportsOrganization", "@id": "https://raidernationgolfclub.com/#club", "name": "Raider Nation Golf Club", "alternateName": "RNGC", "url": "https://raidernationgolfclub.com/", "logo": "https://raidernationgolfclub.com/assets/logo/ross-ball-static.svg", "sport": "Golf", "foundingDate": "2019", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Nevada.", "sameAs": ["https://www.instagram.com/raidernationgolfclub", "https://www.youtube.com/channel/UCyuXLkzVfgOfWT8elXYeeyQ"]}, {"@type": "WebSite", "@id": "https://raidernationgolfclub.com/#site", "name": "Raider Nation Golf Club", "url": "https://raidernationgolfclub.com/", "publisher": {"@id": "https://raidernationgolfclub.com/#club"}}]}</script>
-<noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}</style></noscript>
+<meta name="last-modified" content="2026-12-31">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://raidernationgolfclub.com/#home", "url": "https://raidernationgolfclub.com/", "name": "Raider Nation Golf Club", "description": "A national golf club for Raiders fans, with chapters in Southern California, Northern California and Las Vegas. Join from $75 a year.", "inLanguage": "en", "isPartOf": {"@id": "https://raidernationgolfclub.com/#site"}, "about": {"@id": "https://raidernationgolfclub.com/#club"}, "dateModified": "2026-12-31"}, {"@type": "FAQPage", "@id": "https://raidernationgolfclub.com/#faq", "isPartOf": {"@id": "https://raidernationgolfclub.com/#home"}, "dateModified": "2026-12-31", "mainEntity": [{"@type": "Question", "name": "What is Raider Nation Golf Club and who can join it?", "acceptedAnswer": {"@type": "Answer", "text": "Raider Nation Golf Club is a golf club for Raiders fans. It has chapters in Southern California, Northern California and Nevada, and a National membership for fans who live anywhere else."}}, {"@type": "Question", "name": "How much does it cost to join Raider Nation Golf Club?", "acceptedAnswer": {"@type": "Answer", "text": "Chapter memberships (SoCal, NorCal or Nevada) are $125 a year. The National membership, for fans outside a chapter area, is $75 a year."}}, {"@type": "Question", "name": "What do I get with a Raider Nation Golf Club chapter membership?", "acceptedAnswer": {"@type": "Answer", "text": "Chapter members get an official GHIN handicap, a custom laser-engraved bag tag, access to members-only events and tournaments, and team play in sanctioned SCGA, NCGA or NGA events, depending on the chapter."}}, {"@type": "Question", "name": "How do I join a golf club for Raiders fans near me?", "acceptedAnswer": {"@type": "Answer", "text": "Tap Join the club, pick your chapter, add your name and email, and pay. Your sign-in for the club app comes right after."}}, {"@type": "Question", "name": "When and where is the Raider Cup 2027 golf tournament?", "acceptedAnswer": {"@type": "Answer", "text": "Raider Cup 2027 is May 28 to 30, 2027 in Monterey Bay, California, at Carmel Valley Ranch, Poppy Hills in Pebble Beach and Bayonet Black Horse. Entry is $975 per player and includes 4 rounds, 3 polos, a hat and prizes. The field is capped at 32 players."}}, {"@type": "Question", "name": "Does Raider Nation Golf Club have a golf scorecard and handicap app?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Members get the club app with golf scorecards, a club leaderboard, a chapter cup and handicap tracking, plus club chat and event sign-ups."}}]}]}</script>
+<noscript><style>html,body{overflow:auto!important}.intro,.stage{display:none!important}#plain p{margin:12px 0;line-height:1.6}#plain a{display:inline-block;padding:8px 0;text-decoration:underline}#plain h2{margin:24px 0 8px}#plain h3{margin:16px 0 4px}#plain li{margin:6px 0}</style></noscript>
 </head>
 <body>
 <!-- the plain page: what everyone gets without JavaScript. The app replaces it as it starts. -->
 <div id="plain" style="max-width:640px;margin:0 auto;padding:24px 16px">
  <h1>Raider Nation Golf Club</h1>
  <p>A national golf club for Raiders fans, with chapters in Southern California, Northern California and Las Vegas. Join from $75 a year.</p>
- <p><a href="/about/">About the club</a> &middot; <a href="/so-cal/">Southern California</a> &middot; <a href="/nor-cal/">Northern California</a> &middot; <a href="/nevada/">Las Vegas and Nevada</a> &middot; <a href="/national/">National membership</a> &middot; <a href="/raider-cup/">Raider Cup</a> &middot; <a href="/events/">Events</a> &middot; <a href="/interviews/">Interviews</a> &middot; <a href="/faq/">FAQ</a></p>
+ <p>We are a national club for everything Raiders, travel and golf. We connect members with Raiders alumni, celebrities and one-of-a-kind experiences through our events and our videos. Join us as we follow our team around the country and tee it up everywhere we go. Established 2019.</p>
+ <p><a href="/?join=1">Join the club</a> &middot; <a href="/about/">About the club</a> &middot; <a href="/faq/">FAQ</a></p>
+
+ <h2>Membership and chapters</h2>
+ <p>Chapter memberships (SoCal, NorCal or Nevada) are $125 a year. The National membership, for fans outside a chapter area, is $75 a year.</p>
+ <ul>
+  <li><a href="/so-cal/">Southern California chapter</a>: Los Angeles, Orange County and the rest of Southern California. Team play in sanctioned SCGA events.</li>
+  <li><a href="/nor-cal/">Northern California chapter</a>: the Bay Area and the rest of Northern California. Team play in sanctioned NCGA events.</li>
+  <li><a href="/nevada/">Las Vegas and Nevada chapter</a>: Las Vegas, Henderson and the rest of Nevada. Team play in sanctioned NGA events.</li>
+  <li><a href="/national/">National membership</a>: for Raiders fans anywhere. Join the club, follow the events and play when Raider Nation Golf Club comes to your area.</li>
+ </ul>
+
+ <h2>What chapter members get</h2>
+ <ul>
+  <li>Official GHIN handicap</li>
+  <li>Custom laser-engraved bag tag</li>
+  <li>Members-only events and tournaments</li>
+  <li>Team play in sanctioned SCGA, NCGA or NGA events, depending on the chapter</li>
+  <li>The club app: scorecards, club leaderboard, chapter cup, club chat and event sign-ups</li>
+ </ul>
+
+ <h2>The club app</h2>
+ <ul>
+  <li>Scorecards and handicap: club leaderboard, chapter cup, official handicap</li>
+  <li>Member map: see members near you and who is going to each game</li>
+  <li>Ticket exchange: buy, sell and trade seats for every Raiders game</li>
+  <li>Club feed and messages: photos, news and talk with members</li>
+  <li>Tailgate: see which members are at the game</li>
+ </ul>
+
+ <h2>Events and the Raider Cup</h2>
+ <p>Golf tournaments, rivalry scrambles and trips for Raiders fans. Members sign up in the club app.</p>
+ <p>The Raider Cup is the club's signature golf trip. <a href="/raider-cup/">Raider Cup 2027</a> is May 28 to 30, 2027 in Monterey Bay, California, at Carmel Valley Ranch, Poppy Hills in Pebble Beach and Bayonet Black Horse. Entry is $975 per player and includes 4 rounds, 3 polos, a hat and prizes. The field is capped at 32 players. The Raider Cup's presenting sponsor is Woodson Bourbon Whiskey.</p>
+ <p>The Nevada chapter plays rivalry scrambles at Chimera Golf Club in Henderson. <a href="/events/">See all events</a>.</p>
+
+ <h2>Interviews</h2>
+ <p>Raiders legends and famous fans on the golf course with Raider Nation Golf Club, including Charles Woodson, Derek Carr, Rich Eisen, Ray Romano and Carson Daly. <a href="/interviews/">Watch the interviews</a>.</p>
+
+ <section id="home-faq" aria-labelledby="home-faq-h">
+  <h2 id="home-faq-h">Questions</h2>
+  <h3>What is Raider Nation Golf Club and who can join it?</h3>
+  <p>Raider Nation Golf Club is a golf club for Raiders fans. It has chapters in Southern California, Northern California and Nevada, and a National membership for fans who live anywhere else.</p>
+  <h3>How much does it cost to join Raider Nation Golf Club?</h3>
+  <p>Chapter memberships (SoCal, NorCal or Nevada) are $125 a year. The National membership, for fans outside a chapter area, is $75 a year.</p>
+  <h3>What do I get with a Raider Nation Golf Club chapter membership?</h3>
+  <p>Chapter members get an official GHIN handicap, a custom laser-engraved bag tag, access to members-only events and tournaments, and team play in sanctioned SCGA, NCGA or NGA events, depending on the chapter.</p>
+  <h3>How do I join a golf club for Raiders fans near me?</h3>
+  <p>Tap <a href="/?join=1">Join the club</a>, pick your chapter, add your name and email, and pay. Your sign-in for the club app comes right after.</p>
+  <h3>When and where is the Raider Cup 2027 golf tournament?</h3>
+  <p>Raider Cup 2027 is May 28 to 30, 2027 in Monterey Bay, California, at Carmel Valley Ranch, Poppy Hills in Pebble Beach and Bayonet Black Horse. Entry is $975 per player and includes 4 rounds, 3 polos, a hat and prizes. The field is capped at 32 players.</p>
+  <h3>Does Raider Nation Golf Club have a golf scorecard and handicap app?</h3>
+  <p>Yes. Members get the club app with golf scorecards, a club leaderboard, a chapter cup and handicap tracking, plus club chat and event sign-ups.</p>
+  <p><a href="/faq/">All club questions</a></p>
+ </section>
+
+ <h2>Contact</h2>
+ <p>Questions? Email <a href="mailto:ross@raidernationgolfclub.com">ross@raidernationgolfclub.com</a>.</p>
+ <p>We're an independent fan club, not affiliated with, sponsored by or endorsed by the Las Vegas Raiders or the NFL. Team names belong to their owners.</p>
+ <p><a href="/store/">Club store</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/store-policy/">Store policy</a> &middot; <a href="/bucks-rules/">Raider Bucks rules</a></p>
+ <p>Last updated: <time datetime="2026-12-31">December 31, 2026</time></p>
 </div>
-<script>document.getElementById('plain').remove()</script>
+<script>window.HOMEFAQ=[].map.call(document.querySelectorAll('#home-faq h3'),function(q){return[q.textContent,q.nextElementSibling.innerHTML]});document.getElementById('plain').remove()</script>
 
 <div class="signin" id="signin" hidden role="dialog" aria-modal="true" aria-labelledby="siTitle">
  <div class="si-tour" id="siTour"></div>
@@ -1672,6 +1733,8 @@ const hmRow=(d,t,sub,at,o)=>{o=o||{};const tag=/(^| )href=/.test(at)?'a':'button
   return `<${tag} class="card mem hm${o.c?' '+o.c:''}" ${at}><span class="av">${/^</.test(d)?d:`<i class="ph-bold ph-${d}"></i>`}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${o.r!=null?o.r:`<i class="ph-bold ph-${tag==='a'&&/_blank/.test(at)?'arrow-square-out':'caret-right'} hmgo"></i>`}</${tag}>`};
 const hmFold=(k,ic,t,sub,body)=>`<details class="card hmfold" data-fold="${k}"${S.pfOpen===k?' open':''}><summary class="mem hm"><span class="av"><i class="ph-bold ph-${ic}"></i></span><span><b>${t}</b><small>${sub}</small></span><i class="ph-bold ph-caret-down hmgo"></i></summary><div class="hmfoldb">${body}</div></details>`;
 const hmHead=(t,r)=>`<div class="hmh"><h2>${t}</h2>${r||''}</div>`;
+/* the home questions (Dec 31 2026): read from the plain page as the app starts, so guests, the plain page and the FAQ schema in the head all say the same words */
+const homeFaq=()=>(window.HOMEFAQ||[]).length?hmHead('Questions')+`<div class="hmlist hmgap" id="homeFaq" style="align-items:start">${HOMEFAQ.map(([q,a],i)=>`<details class="card hmfold" data-fold="faq${i}"${S.pfOpen==='faq'+i?' open':''}><summary class="mem hm"><span class="av"><i class="ph-bold ph-info"></i></span><span><b>${esc(q)}</b></span><i class="ph-bold ph-caret-down hmgo"></i></summary><div class="hmfoldb"><p class="meta" style="margin:12px 0 0;font-size:15px;line-height:1.6;white-space:normal">${a}</p></div></details>`).join('')}</div>`:'';
 const pageHead=(title,sub)=>`<h2 class="sec pagehead">${title}</h2>${sub?`<p class="sub">${sub}</p>`:''}`;
 function renderHome(){
   const pg=S.hpage||'overview',v=$('#v-home');let h;
@@ -1708,8 +1771,8 @@ function overviewHTML(){
   const cd=d=>`<span class="hmcd">${cdNum(d)}</span>`;
   return `<div class="rise">
    <div class="hero"><div class="bg" style="background-image:url('${UP}2026/06/IMG_5442-hero.webp')"></div><div class="in">
-     ${S.member?`<h1>Welcome back, ${esc(firstName())}</h1><p>${esc(chName(S.cfg.my.chapter))}</p>`
-     :`<h1>Tee it up with Raider Nation</h1><p>A national golf club for Raiders fans, with chapters in Southern California, Northern California and Las Vegas.</p>`}
+     ${S.member?`<div class="h1" role="heading" aria-level="1">Welcome back, ${esc(firstName())}</div><p>${esc(chName(S.cfg.my.chapter))}</p>`
+     :`<div class="h1" role="heading" aria-level="1">Tee it up with Raider Nation</div><p>A national golf club for Raiders fans, with chapters in Southern California, Northern California and Las Vegas.</p>`}
    </div></div>
    <div class="hmtwo hmlead">${S.member?small('calendar-check','See events','data-sub="events|up"')+(canInvite()?small('qr-code','Invite a friend','data-invqr'):small('users','Club leaders','data-sub="home|leaders"'))
      :small('identification-badge','Join the club','data-sub="home|join"')+small('sign-in','Member sign in','data-signin')}</div>
@@ -1722,6 +1785,7 @@ function overviewHTML(){
    ${window.RNGCFEED?RNGCFEED.peek():''}
    ${hmHead('The club')}
    <div class="hmtwo">${authTok()?small('ticket','Tickets','data-gotix'):small('calendar-check','Events',locked('events')?'href="/events/"':'data-sub="events|up"')}${small('users','Leaders','data-sub="home|leaders"')}${small('shopping-bag','Shop','data-sub="home|shop"')}${small('handshake','Sponsors','data-sub="home|sponsors"')}${small('info','About us','data-sub="home|about"')}${S.member?small('paper-plane-tilt','Invite','data-sub="home|invite"'):small('flag-pennant','Start a chapter','data-sub="home|join" id="startCh2"')}</div>
+   ${S.member?'':homeFaq()}
    ${FOLLOW()}${CLUBINFO}<p class="hmcopy">&copy; Raider Nation Golf Club ${new Date().getFullYear()}. Powered by ATG</p>`;
 }
 /* join a chapter (David, Dec 4 2026: "make it super easy for people to sign up and pay"): one form, pick a chapter,
