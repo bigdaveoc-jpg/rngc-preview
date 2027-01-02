@@ -89,6 +89,20 @@
 .gmpg .teel.t3 span{font-size:13px;margin-top:1px;white-space:nowrap}
 .seg.teetab{margin:-4px 0 8px;gap:22px}
 .gmpg.nr .lbl{margin:16px 0 8px}
+.gmpg .gmtwo{gap:8px;margin-top:10px}
+.gmpg .gmtwo.gmplay .gm{min-height:64px;padding-top:8px;padding-bottom:8px}
+.gmpg .gmtwo:not(.gmplay) .gm{min-height:54px;padding:7px 10px;gap:10px;grid-template-columns:36px minmax(0,1fr)}
+.gmpg .gmtwo:not(.gmplay) .gmav{width:36px;height:36px}
+.gmpg .gmtwo:not(.gmplay) .gmav i{font-size:18px}
+.gmpg .gmtwo:not(.gmplay) .gm b{font-size:17px}
+.gmpg .gmtwo:not(.gmplay) .gm small{font-size:13px;margin-top:1px}
+.gmpg .gmyou{margin-top:10px;padding:12px}
+.gmpg .gmyou p{margin-top:8px}
+.gmpg .gmh{margin:8px 0 2px}
+.gmpg .gmlist{gap:6px}
+.gmpg .gmlist .gm{min-height:60px;padding:8px 12px}
+.gmpg .gmlist .gm small{display:inline}
+.gmpg .gmlist .gm small+small::before{content:" · ";color:var(--muted);font-weight:400}
 .nr .coinfo b{font-size:21px}
 .nr .coacts{margin-top:10px}
 .nr .sggrid{gap:6px;margin-bottom:0}
