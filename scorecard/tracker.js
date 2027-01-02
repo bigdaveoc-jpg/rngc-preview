@@ -89,6 +89,16 @@
 .gmpg .teel.t3 span{font-size:13px;margin-top:1px;white-space:nowrap}
 .seg.teetab{margin:-4px 0 8px;gap:22px}
 .gmpg.nr .lbl{margin:16px 0 8px}
+.gmpg .wl{padding:14px;margin-top:10px}
+.gmpg .wl .lbl{margin:14px 0 6px}
+.gmpg .wl .teel button{min-height:52px;padding:7px 10px;border-radius:6px}
+.gmpg .wl .teel b{font-size:17px!important}
+.gmpg .wl .teel span{font-size:12.5px;margin-top:1px}
+.wl2{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px}
+.wl2>:only-child{grid-column:1/-1}
+.wl .wl2 .inl{margin-top:8px}
+.gmpg .wl .wlco{padding:10px 12px;min-height:56px}
+.wl .wlco small{font-size:13px}
 .gmpg .gmtwo{gap:8px;margin-top:10px}
 .gmpg .gmtwo.gmplay .gm{min-height:64px;padding-top:8px;padding-bottom:8px}
 .gmpg .gmtwo:not(.gmplay) .gm{min-height:54px;padding:7px 10px;gap:10px;grid-template-columns:36px minmax(0,1fr)}
@@ -481,8 +491,8 @@ function trWelcome(){const sm=trSiteMe(),d=Object.assign({tees:'mid',w:false},G.
     <div class="lbl" style="margin-top:0">Text size</div>
     <div class="teel" role="group" aria-label="Text size" style="grid-template-columns:repeat(3,1fr)"><button data-big="0" aria-pressed="${!G.big}"><b>Regular</b><span>&nbsp;</span></button><button data-big="1" id="wlBig" aria-pressed="${!!G.big&&!(G.pref||{}).sun}"><b style="font-size:19px">Bigger text</b><span>easier to read</span></button><button data-big="2" id="wlBright" aria-pressed="${!!G.big&&!!(G.pref||{}).sun}"><b style="font-size:19px">Bigger + bright</b><span>best in the sun</span></button></div>
     ${sm?`<div class="lbl">You</div><p style="font-size:18px;margin:0 0 10px"><b>${esc(sm.name)}</b> <span class="muted" style="font-size:15px">· signed in${sm.ghin?' · GHIN '+esc(sm.ghin):''}</span></p><input type="hidden" id="wlName" value="${esc(sm.name)}">`
-     :`<label class="inl"><span>Your name</span><input class="field" id="wlName" maxlength="24" placeholder="Like Mike R." value="${esc(G.me.name==='You'?'':G.me.name)}" autocomplete="off"></label>`}
-    <label class="inl"><span>Handicap</span><input class="field" id="wlIdx" type="number" inputmode="decimal" step="0.1" placeholder="Don't know it? Leave blank" value="${G.me.set?G.me.hcp:''}"></label>
+     :''}<div class="wl2">${sm?'':`<label class="inl"><span>Your name</span><input class="field" id="wlName" maxlength="24" placeholder="Like Mike R." value="${esc(G.me.name==='You'?'':G.me.name)}" autocomplete="off"></label>`}
+    <label class="inl"><span>Handicap</span><input class="field" id="wlIdx" type="number" inputmode="decimal" step="0.1" placeholder="Optional" value="${G.me.set?G.me.hcp:''}"></label></div>
     <p class="note" style="margin-top:4px"><i class="ph-bold ph-info"></i><span>Blank is fine. After 3 rounds the app works out your handicap from your scores.</span></p>
     <div class="lbl">Home course</div>
     <button class="card wlco" id="wlCo"><i class="ph-bold ph-flag-pennant"></i><span>${home?`<b>${esc(home.name)}</b><small>${esc(home.city||'')}</small>`:'<b>Pick your home course</b><small>Search 1,600+ courses in CA, NV and AZ</small>'}</span><i class="ph-bold ph-caret-right"></i></button>
