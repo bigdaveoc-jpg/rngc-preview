@@ -32,8 +32,32 @@
 .statc .r>span{font-size:13px;color:var(--muted);width:48px}
 .statc .chip2{min-height:38px;min-width:40px;padding:0 10px}
 .trrow2{display:grid;grid-template-columns:1fr 92px;gap:8px;margin-top:6px}
-.findl{margin-top:8px;min-height:120px}
-.findl .rrow b{font-size:16px}
+.cocard{border:1px solid var(--line);border-radius:6px;background:var(--panel-2);padding:12px}
+.coinfo b{display:block;font-family:var(--display);font-size:24px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.coinfo span{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+.coacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.coacts .btn{min-height:46px;padding:0 10px;font-size:15px;border-radius:6px;flex-direction:row}
+.coacts .btn:only-child{grid-column:1/-1}
+.corec{display:flex;align-items:center;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.corec::-webkit-scrollbar{display:none}
+.corec span{flex:none;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.corec button{flex:none;max-width:200px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fqhd{display:flex;align-items:center;gap:8px}
+.fqhd h2{flex:1;min-width:0;margin:0;font-size:24px}
+.fqx{width:44px;height:44px;flex:none;display:grid;place-items:center;font-size:20px;border:1px solid var(--line);border-radius:6px}
+.fqbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.fqnear{min-height:46px;padding:0 12px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);font-weight:700;font-size:14px;white-space:nowrap}
+.fqnear[aria-pressed=true]{background:var(--silver);border-color:var(--silver);color:var(--on-silver)}
+.seg.fqst{margin-top:2px;justify-content:space-between;gap:4px}
+.seg.fqst button{flex:1;min-width:44px;text-align:center}
+.fqmsg{font-size:13px;color:var(--muted);margin:8px 0 0}
+.fqmsg:empty{display:none}
+.findl{margin-top:4px;min-height:120px;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.findl .rrow{padding:9px 0;min-height:52px}
+.findl .rrow b{font-size:16px;line-height:1.2}
+.findl .fqm{text-decoration:none;color:var(--text);font-weight:700}
+.findl .fqc{margin:8px 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fqadd{display:block;width:100%;min-height:44px;margin-top:6px;border-top:1px solid var(--line);color:var(--silver);font-size:15px;font-weight:600;text-align:center}
 .findl .rrow em{font-style:normal;font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
 .ctag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:8px}
 .ctag.ok{color:var(--text)}
@@ -584,9 +608,9 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
   $('#app').className='wrap gmpg';
   $('#app').innerHTML=trBar(g?g.name:crewM?'Group round':'Solo round',g?'Group round':crewM?'You + up to 3 players':'Just you',trBack(g?'#/group/'+g.id:'#/me'))+`
    <div class="lbl">Course</div>
-   <div class="chips2">${trCoChips().map(([k,v])=>`<button class="chip2" data-co="${k}" aria-pressed="${k===NR.course}">${esc(v.name)}</button>`).join('')}<button class="chip2" id="findCo"><i class="ph-bold ph-magnifying-glass"></i> Find a course</button><button class="chip2" id="addCo"><i class="ph-bold ph-plus"></i> Add your own</button></div>
-   <p style="font-size:16px;margin-top:8px"><b>Playing ${esc(c.name)}</b>${c.city?`<span class="muted"> · ${esc(c.city)}${c.n9?' · 9 holes, played twice for 18':''}</span>`:''}</p>
-   ${c.maps&&Object.keys(c.maps).length?`<button class="btn ghost block" id="coMaps" style="margin-top:10px"><i class="ph-bold ph-map-trifold"></i> Hole maps</button>`:''}
+   <section class="cocard"><div class="coinfo"><b>${esc(c.name)}</b><span>${esc([c.city,c.n9?'9 holes, played twice for 18':''].filter(Boolean).join(' · '))}</span></div>
+    <div class="coacts"><button class="btn" id="findCo"><i class="ph-bold ph-magnifying-glass"></i> Change course</button>${c.maps&&Object.keys(c.maps).length?`<button class="btn ghost" id="coMaps"><i class="ph-bold ph-map-trifold"></i> Hole maps</button>`:''}</div></section>
+   ${(o=>o.length?`<div class="corec"><span>Quick pick</span>${o.map(([k,v])=>`<button data-co="${k}">${esc(v.name)}</button>`).join('')}</div>`:'')(trCoChips().filter(([k])=>k!==NR.course).slice(0,3))}
    <div class="lbl">Your tees</div>
    ${noW?`<section class="card whyest" style="margin-bottom:8px"><b>No women's ratings on file here.</b> The ratings below are for men, so your handicap diff would be off. <button class="linkbtn" id="ownTee" style="margin:4px 0 0;min-height:0;display:block">Enter your tee's rating and slope</button><span class="muted" style="font-size:13px">It's printed on the scorecard, like 70.1 / 121.</span></section>`:''}
    ${tg.length?`${tg.length>1||noW?`<div class="sublbl">${tg[0][0]}</div>`:''}${teeBtns(tg[0][1])}`:''}
@@ -621,7 +645,7 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
   document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{NR.hcp=b.dataset.h==='1';trNew(gid)});
   document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{NR.game=b.dataset.game;trNew(gid)});
   document.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{NR.sg=b.dataset.sg;(G.pref||(G.pref={})).sg=NR.sg;gsave();trNew(gid)});
-  {const b=$('#coMaps');if(b)b.onclick=()=>trMaps(NR.course,1)}$('#addCo').onclick=()=>trAddCourse(gid);$('#findCo').onclick=()=>trFind(gid);
+  {const b=$('#coMaps');if(b)b.onclick=()=>trMaps(NR.course,1)}$('#findCo').onclick=()=>trFind(gid);
   const ot=$('#ownTee');if(ot)ot.onclick=()=>{const base=tees.find(t=>t.id===NR.tee)||tees[tees.length-1];
     $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">Your tee at ${esc(c.name)}</h2>
      <p class="muted" style="margin:4px 0 10px">Off the scorecard, the women's rating and slope for the tee you play.</p>
@@ -724,21 +748,24 @@ const trNameHit=(c,ws)=>ws.join('').length>3&&!Object.values(TR_STN).includes(ws
 const TR_STG=/\b(dixie|sunbrook|ledges)\b/;
 const trHomeLL=()=>G.homeInfo&&G.homeInfo.lat?[G.homeInfo.lat,G.homeInfo.lng]:null;
 function trFind(gid,cb){FQ.cb=cb||null;
-  $('#sheet').innerHTML=`<div class="grab"></div><h2 style="font-size:26px">${cb?'Pick your home course':'Find a course'}</h2>
-   <input class="field" id="fqQ" type="search" placeholder="Course or city" value="${esc(FQ.q)}" autocomplete="off" aria-label="Search courses">
-   <div class="seg" role="group" aria-label="State" style="margin-top:8px">${[['','All'],['CA','California'],['NV','Nevada'],['AZ','Arizona'],['UT','Utah']].map(([k,n])=>`<button data-fst="${k}" aria-pressed="${FQ.st===k}">${n}</button>`).join('')}</div>
-   <button class="linkbtn" id="fqNear"><i class="ph-bold ph-navigation-arrow"></i> ${FQ.near?'Sorted by closest to you':'Closest to me'}</button>
+  $('#sheet').innerHTML=`<div class="grab"></div><div class="fqhd"><h2>${cb?'Pick your home course':'Find a course'}</h2><button class="fqx" id="closeSheet" aria-label="Close"><i class="ph-bold ph-x"></i></button></div>
+   <div class="fqbar"><input class="field" id="fqQ" type="search" placeholder="Course or city" value="${esc(FQ.q)}" autocomplete="off" aria-label="Search courses"><button class="fqnear" id="fqNear" aria-pressed="${!!FQ.near}" aria-label="Sort by closest to me"><i class="ph-bold ph-navigation-arrow"></i> Near me</button></div>
+   <div class="seg fqst" role="group" aria-label="State">${[['','All','All states'],['CA','CA','California'],['NV','NV','Nevada'],['AZ','AZ','Arizona'],['UT','UT','Utah']].map(([k,n,l])=>`<button data-fst="${k}" aria-label="${l}" aria-pressed="${FQ.st===k}">${n}</button>`).join('')}</div>
+   <p class="fqmsg" id="fqMsg" role="status"></p>
    <div class="findl" id="fqL"><p class="muted">Loading courses...</p></div>
-   <p class="findsrc">Course data: OpenGolfAPI and OpenStreetMap contributors, ODbL. Cards can change, check the one at the course.</p>
-   <button class="btn ghost block" style="margin-top:10px" id="closeSheet">Close</button>`;
+   ${cb?'':'<button class="fqadd" id="fqAdd">Not listed? Add your own course</button>'}
+   <p class="findsrc">Course data: OpenGolfAPI and OpenStreetMap contributors, ODbL. Cards can change, check the one at the course.</p>`;
   trOpen();
   const q=$('#fqQ');q.oninput=()=>{FQ.q=q.value;list()};
   document.querySelectorAll('[data-fst]').forEach(b=>b.onclick=()=>{FQ.st=b.dataset.fst;document.querySelectorAll('[data-fst]').forEach(x=>x.setAttribute('aria-pressed',x===b));list()});
   /* location already allowed: closest first without a tap */
-  if(!FQ.near&&navigator.permissions&&navigator.permissions.query)try{navigator.permissions.query({name:'geolocation'}).then(p=>{const nb=$('#fqNear');if(p.state==='granted'&&nb&&!FQ.near)nb.click()}).catch(()=>{})}catch(e){}
-  $('#fqNear').onclick=()=>{const nb=$('#fqNear');if(!('geolocation'in navigator)){nb.textContent='No location on this phone';return}
-    nb.textContent='Finding you...';navigator.geolocation.getCurrentPosition(p=>{FQ.near=[p.coords.latitude,p.coords.longitude];nb.innerHTML='<i class="ph-bold ph-navigation-arrow"></i> Sorted by closest to you';list()},
-      ()=>{nb.textContent='Location is off for this page'},{maximumAge:600000,timeout:15000})};
+  {const ad=$('#fqAdd');if(ad)ad.onclick=()=>{closeSheet();trAddCourse(gid)}}
+  const msg=t=>{const m=$('#fqMsg');if(m)m.textContent=t||''};
+  if(!FQ.near&&!FQ.off&&navigator.permissions&&navigator.permissions.query)try{navigator.permissions.query({name:'geolocation'}).then(p=>{const nb=$('#fqNear');if(p.state==='granted'&&nb&&!FQ.near)nb.click()}).catch(()=>{})}catch(e){}
+  $('#fqNear').onclick=()=>{const nb=$('#fqNear');if(!('geolocation'in navigator)){msg('No location on this phone.');return}
+    if(FQ.near){FQ.near=null;FQ.off=1;nb.setAttribute('aria-pressed','false');msg('');list();return}   /* tap again: back to the plain list */
+    msg('Finding you...');navigator.geolocation.getCurrentPosition(p=>{FQ.near=[p.coords.latitude,p.coords.longitude];FQ.off=0;const b=$('#fqNear');if(b)b.setAttribute('aria-pressed','true');msg('');list()},
+      ()=>{msg('Location is off for this page. Search by course or city.')},{maximumAge:600000,timeout:15000})};
   const list=()=>{const box=$('#fqL');if(!LIB||!box)return;const F=LIB.courses,words=trWords(FQ.q);
     let rs=F.filter(c=>(!FQ.st||c[3]===FQ.st)&&trHit(c,words));const stg=!rs.length&&TR_STG.test(words.join(' '));if(stg)rs=F.filter(c=>c[3]==='UT');
     const ref=FQ.near||(!words.length&&!FQ.st?trHomeLL():null);
@@ -746,12 +773,14 @@ function trFind(gid,cb){FQ.cb=cb||null;
     else rs=rs.map(c=>[c,null]).sort((a,b)=>((b[0][6]>=18)-(a[0][6]>=18))||(b[0][7]-a[0][7])||(b[0][8]-a[0][8])||a[0][1].localeCompare(b[0][1]));
     if(words.length)rs=rs.map(r=>[r,trNameHit(r[0],words)?0:1]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
     const n=rs.length;rs=rs.slice(0,40);
-    const rec=!words.length&&!cb?(G.recent||[]).filter(k=>COURSES[k]):[];
-    box.innerHTML=(rec.length?`<div class="sublbl">Your courses</div>${rec.map(k=>`<button class="rrow" data-pick="${esc(k)}"><div><b>${esc(COURSES[k].name)}</b><span>${esc(COURSES[k].city||'')}</span></div><em>played</em></button>`).join('')}<div class="sublbl" style="margin-top:12px">${FQ.near?'Closest to you':ref?'Closest to your home course':'All courses'}</div>`:'')+(stg?'<p style="font-size:15px;margin:4px 0">Not in our list yet. Here is what we have around St. George.</p>':'')+(n?`<p class="muted" style="font-size:13px">${n.toLocaleString()} course${n===1?'':'s'}${!rec.length&&ref&&!FQ.near?' · closest to your home course first':''}${n>40?', showing 40':''}</p>`:`<p class="muted">No course by that name. Try the city, or add your own.</p>`)+
-     rs.map(([c,d])=>`<button class="rrow" data-pick="${esc(c[0])}"><div><b>${esc(c[1])}</b><span>${esc(c[2]?c[2]+', ':'')}${c[3]}${c[6]?' · '+c[6]+' holes':''}</span><div style="margin-top:3px"><span class="ctag ${c[7]===2?'ok':''}">${c[7]===2?'Full card':c[7]===1?'Pars only':'Card needed'}</span>${c[8]?'<span class="ctag ok">Hole maps</span>':''}</div></div><em>${d!=null?(d<10?d.toFixed(1):Math.round(d))+' mi':''}</em></button>`).join('');
+    const rec=!words.length&&!cb&&!FQ.st?(G.recent||[]).filter(k=>COURSES[k]).slice(0,3):[];
+    box.scrollTop=0;
+    box.innerHTML=(rec.length?`<div class="fqc">Your courses</div>${rec.map(k=>`<button class="rrow" data-pick="${esc(k)}"><div><b>${esc(COURSES[k].name)}</b><span>${esc(COURSES[k].city||'')}</span></div><em>played</em></button>`).join('')}`:'')+(stg?'<p style="font-size:15px;margin:8px 0 0">Not in our list yet. Here is what we have around St. George.</p>':'')+(n?`<div class="fqc">${n.toLocaleString()} course${n===1?'':'s'}${FQ.near?' · nearest you':ref?' · nearest your home course':''}${n>40?' · top 40':''}</div>`:`<p class="muted" style="margin-top:10px">No course by that name. Try the city, or add your own.</p>`)+
+     rs.map(([c,d])=>`<button class="rrow" data-pick="${esc(c[0])}"><div><b>${esc(c[1])}</b><span>${esc((c[2]?c[2]+', ':'')+c[3])}${c[6]&&c[6]!==18?' · '+c[6]+' holes':''}${c[7]===2?'':c[7]===1?' · Pars only':' · Card needed'}${c[8]?' · <u class="fqm">Hole maps</u>':''}</span></div><em>${d!=null?(d<10?d.toFixed(1):Math.round(d))+' mi':''}</em></button>`).join('');
     box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>trPick(b.dataset.pick,gid,b,cb))};
   trLib().then(list).catch(()=>{$('#fqL').innerHTML='<p class="muted">The course list needs a signal the first time. Try again in a moment, or add your own.</p>'})}
-function trPick(id,gid,btn,cb){const row=LIB&&LIB.courses.find(c=>c[0]===id),info=row?{name:row[1],city:(row[2]?row[2]+', ':'')+row[3],lat:row[4],lng:row[5]}:(COURSES[id]?{name:COURSES[id].name,city:COURSES[id].city,lat:COURSES[id].lat,lng:COURSES[id].lng}:null);
+function trPick(id,gid,btn,cb){FQ.q='';   /* next time the search opens clean */
+  const row=LIB&&LIB.courses.find(c=>c[0]===id),info=row?{name:row[1],city:(row[2]?row[2]+', ':'')+row[3],lat:row[4],lng:row[5]}:(COURSES[id]?{name:COURSES[id].name,city:COURSES[id].city,lat:COURSES[id].lat,lng:COURSES[id].lng}:null);
   if(COURSES[id]){if(cb)return cb(id,info);NR.course=id;NR.tee=null;trRecent(id);closeSheet();trNew(gid);return}
   if(btn)btn.style.opacity=.5;
   trCoJson(id).then(d=>{
