@@ -81,6 +81,13 @@
 .teel button span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .teel button[aria-pressed=true]{background:var(--silver);border-color:var(--silver);color:var(--on-silver)}
 .teel button[aria-pressed=true] span{color:var(--on-silver);opacity:.85}
+.gmpg .teel.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gmpg .teel.t3.few,.bigt .gmpg .teel.t3,.gmpg.bigt .teel.t3{grid-template-columns:1fr 1fr}
+.gmpg .teel.t3 button{min-height:52px;padding:6px 8px;border-radius:6px;display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:8px;align-items:center}
+.gmpg .teel.t3 button i{grid-row:1/3;width:8px;height:32px;border-radius:2px;border:1px solid rgba(128,128,128,.55)}
+.gmpg .teel.t3 b{font-size:17px;overflow-wrap:anywhere}
+.gmpg .teel.t3 span{font-size:13px;margin-top:1px;white-space:nowrap}
+.seg.teetab{margin:-4px 0 8px;gap:22px}
 .sublbl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:8px 0 4px}
 .hlp{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;border-radius:50%;border:1px solid var(--muted);font-size:12px;font-weight:800;color:var(--text);vertical-align:middle;margin-left:4px;text-transform:none;letter-spacing:0;font-family:var(--body);padding:0}
 .tiles span .hlp{width:18px;height:18px;font-size:11px;margin-left:2px}
@@ -602,7 +609,9 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
   const pool=g?g.members:[{id:'me',name:G.me.name,hcp:G.me.hcp}],count=NR.who.length+NR.guests.length;
   const pw=!!(G.pref||{}).w,tees=c.tees.map(x=>({...x,w:trIsW(c,x)})),tg=[["Men's tees",tees.filter(t=>!t.w)],["Women's tees",tees.filter(t=>t.w)]].filter(x=>x[1].length);
   if(pw)tg.reverse();const selW=(tees.find(t=>t.id===NR.tee)||{}).w,noW=pw&&!tees.some(t=>t.w);
-  const teeBtns=ts=>`<div class="teel">${ts.map(x=>{const yd=trSum(x.y||[]);return `<button data-tee="${x.id}" data-w="${x.w?1:0}" aria-pressed="${x.id===NR.tee}"><b>${esc(x.name.replace(/ · W$/,''))}</b><span>${yd?yd.toLocaleString()+' yds':'Yards not set'}</span></button>`}).join('')}</div>`;
+  const TC={black:'#111',blue:'#2f6fd0',white:'#f4f5f7',gold:'#d9ab35',yellow:'#e6cf3f',red:'#c83c3c',green:'#3b8f52',silver:'#aeb5bf',copper:'#b87343',orange:'#dd7a2b',purple:'#7b57b8',maroon:'#7c2734',teal:'#2c9a94',pink:'#e08aa8',tan:'#c9b38a',bronze:'#a9743b'},tcol=n=>{const w=n.toLowerCase(),k=Object.keys(TC).find(k=>w.includes(k));return k?TC[k]:'#7d848e'};
+  if(NR.tgw==null||NR.tgc!==NR.course){NR.tgw=tg.length>1?tg.findIndex(x=>x[1].some(t=>t.id===NR.tee)):0;if(NR.tgw<0)NR.tgw=0;NR.tgc=NR.course}
+  const teeBtns=ts=>`<div class="teel t3${ts.length<3||ts.length===4?' few':''}">${ts.map(x=>{const yd=trSum(x.y||[]);return `<button data-tee="${x.id}" data-w="${x.w?1:0}" aria-pressed="${x.id===NR.tee}"><i style="background:${tcol(x.name)}"></i><b>${esc(x.name.replace(/ · W$/,''))}</b><span>${yd?yd.toLocaleString()+' yds':'Yards not set'}</span></button>`}).join('')}</div>`;
   const canNassau=count===2||count===4;if(!canNassau&&NR.game.startsWith('na'))NR.game='none';if(count<2||!BETS_ON)NR.game='none';
   const crewM=!g&&NR.crew,saved=G.groups.filter(x=>!x.demo);
   $('#app').className='wrap gmpg';
@@ -613,8 +622,8 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
    ${(o=>o.length?`<div class="corec"><span>Quick pick</span>${o.map(([k,v])=>`<button data-co="${k}">${esc(v.name)}</button>`).join('')}</div>`:'')(trCoChips().filter(([k])=>k!==NR.course).slice(0,3))}
    <div class="lbl">Your tees</div>
    ${noW?`<section class="card whyest" style="margin-bottom:8px"><b>No women's ratings on file here.</b> The ratings below are for men, so your handicap diff would be off. <button class="linkbtn" id="ownTee" style="margin:4px 0 0;min-height:0;display:block">Enter your tee's rating and slope</button><span class="muted" style="font-size:13px">It's printed on the scorecard, like 70.1 / 121.</span></section>`:''}
-   ${tg.length?`${tg.length>1||noW?`<div class="sublbl">${tg[0][0]}</div>`:''}${teeBtns(tg[0][1])}`:''}
-   ${tg.length>1?`<details class="moretees" ${(pw?!selW:selW)?'open':''}><summary>${tg[1][0]} (${tg[1][1].length})</summary>${teeBtns(tg[1][1])}</details>`:''}
+   ${tg.length>1?`<div class="seg teetab" role="group" aria-label="Tee set">${tg.map((x,i)=>`<button data-tgw="${i}" aria-pressed="${i===NR.tgw}">${x[0]}</button>`).join('')}</div>${teeBtns(tg[NR.tgw][1])}`:tg.length?`${noW?`<div class="sublbl">${tg[0][0]}</div>`:''}${teeBtns(tg[0][1])}`:''}
+   
    <div class="lbl">Who's playing · ${count} of 4</div>
    ${crewM&&saved.length?`<div class="chips2" style="margin-bottom:8px"><span class="muted" style="font-size:14px;align-self:center">Your groups:</span>${saved.map(x=>`<a class="chip2" href="#/new/${x.id}"><i class="ph-bold ph-users-three"></i> ${esc(x.name)}</a>`).join('')}</div>`:''}
    <div class="chips2">${pool.map(p=>`<button class="chip2" data-pl="${p.id}" aria-pressed="${NR.who.includes(p.id)}">${esc(first(p.name))} <span style="font-weight:500;opacity:.7">${trHc(p.hcp)}</span></button>`).join('')}${NR.guests.map((p,i)=>`<button class="chip2" data-ug="${i}" aria-pressed="true" aria-label="Remove ${esc(p.name)}">${esc(first(p.name))} <span style="font-weight:500;opacity:.7">${trHc(p.hcp)}</span> <i class="ph-bold ph-x"></i></button>`).join('')}${count<4&&!crewM?`<button class="chip2" id="addG"><i class="ph-bold ph-plus"></i> Add a player</button>`:''}</div>
@@ -637,7 +646,8 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
    ${c.est?`<p class="note"><i class="ph-bold ph-info"></i><span>No rating or slope on file for this course yet, so handicaps use par and 113 and the round stays out of your handicap estimate.</span></p>`:''}
    <div style="height:96px"></div><div class="stick"><button class="btn block" id="goR">Tee off <i class="ph-bold ph-arrow-right"></i></button></div>`;
   document.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{NR.course=b.dataset.co;NR.tee=null;trNew(gid)});
-  document.querySelectorAll('[data-tee]').forEach(b=>b.onclick=()=>{NR.tee=b.dataset.tee;trNew(gid)});
+  document.querySelectorAll('[data-tee]').forEach(b=>b.onclick=()=>{NR.tee=b.dataset.tee;const y=scrollY;trNew(gid);scrollTo(0,y)});
+  document.querySelectorAll('[data-tgw]').forEach(b=>b.onclick=()=>{NR.tgw=+b.dataset.tgw;const y=scrollY;trNew(gid);scrollTo(0,y)});
   document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const id=b.dataset.pl;if(id==='me')return;const i=NR.who.indexOf(id);
     if(i>=0)NR.who.splice(i,1);else if(count<4)NR.who.push(id);trNew(gid)});
   document.querySelectorAll('[data-ug]').forEach(b=>b.onclick=()=>{NR.guests.splice(+b.dataset.ug,1);trNew(gid)});
