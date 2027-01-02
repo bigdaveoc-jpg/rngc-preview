@@ -88,6 +88,13 @@
 .gmpg .teel.t3 b{font-size:17px;overflow-wrap:anywhere}
 .gmpg .teel.t3 span{font-size:13px;margin-top:1px;white-space:nowrap}
 .seg.teetab{margin:-4px 0 8px;gap:22px}
+.gmpg.nr .lbl{margin:16px 0 8px}
+.nr .coinfo b{font-size:21px}
+.nr .coacts{margin-top:10px}
+.nr .sggrid{gap:6px;margin-bottom:0}
+.nr .sggrid .fmtc{min-height:48px;padding:6px 10px;border-radius:6px;display:flex;align-items:center}
+.nr .sggrid .fmtc span{display:none}
+.nr .sgd{font-size:14px;line-height:1.35;color:var(--muted);margin:8px 0 0}
 .sublbl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:8px 0 4px}
 .hlp{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;border-radius:50%;border:1px solid var(--muted);font-size:12px;font-weight:800;color:var(--text);vertical-align:middle;margin-left:4px;text-transform:none;letter-spacing:0;font-family:var(--body);padding:0}
 .tiles span .hlp{width:18px;height:18px;font-size:11px;margin-left:2px}
@@ -615,7 +622,7 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
   const canNassau=count===2||count===4;if(!canNassau&&NR.game.startsWith('na'))NR.game='none';if(count<2||!BETS_ON)NR.game='none';
   const crewM=!g&&NR.crew,saved=G.groups.filter(x=>!x.demo);
   $('#app').className='wrap gmpg';
-  $('#app').innerHTML=trBar(g?g.name:crewM?'Group round':'Solo round',g?'Group round':crewM?'You + up to 3 players':'Just you',trBack(g?'#/group/'+g.id:'#/me'))+`
+  $('#app').classList.add('nr');$('#app').innerHTML=trBar(g?g.name:crewM?'Group round':'Solo round',g?'Group round':crewM?'You + up to 3 players':'Just you',trBack(g?'#/group/'+g.id:'#/me'))+`
    <div class="lbl">Course</div>
    <section class="cocard"><div class="coinfo"><b>${esc(c.name)}</b><span>${esc([c.city,c.n9?'9 holes, played twice for 18':''].filter(Boolean).join(' · '))}</span></div>
     <div class="coacts"><button class="btn" id="findCo"><i class="ph-bold ph-magnifying-glass"></i> Change course</button>${c.maps&&Object.keys(c.maps).length?`<button class="btn ghost" id="coMaps"><i class="ph-bold ph-map-trifold"></i> Hole maps</button>`:''}</div></section>
@@ -630,7 +637,7 @@ function trNew(gid,crew){const g=gid?G.groups.find(x=>x.id===gid):null;
    ${count<4&&crewM?`<button class="btn block" id="addG" style="margin-top:10px"><i class="ph-bold ph-user-plus"></i> Add a player</button>`:''}
    ${NR.guests.length&&TR_TOK()?`<button class="linkbtn" data-bringguest style="display:block;margin:8px 0 0"><i class="ph-bold ph-ticket"></i> Give ${esc(first(NR.guests[0].name))}${NR.guests.length>1?' and the group':''} 72 hours of golf in the app</button>`:''}
    ${count===1?`<div class="lbl">Your game today</div>
-   <div class="sggrid">${TR_SG.map(([k,l,,sh])=>`<button class="card fmtc" data-sg="${k}" aria-pressed="${(NR.sg||'course')===k}"><b>${l}</b><span>${sh}</span></button>`).join('')}</div>
+   <div class="sggrid">${TR_SG.map(([k,l,,sh])=>`<button class="card fmtc" data-sg="${k}" aria-pressed="${(NR.sg||'course')===k}"><b>${l}</b><span>${sh}</span></button>`).join('')}</div><p class="sgd">${(TR_SG.find(x=>x[0]===(NR.sg||'course'))||TR_SG[0])[3]}</p>
    <details class="moretees"${NR.format!=='stroke'||!NR.hcp?' open':''}><summary>Scoring: ${NR.format==='stableford'?'points':'total strokes'}, ${NR.hcp?'handicap on':'handicap off'} · change</summary>`:''}
    <div class="lbl">Game ${hlp('stableford')}</div>
    <div class="fmt">${['stroke','stableford'].map(k=>`<button class="card fmtc" data-f="${k}" aria-pressed="${NR.format===k}" style="margin-bottom:8px"><b>${FORMATS[k].name}</b><span>${FORMATS[k].desc}</span></button>`).join('')}</div>
